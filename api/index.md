@@ -61,9 +61,11 @@ path** and should be preferred for new integrations.
   cursor `before_id`) and return `X-Total-Count` / `X-Result-Count` /
   `X-Page` / `X-Per-Page` / `X-Total-Pages` headers.
 - **Time ranges** — time-filtered endpoints accept `since` / `until` (ISO-8601).
-- **Rate limits** — `X-RateLimit-Limit` / `X-RateLimit-Remaining` /
-  `X-RateLimit-Reset` (and `Retry-After` on `429`). Every response includes an
-  `X-Request-ID`.
+- **Rate limits** — `RateLimit-Policy` / `RateLimit` (IETF draft) report every
+  window (minute, hour, day); `X-RateLimit-Limit` / `X-RateLimit-Remaining` /
+  `X-RateLimit-Reset` describe the daily quota, and `429` adds `Retry-After`.
+  See [Rate limit headers](./authentication.md#rate-limit-headers). Every
+  response includes an `X-Request-ID`.
 - **Conditional requests** — responses carry an `ETag`; send it back as
   `If-None-Match` to get a `304 Not Modified` and save bandwidth.
 - **Errors** use a consistent shape: `{ statusCode, message, error, timestamp }`.
