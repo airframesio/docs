@@ -2290,6 +2290,112 @@ paths:
       security: *ref_31
       summary: Get station coverage polygon
       tags: *ref_32
+  /v1/devices/self/backups:
+    get:
+      description: >-
+        Authorization: Bearer <device_token>. Lists every device in the account, so new hardware can
+        restore an old device. `recipient` is the age X25519 recipient to encrypt account backups
+        to. `grace` is set when the account holds more than its plan includes: backups stay
+        restorable until `removeAfter`, then what the plan does not include is removed.
+      operationId: list
+      parameters: []
+      responses:
+        '200':
+          description: ''
+        '401': *ref_6
+        '429': *ref_1
+      security: &ref_33
+        - bearer: []
+      summary: The account's backups, usage, plan limits and backup recipient
+      tags: &ref_34
+        - Device Backups
+    post:
+      description: >-
+        Body: { size_bytes, sha256, kind: scheduled|pre_update|pre_restore|manual, encryption:
+        account|passphrase, manifest? }. Answer: { backup_id, upload_url (PUT the archive, 15
+        minutes), expires_in } or { unchanged: true } when it matches the newest backup. 403
+        plan_required, 409 backup_too_large / quota_exceeded.
+      operationId: start
+      parameters: []
+      responses:
+        '201':
+          description: ''
+        '401': *ref_6
+        '429': *ref_1
+      security: *ref_33
+      summary: Start a backup upload
+      tags: *ref_34
+  /v1/devices/self/backups/{id}/complete:
+    post:
+      description: >-
+        Checks the object is there at the announced size, then removes the oldest backups past the
+        plan's limits (never the newest pre-update one).
+      operationId: complete
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+        '401': *ref_6
+        '429': *ref_1
+      security: *ref_33
+      summary: Finish a backup upload
+      tags: *ref_34
+  /v1/devices/self/backups/{id}/download:
+    get:
+      operationId: download
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+        '401': *ref_6
+        '429': *ref_1
+      security: *ref_33
+      summary: A signed download URL for any backup in the account
+      tags: *ref_34
+  /v1/devices/self/backups/{id}/identity:
+    post:
+      description: Only for account-encrypted backups, only to a linked device of the same account. Logged.
+      operationId: identity
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+        '401': *ref_6
+        '429': *ref_1
+      security: *ref_33
+      summary: The account identity to decrypt a backup during a restore
+      tags: *ref_34
+  /v1/devices/self/backups/{id}:
+    delete:
+      operationId: remove
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '204':
+          description: ''
+        '401': *ref_6
+        '429': *ref_1
+      security: *ref_33
+      tags: *ref_34
   /v1/acars/stats:
     get:
       description: >-
@@ -2335,7 +2441,7 @@ paths:
         - api-key: []
         - bearer: []
       summary: List active flights
-      tags: &ref_33
+      tags: &ref_35
         - Flights
   /v1/airframes/flights/{id}:
     get:
@@ -2362,7 +2468,7 @@ paths:
         - api-key: []
         - bearer: []
       summary: Get a flight by id
-      tags: *ref_33
+      tags: *ref_35
   /v1/airframes/flights/bbox/{xmin},{ymin},{xmax},{ymax}:
     get:
       description: >-
@@ -2413,7 +2519,7 @@ paths:
         - api-key: []
         - bearer: []
       summary: List flights within a bounding box
-      tags: *ref_33
+      tags: *ref_35
   /v1/airframes/flights/active/arrdep:
     get:
       description: >-
@@ -2432,7 +2538,7 @@ paths:
                   $ref: '#/components/schemas/Flight'
         '429': *ref_1
       summary: List active flights with arrival/departure data
-      tags: *ref_33
+      tags: *ref_35
   /v1/stats:
     get:
       description: >-
@@ -2511,11 +2617,11 @@ paths:
           description: All VDL ground stations as a serialized JSON object.
         '401': *ref_6
         '429': *ref_1
-      security: &ref_34
+      security: &ref_36
         - api-key: []
         - bearer: []
       summary: List all VDL ground stations
-      tags: &ref_35
+      tags: &ref_37
         - VDL
   /v1/vdl/stations/geojson:
     get:
@@ -2529,9 +2635,9 @@ paths:
           description: A GeoJSON FeatureCollection of VDL ground stations (Point features).
         '401': *ref_6
         '429': *ref_1
-      security: *ref_34
+      security: *ref_36
       summary: List all VDL ground stations as GeoJSON
-      tags: *ref_35
+      tags: *ref_37
   /v1/vdl/stations/{id}:
     get:
       description: >-
@@ -2551,9 +2657,9 @@ paths:
           description: The VDL ground station with the given ID.
         '401': *ref_6
         '429': *ref_1
-      security: *ref_34
+      security: *ref_36
       summary: Get a VDL ground station by ID
-      tags: *ref_35
+      tags: *ref_37
   /v1/ads/placement:
     get:
       description: >-
@@ -2594,7 +2700,7 @@ paths:
                   $ref: '#/components/schemas/AdPlacementDto'
         '429': *ref_1
       summary: Sponsored cards for the Airframes apps
-      tags: &ref_36
+      tags: &ref_38
         - Ads
   /v1/ads/events:
     post:
@@ -2618,7 +2724,7 @@ paths:
                 $ref: '#/components/schemas/AdEventsResultDto'
         '429': *ref_1
       summary: Count views and clicks of sponsored cards
-      tags: *ref_36
+      tags: *ref_38
   /v1/ads/pricing:
     get:
       description: >-
@@ -2635,7 +2741,7 @@ paths:
                 $ref: '#/components/schemas/AdPricingDto'
         '429': *ref_1
       summary: Advertising prices
-      tags: *ref_36
+      tags: *ref_38
   /v1/ads/assets/{id}:
     get:
       operationId: getAdAsset
@@ -2651,7 +2757,7 @@ paths:
           description: ''
         '429': *ref_1
       summary: A sponsored card image
-      tags: *ref_36
+      tags: *ref_38
   /v1/decode/coverage:
     get:
       operationId: getCoverage
@@ -2665,11 +2771,11 @@ paths:
                 $ref: '#/components/schemas/DecodeCoverageResponseDto'
         '401': *ref_6
         '429': *ref_1
-      security: &ref_37
+      security: &ref_39
         - api-key: []
         - bearer: []
       summary: Overall decode coverage statistics
-      tags: &ref_38
+      tags: &ref_40
         - Decode
   /v1/decode/coverage/labels:
     get:
@@ -2684,9 +2790,9 @@ paths:
                 $ref: '#/components/schemas/DecodeLabelCoverageResponseDto'
         '401': *ref_6
         '429': *ref_1
-      security: *ref_37
+      security: *ref_39
       summary: Per-label decode coverage
-      tags: *ref_38
+      tags: *ref_40
   /v1/decode/positions/recent:
     get:
       operationId: getRecentPositions
@@ -2728,9 +2834,9 @@ paths:
                 $ref: '#/components/schemas/DecodePositionsResponseDto'
         '401': *ref_6
         '429': *ref_1
-      security: *ref_37
+      security: *ref_39
       summary: Recent decoded positions for map display
-      tags: *ref_38
+      tags: *ref_40
   /v1/leaderboard/v2/meta:
     get:
       description: >-
@@ -2748,11 +2854,11 @@ paths:
                 $ref: '#/components/schemas/LeaderboardMetaDto'
         '401': *ref_6
         '429': *ref_1
-      security: &ref_39
+      security: &ref_41
         - api-key: []
         - bearer: []
       summary: Get leaderboard metadata
-      tags: &ref_40
+      tags: &ref_42
         - Leaderboard
   /v1/leaderboard/v2/performance/{view}:
     get:
@@ -2776,9 +2882,9 @@ paths:
           description: Invalid view value.
         '401': *ref_6
         '429': *ref_1
-      security: *ref_39
+      security: *ref_41
       summary: Get performance leaderboard
-      tags: *ref_40
+      tags: *ref_42
   /v1/leaderboard/v2/hall-of-fame/months:
     get:
       description: >-
@@ -2791,9 +2897,9 @@ paths:
           description: 'Object of the form { months: ["2026-02", ...] }.'
         '401': *ref_6
         '429': *ref_1
-      security: *ref_39
+      security: *ref_41
       summary: List hall-of-fame months
-      tags: *ref_40
+      tags: *ref_42
   /v1/leaderboard/v2/hall-of-fame:
     get:
       description: >-
@@ -2816,9 +2922,9 @@ paths:
           description: month is not in YYYY-MM format.
         '401': *ref_6
         '429': *ref_1
-      security: *ref_39
+      security: *ref_41
       summary: Get hall of fame
-      tags: *ref_40
+      tags: *ref_42
   /v1/leaderboard/v2/flounders:
     get:
       description: >-
@@ -2832,9 +2938,9 @@ paths:
           description: Object of the form { month, picks }.
         '401': *ref_6
         '429': *ref_1
-      security: *ref_39
+      security: *ref_41
       summary: Get current flounders
-      tags: *ref_40
+      tags: *ref_42
   /v1/leaderboard/v2/achievements/{userId}:
     get:
       description: >-
@@ -2855,9 +2961,9 @@ paths:
           description: Object of the form { userId, achievements }.
         '401': *ref_6
         '429': *ref_1
-      security: *ref_39
+      security: *ref_41
       summary: Get a user's achievements
-      tags: *ref_40
+      tags: *ref_42
   /v1/leaderboard/v2/{domain}/{view}/{category}/{timeframe}:
     get:
       description: >-
@@ -2911,9 +3017,9 @@ paths:
           description: Invalid domain, view, category, or timeframe.
         '401': *ref_6
         '429': *ref_1
-      security: *ref_39
+      security: *ref_41
       summary: Get a leaderboard ranking
-      tags: *ref_40
+      tags: *ref_42
   /v1/leaderboard/v2/awards/trigger:
     post:
       description: >-
@@ -2942,9 +3048,9 @@ paths:
           description: month is missing or not in YYYY-MM format.
         '401': *ref_6
         '429': *ref_1
-      security: *ref_39
+      security: *ref_41
       summary: Trigger award processing for a month
-      tags: *ref_40
+      tags: *ref_42
   /v1/leaderboard/v2/awards/diagnose-flounders:
     get:
       description: >-
@@ -2964,9 +3070,9 @@ paths:
           description: Diagnostic object describing flounder award computation.
         '401': *ref_6
         '429': *ref_1
-      security: *ref_39
+      security: *ref_41
       summary: Diagnose flounder award computation
-      tags: *ref_40
+      tags: *ref_42
   /v1/leaderboard/v2/awards/materialize-daily-counts:
     post:
       description: >-
@@ -2986,9 +3092,9 @@ paths:
           description: Result of the materialization run.
         '401': *ref_6
         '429': *ref_1
-      security: *ref_39
+      security: *ref_41
       summary: Materialize daily counts for awards
-      tags: *ref_40
+      tags: *ref_42
   /v1/leaderboard/current:
     get:
       description: >-
@@ -3002,9 +3108,9 @@ paths:
           description: Legacy-shaped leaderboard object with current, next, and previous fields.
         '401': *ref_6
         '429': *ref_1
-      security: *ref_39
+      security: *ref_41
       summary: Get current leaderboard (legacy)
-      tags: *ref_40
+      tags: *ref_42
   /v1/leaderboard/{date}:
     get:
       description: >-
@@ -3025,9 +3131,9 @@ paths:
           description: Legacy-shaped leaderboard object (same as /leaderboard/current).
         '401': *ref_6
         '429': *ref_1
-      security: *ref_39
+      security: *ref_41
       summary: Get leaderboard by date (legacy)
-      tags: *ref_40
+      tags: *ref_42
   /v1/stats/frequency-usage:
     get:
       description: >-
@@ -3100,11 +3206,11 @@ paths:
           description: Summary of military activity.
         '401': *ref_6
         '429': *ref_1
-      security: &ref_41
+      security: &ref_43
         - api-key: []
         - bearer: []
       summary: Military activity summary
-      tags: &ref_42
+      tags: &ref_44
         - Military
   /v1/military/missions:
     get:
@@ -3196,9 +3302,9 @@ paths:
           description: Invalid filter value.
         '401': *ref_6
         '429': *ref_1
-      security: *ref_41
+      security: *ref_43
       summary: Search military mission messages
-      tags: *ref_42
+      tags: *ref_44
   /v1/military/active:
     get:
       description: >-
@@ -3218,9 +3324,9 @@ paths:
           description: ''
         '401': *ref_6
         '429': *ref_1
-      security: *ref_41
+      security: *ref_43
       summary: Military aircraft in flight
-      tags: *ref_42
+      tags: *ref_44
   /v1/military/aircraft/{icao}:
     get:
       description: >-
@@ -3245,9 +3351,9 @@ paths:
           description: ''
         '401': *ref_6
         '429': *ref_1
-      security: *ref_41
+      security: *ref_43
       summary: Military aircraft details
-      tags: *ref_42
+      tags: *ref_44
   /v1/loadsheets:
     get:
       description: >-
@@ -3347,11 +3453,11 @@ paths:
           description: Invalid filter value.
         '401': *ref_6
         '429': *ref_1
-      security: &ref_43
+      security: &ref_45
         - api-key: []
         - bearer: []
       summary: Search loadsheets
-      tags: &ref_44
+      tags: &ref_46
         - Loadsheets
   /v1/loadsheets/{id}:
     get:
@@ -3375,9 +3481,9 @@ paths:
         '404':
           description: No such loadsheet.
         '429': *ref_1
-      security: *ref_43
+      security: *ref_45
       summary: Get a loadsheet
-      tags: *ref_44
+      tags: *ref_46
   /v1/atc/facilities:
     get:
       description: >-
@@ -3459,13 +3565,13 @@ paths:
           description: Invalid filter value.
         '401': *ref_6
         '429': *ref_1
-      security: &ref_45
-        - &ref_47
+      security: &ref_47
+        - &ref_49
           api-key: []
-        - &ref_48
+        - &ref_50
           bearer: []
       summary: Search ATC facilities
-      tags: &ref_46
+      tags: &ref_48
         - ATC
   /v1/atc/facilities/{id}:
     get:
@@ -3500,9 +3606,9 @@ paths:
         '404':
           description: No such facility.
         '429': *ref_1
-      security: *ref_45
+      security: *ref_47
       summary: Get an ATC facility with its frequencies
-      tags: *ref_46
+      tags: *ref_48
   /v1/atc/frequencies:
     get:
       description: >-
@@ -3611,9 +3717,9 @@ paths:
           description: Invalid filter value.
         '401': *ref_6
         '429': *ref_1
-      security: *ref_45
+      security: *ref_47
       summary: Search ATC frequencies
-      tags: *ref_46
+      tags: *ref_48
   /v1/atc/frequencies/match:
     get:
       description: >-
@@ -3673,9 +3779,9 @@ paths:
           description: Missing or invalid frequency or position.
         '401': *ref_6
         '429': *ref_1
-      security: *ref_45
+      security: *ref_47
       summary: Match a tuned frequency and location to ATC frequencies
-      tags: *ref_46
+      tags: *ref_48
   /v1/atc/frequency-reports:
     post:
       description: >-
@@ -3757,11 +3863,11 @@ paths:
         '429':
           description: Too many reports.
       security:
-        - *ref_47
-        - *ref_48
+        - *ref_49
+        - *ref_50
         - {}
       summary: Report a frequency missing from the directory
-      tags: *ref_46
+      tags: *ref_48
   /v1/atc/interest:
     post:
       description: >-
@@ -3803,11 +3909,11 @@ paths:
         '429':
           description: Too many requests.
       security:
-        - *ref_47
-        - *ref_48
+        - *ref_49
+        - *ref_50
         - {}
       summary: Count interest in an ATC facility
-      tags: *ref_46
+      tags: *ref_48
   /v1/atc/frequencies/{id}:
     get:
       description: One frequency by key, including retired ones. Cached for 10 minutes.
@@ -3831,9 +3937,9 @@ paths:
         '404':
           description: No such frequency.
         '429': *ref_1
-      security: *ref_45
+      security: *ref_47
       summary: Get an ATC frequency
-      tags: *ref_46
+      tags: *ref_48
   /v1/atc/meta:
     get:
       description: >-
@@ -3850,9 +3956,9 @@ paths:
                 $ref: '#/components/schemas/AtcMetaDto'
         '401': *ref_6
         '429': *ref_1
-      security: *ref_45
+      security: *ref_47
       summary: ATC dataset version and counts
-      tags: *ref_46
+      tags: *ref_48
   /v1/atc/listen-token:
     post:
       description: >-
@@ -3883,7 +3989,7 @@ paths:
       security:
         - bearer: []
       summary: Get a token for live ATC audio
-      tags: &ref_49
+      tags: &ref_51
         - ATC
   /v1/atc/feeds:
     get:
@@ -3906,7 +4012,112 @@ paths:
           description: '{ data: Feed[] }'
         '429': *ref_1
       summary: Audio feeds of a frequency
-      tags: *ref_49
+      tags: *ref_51
+  /v1/patches/catalog:
+    get:
+      operationId: catalog
+      parameters: []
+      responses:
+        '200':
+          description: '{ generatedAt, patches: PatchDef[] }'
+        '429': *ref_1
+      summary: Every patch a station or user can earn, with tiers and rarity
+      tags: &ref_52
+        - Patches
+  /v1/patches/art/{file}:
+    get:
+      operationId: art
+      parameters:
+        - name: file
+          required: true
+          in: path
+          schema:
+            example: over-the-horizon.svg
+            type: string
+        - name: tier
+          required: false
+          in: query
+          schema:
+            enum:
+              - bronze
+              - silver
+              - gold
+              - aurora
+              - legend
+            type: string
+        - name: variant
+          required: false
+          in: query
+          schema:
+            type: string
+        - name: mini
+          required: false
+          in: query
+          description: 1 = no text, for 96 px and below
+          schema:
+            type: string
+        - name: locked
+          required: false
+          in: query
+          description: 1 = greyed out (not earned yet)
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+        '429': *ref_1
+      summary: Patch art as SVG
+      tags: *ref_52
+  /v1/patches/stations:
+    get:
+      operationId: stations
+      parameters:
+        - name: patch
+          required: false
+          in: query
+          schema:
+            type: string
+        - name: family
+          required: false
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: '{ generatedAt, stations: [{ stationId, ident, families, top, pioneer }] }'
+        '429': *ref_1
+      summary: Stations with patches, for maps (best patch and Pioneer per station)
+      tags: *ref_52
+  /v1/stations/ident/{ident}/patches:
+    get:
+      operationId: station
+      parameters:
+        - name: ident
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: '{ station, pinned, patches, count, progress? }'
+        '429': *ref_1
+      summary: A station's patches (owner also gets progress)
+      tags: *ref_52
+  /v1/stations/ident/{ident}/patches.svg:
+    get:
+      operationId: strip
+      parameters:
+        - name: ident
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+        '429': *ref_1
+      summary: Embeddable strip of up to 5 of a station's patches (pinned first)
+      tags: *ref_52
 info:
   title: Airframes API
   description: >-
@@ -6837,7 +7048,7 @@ components:
       properties:
         slot:
           type: string
-          enum: &ref_50
+          enum: &ref_53
             - flights-list
             - flight-page
             - messages
@@ -6890,7 +7101,7 @@ components:
       properties:
         id:
           type: string
-          enum: *ref_50
+          enum: *ref_53
         name:
           type: string
         description:
@@ -7534,14 +7745,14 @@ components:
           description: >-
             loadsheet (the weight and balance sheet), acceptance (the crew accepting one) or request
             (the crew asking for one).
-          enum: &ref_51
+          enum: &ref_54
             - loadsheet
             - acceptance
             - request
           example: loadsheet
         status:
           type: string
-          enum: &ref_52
+          enum: &ref_55
             - final
             - prelim
           example: final
@@ -7590,7 +7801,7 @@ components:
           nullable: true
         weightUnit:
           type: string
-          enum: &ref_53
+          enum: &ref_56
             - KG
             - LB
           nullable: true
@@ -7634,7 +7845,7 @@ components:
         limiting:
           type: string
           description: The maximum that limits the load.
-          enum: &ref_54
+          enum: &ref_57
             - ZFW
             - TOW
             - LAW
@@ -7766,11 +7977,11 @@ components:
           description: >-
             loadsheet (the weight and balance sheet), acceptance (the crew accepting one) or request
             (the crew asking for one).
-          enum: *ref_51
+          enum: *ref_54
           example: loadsheet
         status:
           type: string
-          enum: *ref_52
+          enum: *ref_55
           example: final
           nullable: true
         edition:
@@ -7817,7 +8028,7 @@ components:
           nullable: true
         weightUnit:
           type: string
-          enum: *ref_53
+          enum: *ref_56
           nullable: true
         zfw:
           type: number
@@ -7859,7 +8070,7 @@ components:
         limiting:
           type: string
           description: The maximum that limits the load.
-          enum: *ref_54
+          enum: *ref_57
           nullable: true
         underload:
           type: number
@@ -8001,7 +8212,7 @@ components:
           example: airport:KSFO
         type:
           type: string
-          enum: &ref_55
+          enum: &ref_58
             - airport
             - artcc
             - tracon
@@ -8080,14 +8291,14 @@ components:
           allOf:
             - $ref: '#/components/schemas/AtcFacilityActivityDto'
         sources:
-          example: &ref_57
+          example: &ref_60
             - faa_nasr
           type: array
           items:
             type: string
         status:
           type: string
-          enum: &ref_58
+          enum: &ref_61
             - active
             - retired
           example: active
@@ -8148,7 +8359,7 @@ components:
           example: airport:KSFO
         type:
           type: string
-          enum: *ref_55
+          enum: *ref_58
           example: airport
         ident:
           type: string
@@ -8299,7 +8510,7 @@ components:
           example: AM
         service:
           type: string
-          enum: &ref_56
+          enum: &ref_59
             - TWR
             - APP
             - DEP
@@ -8326,7 +8537,7 @@ components:
             - CTAF
           items:
             type: string
-            enum: *ref_56
+            enum: *ref_59
         serviceRaw:
           description: Uses as published by the source (FAA FREQ_USE, OurAirports type).
           example:
@@ -8486,7 +8697,7 @@ components:
           example: airport:KSFO
         type:
           type: string
-          enum: *ref_55
+          enum: *ref_58
           example: airport
         ident:
           type: string
@@ -8557,13 +8768,13 @@ components:
           allOf:
             - $ref: '#/components/schemas/AtcFacilityActivityDto'
         sources:
-          example: *ref_57
+          example: *ref_60
           type: array
           items:
             type: string
         status:
           type: string
-          enum: *ref_58
+          enum: *ref_61
           example: active
         firstSeen:
           type: string
