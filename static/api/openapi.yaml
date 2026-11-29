@@ -11,12 +11,26 @@ paths:
         '429': &ref_1
           description: >-
             Rate limit exceeded (60 requests/min per client IP by default; some endpoints override
-            this). See the X-RateLimit-* and Retry-After headers.
+            this; signed-in API keys use the plan minute, hour and day quotas). See the RateLimit,
+            RateLimit-Policy, X-RateLimit-* and Retry-After headers.
           headers:
             Retry-After:
               description: Seconds to wait before retrying.
               schema:
                 type: integer
+            RateLimit:
+              description: >-
+                Available quota per enforced window (IETF draft), e.g. `minute;a=0;w=42,
+                hour;a=4812;w=1242, day;a=38317;w=40242`. `a` is the requests left, `w` the seconds
+                until that window resets.
+              schema:
+                type: string
+            RateLimit-Policy:
+              description: >-
+                Quota policies that apply (IETF draft), e.g. `minute;q=200;w=60, hour;q=5000;w=3600,
+                day;q=50000;w=86400`. `q` is the quota, `w` the window length in seconds.
+              schema:
+                type: string
             X-RateLimit-Limit:
               description: Request quota for the current window.
               schema:
@@ -3914,9 +3928,13 @@ info:
     **Time ranges** — time-filtered list endpoints accept `since` and `until` (ISO-8601).
 
 
-    **Rate limits** — responses carry `X-RateLimit-Limit`, `X-RateLimit-Remaining` and
-    `X-RateLimit-Reset` (and `Retry-After` on 429). Every response includes an `X-Request-ID` for
-    support.
+    **Rate limits** — responses carry `RateLimit-Policy` and `RateLimit` (IETF
+    draft-ietf-httpapi-ratelimit-headers) for every enforced window, e.g. `RateLimit-Policy:
+    minute;q=200;w=60, hour;q=5000;w=3600, day;q=50000;w=86400` and `RateLimit: minute;a=187;w=42,
+    hour;a=4812;w=1242, day;a=38317;w=40242` (`q` quota, `a` available, `w` window or seconds until
+    it resets). `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset` describe the
+    daily quota (the per-minute IP limit when anonymous), and 429 responses add `Retry-After`. Every
+    response includes an `X-Request-ID` for support.
   version: '1.0'
   contact:
     name: Airframes
