@@ -92,6 +92,27 @@ Ships and balloons arrive as `stream:message` too, with a `type` so they can be 
 
 Speed is in knots, ship course and heading in degrees (null when the ship does not report them), `navigationStatus` the AIS navigation status (0 under way using engine, 1 at anchor, 5 moored, 7 fishing, 8 under way sailing; null when not reported), balloon altitude in meters and velocities in m/s. Every AIS position report is streamed; a balloon's newest position arrives every few seconds. Balloon data comes from [SondeHub](https://sondehub.org) under CC BY-SA 2.0: anything that shows it must credit SondeHub.
 
+### Route plans
+
+Subscriptions that follow particular aircraft (`icaos`, `tails` or `flights`)
+also receive each new version of that aircraft's route plan, decoded from FMS
+flight plans, departure and oceanic clearances, CPDLC route clearances and the
+ADS-C predicted route:
+
+```json
+{ "type": "route-plan",
+  "plan": { "v": 1, "id": 123, "flight_id": 456, "tail": "G-XWBA", "flight": "BAW114",
+    "version": 3, "source": "oceanic", "kind": "cleared", "departure": "KJFK",
+    "destination": "EGLL", "route_text": "DOGAL 55N020W 56N030W ...",
+    "elements": [{ "seq": 0, "type": "fix", "ident": "DOGAL", "lat": 51.0, "lon": -15.0 }],
+    "diff": { "from_version": 2, "added": ["DOGAL"], "removed": ["NEEKO"] } } }
+```
+
+The plan has the same shape as `GET /v1/route-plans/{id}`. Route plans do not
+count toward your plan's message rate, and broad subscriptions (firehose,
+region, airline, label, station) do not receive them. Anyone can also follow
+one flight's plans for free with `flight:watch` (see [Realtime](./realtime.md)).
+
 ## Map viewports
 
 A map can stream the positions of everything it shows: subscribe with `viewport: true` and the visible box, and resubscribe with the same id whenever the map moves.
