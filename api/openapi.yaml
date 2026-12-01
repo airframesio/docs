@@ -532,6 +532,35 @@ paths:
           schema:
             example: 5000
             type: string
+        - name: lat
+          required: false
+          in: query
+          description: Only flights within radiusNm of this point (with lon and radiusNm).
+          schema:
+            example: 37.62
+            type: string
+        - name: lon
+          required: false
+          in: query
+          schema:
+            example: -122.38
+            type: string
+        - name: radiusNm
+          required: false
+          in: query
+          description: Radius around lat/lon in nautical miles (at most 500).
+          schema:
+            example: 60
+            type: string
+        - name: airport
+          required: false
+          in: query
+          description: >-
+            Also keep flights leaving or bound for these airports wherever they are (comma separated
+            ICAO or IATA codes, up to 4). Alone, returns only those flights.
+          schema:
+            example: KSFO,SFO
+            type: string
       responses:
         '200':
           description: An array of live flights from the entity cache (not a persisted entity shape).
@@ -3484,6 +3513,133 @@ paths:
       security: *ref_45
       summary: Get a loadsheet
       tags: *ref_46
+  /v1/weather-observations:
+    get:
+      description: >-
+        Temperature, wind and position observations that aircraft measured and sent on ACARS (Boeing
+        AMDAR style reports, climb and descent reports and weather track reports), newest first.
+        Search by area and time window; all filters are combined with AND.
+      operationId: getObservations
+      parameters:
+        - name: before_id
+          required: false
+          in: query
+          description: 'Cursor: return rows older than this id (nextBeforeId).'
+          schema: {}
+        - name: limit
+          required: false
+          in: query
+          description: 1 to 5000. Default 500.
+          schema:
+            example: '500'
+        - name: airframe_id
+          required: false
+          in: query
+          schema: {}
+        - name: flight_id
+          required: false
+          in: query
+          schema: {}
+        - name: airport
+          required: false
+          in: query
+          description: Departure or arrival as sent (ICAO, or IATA on some reports).
+          schema:
+            example: KSAN
+        - name: flight
+          required: false
+          in: query
+          description: Flight number or callsign as sent, or its start.
+          schema:
+            example: UAL83
+        - name: tail
+          required: false
+          in: query
+          description: Registration, with or without the dash.
+          schema:
+            example: N975AK
+        - name: kind
+          required: false
+          in: query
+          description: 'Comma-separated kinds: amdar, climb, descent, track.'
+          schema:
+            example: amdar
+        - name: max_altitude
+          required: false
+          in: query
+          description: Highest pressure altitude, feet.
+          schema:
+            example: '45000'
+        - name: min_altitude
+          required: false
+          in: query
+          description: Lowest pressure altitude, feet.
+          schema:
+            example: '20000'
+        - name: bbox
+          required: false
+          in: query
+          description: >-
+            Area as minLon,minLat,maxLon,maxLat in decimal degrees. A box crossing 180 has minLon
+            greater than maxLon.
+          schema:
+            example: -125,24,-66,50
+        - name: hours
+          required: false
+          in: query
+          description: Trailing window in hours of observation time, 1 to 24. Default 1.
+          schema:
+            example: '1'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WeatherObservationPageDto'
+        '400':
+          description: Invalid filter value.
+        '401': *ref_6
+        '429': *ref_1
+      security:
+        - api-key: []
+        - bearer: []
+      summary: Search weather observations
+      tags:
+        - Weather Observations
+  /v1/flights/{id}/weather-observations:
+    get:
+      description: >-
+        The temperature, wind and position observations the aircraft sent during the flight, in time
+        order (at most 5,000).
+      operationId: getFlightObservations
+      parameters:
+        - name: id
+          required: true
+          in: path
+          description: Numeric flight id.
+          schema:
+            example: 123456
+            type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WeatherObservationDto'
+        '401': *ref_6
+        '404':
+          description: No such flight.
+        '429': *ref_1
+      security:
+        - api-key: []
+        - bearer: []
+      summary: Get a flight's weather observations
+      tags:
+        - Weather Observations
   /v1/atc/facilities:
     get:
       description: >-
@@ -3523,7 +3679,7 @@ paths:
           in: query
           description: minLon,minLat,maxLon,maxLat.
           schema:
-            example: '-123,37,-121.5,38.2'
+            example: -123,37,-121.5,38.2
         - name: radius_nm
           required: false
           in: query
@@ -3674,7 +3830,7 @@ paths:
           in: query
           description: minLon,minLat,maxLon,maxLat.
           schema:
-            example: '-123,37,-121.5,38.2'
+            example: -123,37,-121.5,38.2
         - name: radius_nm
           required: false
           in: query
@@ -3959,6 +4115,130 @@ paths:
       security: *ref_47
       summary: ATC dataset version and counts
       tags: *ref_48
+  /v1/atc/transcripts:
+    post:
+      description: >-
+        For the ATC listening site and feeders: lines heard on ATC frequencies that name a flight,
+        so the flight's calls can be found later (GET /atc/transcripts). Signed in only (any plan).
+        Up to 25 lines per request, each heard in the last 30 minutes, with 1 to 8 callsigns (ICAO
+        callsign such as SWA455, or a registration such as N123AB). A call (frequency + call id) is
+        stored once: the first sender's text is kept. Lines for frequencies not in the directory are
+        dropped.
+      operationId: addTranscripts
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - lines
+              properties:
+                lines:
+                  type: array
+                  maxItems: 25
+                  items:
+                    type: object
+                    required:
+                      - frequency
+                      - call
+                      - heard_at
+                      - text
+                      - callsigns
+                    properties:
+                      frequency:
+                        type: string
+                        example: airport:KSFO:TWR:120500
+                      feed:
+                        type: string
+                        example: fd_01JD5Q3W8T2M4N6P8R0S2T4V6X
+                      call:
+                        type: string
+                        example: fd_01JD5Q3W8T2M4N6P8R0S2T4V6X:1842
+                        description: The edge transmission id, or the recent-call id.
+                      heard_at:
+                        type: string
+                        format: date-time
+                      duration_ms:
+                        type: integer
+                        example: 4200
+                      text:
+                        type: string
+                        maxLength: 600
+                        example: Southwest 455 runway 28 left cleared for takeoff
+                      callsigns:
+                        type: array
+                        items:
+                          type: string
+                        example:
+                          - SWA455
+                      source:
+                        type: string
+                        enum:
+                          - browser
+                          - feeder
+      responses:
+        '200':
+          description: '`{ stored }`: how many lines were new.'
+        '400':
+          description: Invalid line.
+        '401':
+          description: Not signed in.
+        '429': *ref_1
+      security: *ref_47
+      summary: Send transcripts of ATC calls
+      tags: *ref_48
+    get:
+      description: >-
+        Calls heard on ATC frequencies that named any of the callsigns and/or were heard on any of
+        the frequencies, newest first, with the frequency they were heard on. Only calls that named
+        a callsign are stored. For paid plans (Feeder Pro, Pro, Business and up): signed out is 401,
+        a free plan 403 with code plan_required. Lines come from listeners and feeders, so they are
+        what a speech model heard, not an official record.
+      operationId: findTranscripts
+      parameters:
+        - name: limit
+          required: false
+          in: query
+          description: 1 to 200. Default 100.
+          schema:
+            example: '100'
+        - name: hours
+          required: false
+          in: query
+          description: How far back, 1 to 168. Default 24.
+          schema:
+            example: '24'
+        - name: frequency
+          required: false
+          in: query
+          description: >-
+            Frequency key; up to 24, repeated or comma separated (an airport mode reads its tower,
+            ground and approach frequencies).
+          schema:
+            example: airport:KSFO:TWR:120500
+        - name: callsign
+          required: false
+          in: query
+          description: >-
+            ICAO callsign or registration; up to 4, repeated or comma separated. Give `callsign`,
+            `frequency` or both.
+          schema:
+            example: SWA455
+      responses:
+        '200':
+          description: >-
+            `{ data: [{ id, frequencyId, frequencyName, facilityId, feedId, heardAt, durationMs,
+            text, callsigns, source }] }`
+        '401':
+          description: Not signed in.
+        '403':
+          description: The plan does not include flight follow.
+        '429': *ref_1
+      security: *ref_47
+      summary: ATC transcripts of a flight or of frequencies
+      tags: *ref_48
   /v1/atc/listen-token:
     post:
       description: >-
@@ -4053,7 +4333,7 @@ paths:
         - name: mini
           required: false
           in: query
-          description: 1 = no text, for 96 px and below
+          description: 1 = no text, for 96 px and below (PNG is always mini)
           schema:
             type: string
         - name: locked
@@ -4062,11 +4342,23 @@ paths:
           description: 1 = greyed out (not earned yet)
           schema:
             type: string
+        - name: size
+          required: false
+          in: query
+          description: PNG width and height in pixels (default 192)
+          schema:
+            enum:
+              - 64
+              - 96
+              - 128
+              - 192
+              - 256
+            type: number
       responses:
         '200':
           description: ''
         '429': *ref_1
-      summary: Patch art as SVG
+      summary: Patch art as SVG, or as PNG (text-free art, for email)
       tags: *ref_52
   /v1/patches/stations:
     get:
@@ -4693,6 +4985,14 @@ components:
           type: number
           description: Ground speed reported with this position, in knots. Null when the report carried none.
           example: 452
+          nullable: true
+        positionAt:
+          format: date-time
+          type: string
+          description: >-
+            When the aircraft reported being at this position, if the report said. HFDL performance
+            reports are queued and sent in bursts, so this can be well before createdAt.
+          example: '2026-06-05T15:44:12.000Z'
           nullable: true
         createdAt:
           format: date-time
@@ -8166,6 +8466,132 @@ components:
         - messageId
         - receivedAt
         - kind
+    WeatherObservationDto:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Observation row id (use for before_id).
+          example: '73215'
+        observedAt:
+          type: string
+          description: >-
+            When the observation was made (UTC): the report's own time, or the message time when
+            timeEstimated.
+          example: '2026-12-01T19:16:00.000Z'
+        timeEstimated:
+          type: boolean
+          description: >-
+            True when the report sent no time for this observation and observedAt is the time the
+            message was received.
+          example: false
+        kind:
+          type: string
+          description: >-
+            amdar (Boeing AMDAR style report), climb or descent (climb and descent reports) or track
+            (weather track report).
+          enum:
+            - amdar
+            - climb
+            - descent
+            - track
+          example: amdar
+        latitude:
+          type: number
+          example: 38.932
+          nullable: true
+        longitude:
+          type: number
+          example: -99.112
+          nullable: true
+        altitude:
+          type: number
+          description: Pressure altitude, feet.
+          example: 35000
+        temperature:
+          type: number
+          description: Static (outside) air temperature, degrees C.
+          example: -56.3
+          nullable: true
+        windDirection:
+          type: number
+          description: Wind direction, degrees true.
+          example: 248
+          nullable: true
+        windSpeed:
+          type: number
+          description: Wind speed, knots.
+          example: 50
+          nullable: true
+        trueAirspeed:
+          type: number
+          description: True airspeed, knots.
+          example: 455
+          nullable: true
+        phase:
+          type: string
+          description: Flight phase as reported (Climb, En Route, Descent, ...).
+          example: En Route
+          nullable: true
+        tail:
+          type: string
+          description: Registration from the report or the message.
+          example: N975AK
+          nullable: true
+        flightNumber:
+          type: string
+          description: Flight number or callsign from the report or the message.
+          example: AS1
+          nullable: true
+        departure:
+          type: string
+          description: 'Departure airport as sent: ICAO, or IATA on some climb and descent reports.'
+          example: KSAN
+          nullable: true
+        arrival:
+          type: string
+          example: KEWR
+          nullable: true
+        messageId:
+          type: string
+          description: Message id (GET /v1/messages/{id}).
+          example: '8280348300'
+        flightId:
+          type: string
+          description: Airframes flight id.
+          example: '3000012345'
+          nullable: true
+        airframeId:
+          type: number
+          description: Airframes airframe id.
+          example: 41234
+          nullable: true
+      required:
+        - id
+        - observedAt
+        - timeEstimated
+        - kind
+        - altitude
+        - messageId
+    WeatherObservationPageDto:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/WeatherObservationDto'
+        hasMore:
+          type: boolean
+          description: True when more rows match.
+          example: false
+        nextBeforeId:
+          type: string
+          description: Pass as before_id to get the next page.
+          example: null
+          nullable: true
+      required:
+        - data
+        - hasMore
     AtcFacilityActivityDto:
       type: object
       properties:
