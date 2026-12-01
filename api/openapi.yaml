@@ -2222,6 +2222,8 @@ paths:
             example: SPX
             type: string
       responses:
+        '200':
+          description: Organization with sites, latest launches and object counts.
         '401': *ref_6
         '404':
           description: Unknown code.
@@ -2286,6 +2288,8 @@ paths:
             example: CC
             type: string
       responses:
+        '200':
+          description: Site with pads, upcoming and recent launches.
         '401': *ref_6
         '404':
           description: Unknown code.
@@ -2430,6 +2434,8 @@ paths:
             example: 1998-067
             type: string
       responses:
+        '200':
+          description: Launch with mission and objects.
         '401': *ref_6
         '404':
           description: Unknown launch.
@@ -2604,6 +2610,8 @@ paths:
             example: '25544'
             type: string
       responses:
+        '200':
+          description: Object with its newest elements, position (model, approximate), launch and transmitters.
         '401': *ref_6
         '404':
           description: Unknown object.
@@ -2677,6 +2685,8 @@ paths:
             example: '30'
             type: string
       responses:
+        '200':
+          description: '{ noradId, epoch, model, approximate, points }'
         '401': *ref_6
         '404':
           description: No element set for this object.

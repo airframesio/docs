@@ -27,7 +27,7 @@ Satellite positions and ground tracks are computed with SGP4, the model the publ
 The endpoints are listed under **Space** in the [API reference](/api). A few examples:
 
 - `GET /v1/space/positions?group=stations,visual` gives the current positions of the space stations and the brightest satellites.
-- `GET /v1/space/objects/25544` returns the ISS with its latest orbit, approximate position, transmitters and launch.
+- `GET /v1/space/objects/25544` returns the ISS with its latest orbit, current position, transmitters and launch.
 - `GET /v1/space/launches?when=upcoming` lists the next launches.
 - `GET /v1/space/sites/KSC` gives the Kennedy Space Center with its pads and launches.
 - `GET /v1/space/sources` lists every source with its license and the credit to show.
