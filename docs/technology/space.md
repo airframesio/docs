@@ -18,9 +18,21 @@ Airframes tracks space alongside aircraft, vessels and weather balloons. Everyth
 | Orbits (orbital elements) | CelesTrak; every element set is kept | Every 2 hours |
 | Satellite radio transmitters | SatNOGS DB | Daily |
 
-## Positions are approximate
+## Positions
 
-Satellite positions and ground tracks are computed from each object's newest orbital elements with a simplified model (two-body motion with Earth's oblateness and drag). They are close enough for a map, but don't use them for pass predictions or antenna pointing. API answers that contain positions say `approximate: true`.
+Satellite positions and ground tracks are computed with SGP4, the model the published orbital elements are made for, from each object's newest element set. Near the element set's epoch that is accurate to about a kilometer for low orbits. Each position says which model made it (`model: "sgp4"`); in the rare case SGP4 cannot use an element set, a simpler estimate is used and the position is marked `approximate: true`.
+
+## Events
+
+The platform publishes space events on NATS under `v1.space.*`, alongside `v1.aircraft.*` and `v1.marine.*`:
+
+| Subject | When |
+|---------|------|
+| `v1.space.launch.created` | A launch is first seen |
+| `v1.space.launch.updated` | A launch's status or time changes (with the previous status and time) |
+| `v1.space.object.created` | A newly catalogued object appears in the orbital elements |
+| `v1.space.object.decayed` | An object reenters |
+| `v1.space.orbits.synced` | A round of orbital elements was loaded |
 
 ## API
 

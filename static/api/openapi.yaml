@@ -2528,8 +2528,9 @@ paths:
     get:
       description: >-
         Latitude, longitude and altitude now (or at `at`) for objects in orbit with element sets
-        from the last 30 days. Positions are approximate (two-body motion with J2 drift from the
-        newest element set, not SGP4): fine for maps, not for pass predictions. At most 20000.
+        from the last 30 days. Positions are computed with SGP4 (satellite.js) from the newest
+        element set; each carries `model` (`sgp4`, or `two-body` with `approximate: true` when SGP4
+        cannot use the elements). At most 20000.
       operationId: positions
       parameters:
         - name: group
@@ -2583,7 +2584,7 @@ paths:
             type: string
       responses:
         '200':
-          description: '{ at, approximate, count, positions }'
+          description: '{ at, model, approximate, count, positions }'
         '401': *ref_6
         '429': *ref_1
       security: *ref_31
@@ -2592,8 +2593,8 @@ paths:
   /v1/space/objects/{id}:
     get:
       description: >-
-        By NORAD number, COSPAR designator (1998-067A) or GCAT id, with its newest element set, an
-        approximate current position, radio transmitters and launch.
+        By NORAD number, COSPAR designator (1998-067A) or GCAT id, with its newest element set, its
+        current position (SGP4), radio transmitters and launch.
       operationId: object
       parameters:
         - name: id
