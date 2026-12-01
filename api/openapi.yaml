@@ -3559,6 +3559,250 @@ paths:
       security: *ref_45
       summary: Get a loadsheet
       tags: *ref_46
+  /v1/atis/latest:
+    get:
+      description: >-
+        The newest digital ATIS heard for each airport and ATIS type (arrival, departure, ...),
+        decoded from ARINC 622 D-ATIS uplinks (TI2). Only airports whose ATIS was heard within the
+        window are listed.
+      operationId: getLatest
+      parameters:
+        - name: hours
+          required: false
+          in: query
+          description: Only reports heard in the last hours, 1 to 2160. Default 12.
+          schema:
+            example: '12'
+        - name: type
+          required: false
+          in: query
+          description: 'Comma-separated ATIS types: arrival, departure, enroute, combined.'
+          schema:
+            example: arrival
+        - name: airport
+          required: false
+          in: query
+          description: Comma-separated ICAO airport codes (IATA codes are looked up), at most 50.
+          schema:
+            example: KDEN,EGLL
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatisLatestDto'
+        '400':
+          description: Invalid filter value.
+        '401': *ref_6
+        '429': *ref_1
+      security: &ref_47
+        - api-key: []
+        - bearer: []
+      summary: Latest D-ATIS by airport
+      tags: &ref_48
+        - D-ATIS
+  /v1/atis:
+    get:
+      description: >-
+        D-ATIS reports, newest first: one row per airport, type, information letter and issue time,
+        with how many copies were heard. All filters are combined with AND.
+      operationId: getHistory
+      parameters:
+        - name: before_id
+          required: false
+          in: query
+          description: 'Cursor: return rows older than this id (nextBeforeId).'
+          schema: {}
+        - name: limit
+          required: false
+          in: query
+          description: 1 to 200. Default 50.
+          schema:
+            example: '50'
+        - name: hours
+          required: false
+          in: query
+          description: Trailing window in hours, 1 to 2160 (90 days). Default 24.
+          schema:
+            example: '24'
+        - name: letter
+          required: false
+          in: query
+          description: Information letter.
+          schema:
+            example: G
+        - name: type
+          required: false
+          in: query
+          description: 'Comma-separated ATIS types: arrival, departure, enroute, combined.'
+          schema:
+            example: arrival
+        - name: airport
+          required: false
+          in: query
+          description: Comma-separated ICAO airport codes (IATA codes are looked up), at most 50.
+          schema:
+            example: KDEN,EGLL
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatisPageDto'
+        '400':
+          description: Invalid filter value.
+        '401': *ref_6
+        '429': *ref_1
+      security: *ref_47
+      summary: D-ATIS history
+      tags: *ref_48
+  /v1/atis/{id}:
+    get:
+      operationId: getOne
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            example: '1024'
+            type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatisReportDto'
+        '401': *ref_6
+        '404':
+          description: No such report.
+        '429': *ref_1
+      security: *ref_47
+      summary: Get a D-ATIS report
+      tags: *ref_48
+  /v1/clearances:
+    get:
+      description: >-
+        Departure clearances (DC1: RCD request, CLD clearance, CDA acknowledgment), oceanic
+        clearances (OC1: RCL request, CLX clearance, CLA acknowledgment) and flight system messages
+        about them (FS1), decoded from ARINC 622 uplinks and downlinks, newest first. All filters
+        are combined with AND.
+      operationId: getClearances
+      parameters:
+        - name: before_id
+          required: false
+          in: query
+          description: 'Cursor: return rows older than this id (nextBeforeId).'
+          schema: {}
+        - name: limit
+          required: false
+          in: query
+          description: 1 to 200. Default 50.
+          schema:
+            example: '50'
+        - name: hours
+          required: false
+          in: query
+          description: Trailing window in hours, 1 to 2160 (90 days). Default 24.
+          schema:
+            example: '24'
+        - name: type
+          required: false
+          in: query
+          description: 'Comma-separated message types: RCD, CLD, CDA, RCL, CLX, CLA, FSM.'
+          schema:
+            example: CLD,CLX
+        - name: kind
+          required: false
+          in: query
+          description: 'Comma-separated kinds: departure, oceanic, status.'
+          schema:
+            example: oceanic
+        - name: tail
+          required: false
+          in: query
+          description: Registration, with or without the dash.
+          schema:
+            example: PH-BXA
+        - name: callsign
+          required: false
+          in: query
+          description: Callsign as sent (ICAO designator and number).
+          schema:
+            example: KLM1234
+        - name: destination
+          required: false
+          in: query
+          description: Cleared destination only.
+          schema:
+            example: LFMN
+        - name: facility
+          required: false
+          in: query
+          description: Issuing facility only.
+          schema:
+            example: EGGX
+        - name: airport
+          required: false
+          in: query
+          description: >-
+            Issuing facility (departure airport or oceanic center) or destination, ICAO (IATA is
+            looked up).
+          schema:
+            example: EHAM
+        - name: airframe_id
+          required: false
+          in: query
+          description: Airframes airframe id.
+          schema: {}
+        - name: flight_id
+          required: false
+          in: query
+          description: Airframes flight id.
+          schema: {}
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtcClearancePageDto'
+        '400':
+          description: Invalid filter value.
+        '401': *ref_6
+        '429': *ref_1
+      security: &ref_49
+        - api-key: []
+        - bearer: []
+      summary: Search ATC clearances
+      tags: &ref_50
+        - Clearances
+  /v1/clearances/{id}:
+    get:
+      operationId: getClearance
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            example: '512'
+            type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtcClearanceDto'
+        '401': *ref_6
+        '404':
+          description: No such clearance.
+        '429': *ref_1
+      security: *ref_49
+      summary: Get an ATC clearance
+      tags: *ref_50
   /v1/weather-observations:
     get:
       description: >-
@@ -3629,7 +3873,7 @@ paths:
             Area as minLon,minLat,maxLon,maxLat in decimal degrees. A box crossing 180 has minLon
             greater than maxLon.
           schema:
-            example: -125,24,-66,50
+            example: '-125,24,-66,50'
         - name: hours
           required: false
           in: query
@@ -3786,11 +4030,11 @@ paths:
           description: Invalid filter value.
         '401': *ref_6
         '429': *ref_1
-      security: &ref_47
+      security: &ref_51
         - api-key: []
         - bearer: []
       summary: Browse route plans
-      tags: &ref_48
+      tags: &ref_52
         - Route plans
   /v1/route-plans/{id}:
     get:
@@ -3814,9 +4058,9 @@ paths:
         '404':
           description: No such route plan.
         '429': *ref_1
-      security: *ref_47
+      security: *ref_51
       summary: Get a route plan
-      tags: *ref_48
+      tags: *ref_52
   /v1/flights/{id}/route-plans:
     get:
       description: >-
@@ -3891,7 +4135,7 @@ paths:
           in: query
           description: minLon,minLat,maxLon,maxLat.
           schema:
-            example: -123,37,-121.5,38.2
+            example: '-123,37,-121.5,38.2'
         - name: radius_nm
           required: false
           in: query
@@ -3933,13 +4177,13 @@ paths:
           description: Invalid filter value.
         '401': *ref_6
         '429': *ref_1
-      security: &ref_49
-        - &ref_51
+      security: &ref_53
+        - &ref_55
           api-key: []
-        - &ref_52
+        - &ref_56
           bearer: []
       summary: Search ATC facilities
-      tags: &ref_50
+      tags: &ref_54
         - ATC
   /v1/atc/facilities/{id}:
     get:
@@ -3974,9 +4218,9 @@ paths:
         '404':
           description: No such facility.
         '429': *ref_1
-      security: *ref_49
+      security: *ref_53
       summary: Get an ATC facility with its frequencies
-      tags: *ref_50
+      tags: *ref_54
   /v1/atc/frequencies:
     get:
       description: >-
@@ -4042,7 +4286,7 @@ paths:
           in: query
           description: minLon,minLat,maxLon,maxLat.
           schema:
-            example: -123,37,-121.5,38.2
+            example: '-123,37,-121.5,38.2'
         - name: radius_nm
           required: false
           in: query
@@ -4085,9 +4329,9 @@ paths:
           description: Invalid filter value.
         '401': *ref_6
         '429': *ref_1
-      security: *ref_49
+      security: *ref_53
       summary: Search ATC frequencies
-      tags: *ref_50
+      tags: *ref_54
   /v1/atc/frequencies/match:
     get:
       description: >-
@@ -4147,9 +4391,9 @@ paths:
           description: Missing or invalid frequency or position.
         '401': *ref_6
         '429': *ref_1
-      security: *ref_49
+      security: *ref_53
       summary: Match a tuned frequency and location to ATC frequencies
-      tags: *ref_50
+      tags: *ref_54
   /v1/atc/frequency-reports:
     post:
       description: >-
@@ -4231,11 +4475,11 @@ paths:
         '429':
           description: Too many reports.
       security:
-        - *ref_51
-        - *ref_52
+        - *ref_55
+        - *ref_56
         - {}
       summary: Report a frequency missing from the directory
-      tags: *ref_50
+      tags: *ref_54
   /v1/atc/interest:
     post:
       description: >-
@@ -4277,11 +4521,11 @@ paths:
         '429':
           description: Too many requests.
       security:
-        - *ref_51
-        - *ref_52
+        - *ref_55
+        - *ref_56
         - {}
       summary: Count interest in an ATC facility
-      tags: *ref_50
+      tags: *ref_54
   /v1/atc/frequencies/{id}:
     get:
       description: One frequency by key, including retired ones. Cached for 10 minutes.
@@ -4305,9 +4549,9 @@ paths:
         '404':
           description: No such frequency.
         '429': *ref_1
-      security: *ref_49
+      security: *ref_53
       summary: Get an ATC frequency
-      tags: *ref_50
+      tags: *ref_54
   /v1/atc/meta:
     get:
       description: >-
@@ -4324,9 +4568,9 @@ paths:
                 $ref: '#/components/schemas/AtcMetaDto'
         '401': *ref_6
         '429': *ref_1
-      security: *ref_49
+      security: *ref_53
       summary: ATC dataset version and counts
-      tags: *ref_50
+      tags: *ref_54
   /v1/atc/transcripts:
     post:
       description: >-
@@ -4398,9 +4642,9 @@ paths:
         '401':
           description: Not signed in.
         '429': *ref_1
-      security: *ref_49
+      security: *ref_53
       summary: Send transcripts of ATC calls
-      tags: *ref_50
+      tags: *ref_54
     get:
       description: >-
         Calls heard on ATC frequencies that named any of the callsigns and/or were heard on any of
@@ -4448,9 +4692,9 @@ paths:
         '403':
           description: The plan does not include flight follow.
         '429': *ref_1
-      security: *ref_49
+      security: *ref_53
       summary: ATC transcripts of a flight or of frequencies
-      tags: *ref_50
+      tags: *ref_54
   /v1/atc/listen-token:
     post:
       description: >-
@@ -4481,7 +4725,7 @@ paths:
       security:
         - bearer: []
       summary: Get a token for live ATC audio
-      tags: &ref_53
+      tags: &ref_57
         - ATC
   /v1/atc/feeds:
     get:
@@ -4504,7 +4748,7 @@ paths:
           description: '{ data: Feed[] }'
         '429': *ref_1
       summary: Audio feeds of a frequency
-      tags: *ref_53
+      tags: *ref_57
   /v1/patches/catalog:
     get:
       operationId: catalog
@@ -4514,7 +4758,7 @@ paths:
           description: '{ generatedAt, patches: PatchDef[] }'
         '429': *ref_1
       summary: Every patch a station or user can earn, with tiers and rarity
-      tags: &ref_54
+      tags: &ref_58
         - Patches
   /v1/patches/art/{file}:
     get:
@@ -4571,7 +4815,7 @@ paths:
           description: ''
         '429': *ref_1
       summary: Patch art as SVG, or as PNG (text-free art, for email)
-      tags: *ref_54
+      tags: *ref_58
   /v1/patches/stations:
     get:
       operationId: stations
@@ -4591,7 +4835,7 @@ paths:
           description: '{ generatedAt, stations: [{ stationId, ident, families, top, pioneer }] }'
         '429': *ref_1
       summary: Stations with patches, for maps (best patch and Pioneer per station)
-      tags: *ref_54
+      tags: *ref_58
   /v1/stations/ident/{ident}/patches:
     get:
       operationId: station
@@ -4606,7 +4850,7 @@ paths:
           description: '{ station, pinned, patches, count, progress? }'
         '429': *ref_1
       summary: A station's patches (owner also gets progress)
-      tags: *ref_54
+      tags: *ref_58
   /v1/stations/ident/{ident}/patches.svg:
     get:
       operationId: strip
@@ -4621,7 +4865,7 @@ paths:
           description: ''
         '429': *ref_1
       summary: Embeddable strip of up to 5 of a station's patches (pinned first)
-      tags: *ref_54
+      tags: *ref_58
 info:
   title: Airframes API
   description: >-
@@ -7560,7 +7804,7 @@ components:
       properties:
         slot:
           type: string
-          enum: &ref_55
+          enum: &ref_59
             - flights-list
             - flight-page
             - messages
@@ -7613,7 +7857,7 @@ components:
       properties:
         id:
           type: string
-          enum: *ref_55
+          enum: *ref_59
         name:
           type: string
         description:
@@ -8257,14 +8501,14 @@ components:
           description: >-
             loadsheet (the weight and balance sheet), acceptance (the crew accepting one) or request
             (the crew asking for one).
-          enum: &ref_56
+          enum: &ref_60
             - loadsheet
             - acceptance
             - request
           example: loadsheet
         status:
           type: string
-          enum: &ref_57
+          enum: &ref_61
             - final
             - prelim
           example: final
@@ -8313,7 +8557,7 @@ components:
           nullable: true
         weightUnit:
           type: string
-          enum: &ref_58
+          enum: &ref_62
             - KG
             - LB
           nullable: true
@@ -8357,7 +8601,7 @@ components:
         limiting:
           type: string
           description: The maximum that limits the load.
-          enum: &ref_59
+          enum: &ref_63
             - ZFW
             - TOW
             - LAW
@@ -8489,11 +8733,11 @@ components:
           description: >-
             loadsheet (the weight and balance sheet), acceptance (the crew accepting one) or request
             (the crew asking for one).
-          enum: *ref_56
+          enum: *ref_60
           example: loadsheet
         status:
           type: string
-          enum: *ref_57
+          enum: *ref_61
           example: final
           nullable: true
         edition:
@@ -8540,7 +8784,7 @@ components:
           nullable: true
         weightUnit:
           type: string
-          enum: *ref_58
+          enum: *ref_62
           nullable: true
         zfw:
           type: number
@@ -8582,7 +8826,7 @@ components:
         limiting:
           type: string
           description: The maximum that limits the load.
-          enum: *ref_59
+          enum: *ref_63
           nullable: true
         underload:
           type: number
@@ -8678,6 +8922,324 @@ components:
         - messageId
         - receivedAt
         - kind
+    DatisReportDto:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Report id (use for before_id).
+          example: '1024'
+        airport:
+          type: string
+          description: ICAO airport code.
+          example: KDEN
+        type:
+          type: string
+          description: arrival, departure, enroute or combined; null when the header does not say.
+          enum:
+            - arrival
+            - departure
+            - enroute
+            - combined
+          example: arrival
+          nullable: true
+        letter:
+          type: string
+          description: Information letter; null when the service has none.
+          example: G
+          nullable: true
+        atisTime:
+          type: string
+          description: Time as written in the ATIS, HHMM UTC.
+          example: '1407'
+          nullable: true
+        issuedAt:
+          type: string
+          description: 'Issue time (UTC): the ATIS time on the day it was received, else the first reception.'
+          example: '2026-12-01T14:07:00.000Z'
+        available:
+          type: boolean
+          description: False when the uplink says the ATIS is not available (or the contract ended).
+          example: true
+        text:
+          type: string
+          description: ATIS text, line breaks as sent.
+          example: "1407Z\r\nARRIVALS, RWY 07L.\r\nEXP ILS APCH, RWY 07L.\r\nWIND 090/06KT."
+        crcOk:
+          type: boolean
+          description: 'The kept text passed its CRC check (false: it may be cut short).'
+          example: true
+        groundAddress:
+          type: string
+          description: Ground station address the ATIS came from.
+          example: HKGATYA
+          nullable: true
+        firstMessageId:
+          type: string
+          description: First message carrying it (GET /v1/messages/{id}).
+          example: '8288993300'
+        firstReceivedAt:
+          type: string
+          example: '2026-12-01T14:08:12.000Z'
+        lastReceivedAt:
+          type: string
+          example: '2026-12-01T14:41:55.000Z'
+        receptions:
+          type: number
+          description: How many copies were heard (all aircraft and stations).
+          example: 7
+      required:
+        - id
+        - airport
+        - issuedAt
+        - available
+        - text
+        - crcOk
+        - firstMessageId
+        - firstReceivedAt
+        - lastReceivedAt
+        - receptions
+    DatisLatestDto:
+      type: object
+      properties:
+        data:
+          description: Newest report per airport and ATIS type, sorted by airport then type.
+          type: array
+          items:
+            $ref: '#/components/schemas/DatisReportDto'
+      required:
+        - data
+    DatisPageDto:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/DatisReportDto'
+        hasMore:
+          type: boolean
+          description: More rows match than were returned.
+        nextBeforeId:
+          type: string
+          description: Pass as before_id for the next page.
+          nullable: true
+      required:
+        - data
+        - hasMore
+    AtcClearanceDto:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Row id (use for before_id).
+          example: '512'
+        messageId:
+          type: string
+          description: Message id (GET /v1/messages/{id}).
+          example: '8288993301'
+        receivedAt:
+          type: string
+          description: When the message was received (UTC).
+          example: '2026-12-01T08:10:41.000Z'
+        kind:
+          type: string
+          enum:
+            - departure
+            - oceanic
+            - status
+          example: departure
+        messageType:
+          type: string
+          description: >-
+            RCD departure clearance request, CLD departure clearance, CDA its acknowledgment, RCL
+            oceanic clearance request, CLX oceanic clearance, CLA its acknowledgment, FSM flight
+            system message.
+          enum:
+            - RCD
+            - CLD
+            - CDA
+            - RCL
+            - CLX
+            - CLA
+            - FSM
+          example: CLD
+        issuedAt:
+          type: string
+          description: Time in the message header (UTC).
+          example: '2026-12-01T08:10:00.000Z'
+          nullable: true
+        facility:
+          type: string
+          description: >-
+            ICAO code of the issuing facility: the departure airport for departure clearances, the
+            oceanic center (EGGX, CZQX, BIRD, ...) for oceanic ones.
+          example: EHAM
+          nullable: true
+        clearanceNumber:
+          type: string
+          example: '556'
+          nullable: true
+        callsign:
+          type: string
+          description: Callsign as sent.
+          example: KLM1234
+          nullable: true
+        destination:
+          type: string
+          description: Cleared destination (ICAO).
+          example: LFMN
+          nullable: true
+        runway:
+          type: string
+          example: 18L
+          nullable: true
+        via:
+          type: string
+          description: SID (departure) or oceanic entry point.
+          example: LOPI5E
+          nullable: true
+        entryTime:
+          type: string
+          description: Oceanic entry time, HHMM UTC.
+          example: '1204'
+          nullable: true
+        altitude:
+          type: string
+          description: Cleared or requested level as sent.
+          example: FL060
+          nullable: true
+        mach:
+          type: number
+          example: 0.84
+          nullable: true
+        natTrack:
+          type: string
+          description: North Atlantic track letter (a spelled-out track such as FOXTROT is stored as F).
+          example: C
+          nullable: true
+        route:
+          type: string
+          description: Oceanic route as sent (random routes).
+          nullable: true
+        squawk:
+          type: string
+          example: '1000'
+          nullable: true
+        frequency:
+          type: string
+          description: Next frequency, MHz.
+          example: '121.655'
+          nullable: true
+        atis:
+          type: string
+          description: ATIS letter to have.
+          example: 'Y'
+          nullable: true
+        ctot:
+          type: string
+          description: Calculated takeoff time, HHMM UTC.
+          example: '0849'
+          nullable: true
+        tsat:
+          type: string
+          description: Target startup approval time, HHMM UTC.
+          nullable: true
+        subject:
+          type: string
+          description: 'FSM: the request it is about (RCD, CDA, RCL, ATIS).'
+          example: RCD
+          nullable: true
+        status:
+          type: string
+          description: 'FSM: what happened to the request, as sent.'
+          example: RECEIVED
+          nullable: true
+        remarks:
+          type: string
+          description: 'Free text: RCL and FSM remarks, or the ATC/ instructions of an oceanic clearance.'
+          nullable: true
+        reclearance:
+          type: string
+          description: Oceanic reclearance number.
+          example: '1'
+          nullable: true
+        endOfMessage:
+          type: boolean
+          description: >-
+            Oceanic clearances only: false when the END OF MESSAGE trailer is missing. The uplink
+            then lost data, and the clearance must be ignored.
+          nullable: true
+        text:
+          type: string
+          description: Clearance text, line breaks as sent.
+        crcOk:
+          type: boolean
+          description: The message passed its CRC check.
+        groundAddress:
+          type: string
+          example: SPLCDYA
+          nullable: true
+        label:
+          type: string
+          example: A3
+          nullable: true
+        sourceType:
+          type: string
+          example: vdl
+          nullable: true
+        flightId:
+          type: string
+          description: Airframes flight id.
+          nullable: true
+        airframeId:
+          type: number
+          description: Airframes airframe id.
+          nullable: true
+        tail:
+          type: string
+          example: PH-BXA
+          nullable: true
+        icao:
+          type: string
+          description: 24-bit ICAO address of the airframe.
+          nullable: true
+        airlineIcao:
+          type: string
+          description: ICAO designator of the flight's airline.
+          example: KLM
+          nullable: true
+        airlineName:
+          type: string
+          example: KLM
+          nullable: true
+        stationIdent:
+          type: string
+          nullable: true
+      required:
+        - id
+        - messageId
+        - receivedAt
+        - kind
+        - messageType
+        - text
+        - crcOk
+    AtcClearancePageDto:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtcClearanceDto'
+        hasMore:
+          type: boolean
+          description: More rows match than were returned.
+        nextBeforeId:
+          type: string
+          description: Pass as before_id for the next page.
+          nullable: true
+      required:
+        - data
+        - hasMore
     WeatherObservationDto:
       type: object
       properties:
@@ -8945,7 +9507,7 @@ components:
             fms (H1 FMS flight plans), pdc (departure clearances), oceanic (oceanic clearances and
             requests), cpdlc (CPDLC route clearances and requests), adsc (ADS-C predicted route),
             cm_logon (CM/AFN logons), dispatch.
-          enum: &ref_60
+          enum: &ref_64
             - fms
             - pdc
             - oceanic
@@ -8956,7 +9518,7 @@ components:
           example: fms
         kind:
           type: string
-          enum: &ref_61
+          enum: &ref_65
             - filed
             - active
             - requested
@@ -8966,14 +9528,14 @@ components:
           example: active
         transport:
           type: string
-          enum: &ref_62
+          enum: &ref_66
             - acars
             - fans
             - atn
           nullable: true
         direction:
           type: string
-          enum: &ref_63
+          enum: &ref_67
             - uplink
             - downlink
           nullable: true
@@ -9032,19 +9594,19 @@ components:
         cruise_level:
           type: object
           description: 'Cruise level: {fl}, {ft} or {m}.'
-          example: &ref_64
+          example: &ref_68
             fl: 370
           nullable: true
         speed:
           type: object
           description: 'Speed: {mach} or {kt}.'
-          example: &ref_65
+          example: &ref_69
             mach: 0.84
           nullable: true
         entry:
           type: object
           description: Oceanic entry point and time.
-          example: &ref_66
+          example: &ref_70
             fix: DOGAL
             time: '2026-11-30T17:03:00Z'
           nullable: true
@@ -9164,19 +9726,19 @@ components:
             fms (H1 FMS flight plans), pdc (departure clearances), oceanic (oceanic clearances and
             requests), cpdlc (CPDLC route clearances and requests), adsc (ADS-C predicted route),
             cm_logon (CM/AFN logons), dispatch.
-          enum: *ref_60
+          enum: *ref_64
           example: fms
         kind:
           type: string
-          enum: *ref_61
+          enum: *ref_65
           example: active
         transport:
           type: string
-          enum: *ref_62
+          enum: *ref_66
           nullable: true
         direction:
           type: string
-          enum: *ref_63
+          enum: *ref_67
           nullable: true
         facility:
           type: string
@@ -9233,17 +9795,17 @@ components:
         cruise_level:
           type: object
           description: 'Cruise level: {fl}, {ft} or {m}.'
-          example: *ref_64
+          example: *ref_68
           nullable: true
         speed:
           type: object
           description: 'Speed: {mach} or {kt}.'
-          example: *ref_65
+          example: *ref_69
           nullable: true
         entry:
           type: object
           description: Oceanic entry point and time.
-          example: *ref_66
+          example: *ref_70
           nullable: true
         route_text:
           type: string
@@ -9363,7 +9925,7 @@ components:
           example: airport:KSFO
         type:
           type: string
-          enum: &ref_67
+          enum: &ref_71
             - airport
             - artcc
             - tracon
@@ -9442,14 +10004,14 @@ components:
           allOf:
             - $ref: '#/components/schemas/AtcFacilityActivityDto'
         sources:
-          example: &ref_69
+          example: &ref_73
             - faa_nasr
           type: array
           items:
             type: string
         status:
           type: string
-          enum: &ref_70
+          enum: &ref_74
             - active
             - retired
           example: active
@@ -9510,7 +10072,7 @@ components:
           example: airport:KSFO
         type:
           type: string
-          enum: *ref_67
+          enum: *ref_71
           example: airport
         ident:
           type: string
@@ -9661,7 +10223,7 @@ components:
           example: AM
         service:
           type: string
-          enum: &ref_68
+          enum: &ref_72
             - TWR
             - APP
             - DEP
@@ -9688,7 +10250,7 @@ components:
             - CTAF
           items:
             type: string
-            enum: *ref_68
+            enum: *ref_72
         serviceRaw:
           description: Uses as published by the source (FAA FREQ_USE, OurAirports type).
           example:
@@ -9848,7 +10410,7 @@ components:
           example: airport:KSFO
         type:
           type: string
-          enum: *ref_67
+          enum: *ref_71
           example: airport
         ident:
           type: string
@@ -9919,13 +10481,13 @@ components:
           allOf:
             - $ref: '#/components/schemas/AtcFacilityActivityDto'
         sources:
-          example: *ref_69
+          example: *ref_73
           type: array
           items:
             type: string
         status:
           type: string
-          enum: *ref_70
+          enum: *ref_74
           example: active
         firstSeen:
           type: string
