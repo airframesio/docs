@@ -2667,6 +2667,52 @@ paths:
       security: *ref_36
       summary: List all VDL ground stations as GeoJSON
       tags: *ref_37
+  /v1/vdl/coverage:
+    get:
+      description: >-
+        Every VDL2 ground station with its position (announced by the station in GSIF frames, else
+        its airport), the airports it covers, the frequencies and time it was last heard on, and the
+        feeder stations that heard it transmit in the last `days` days (feeder positions are their
+        public, possibly fuzzed, positions). Updated about once a minute.
+      operationId: findCoverage
+      parameters:
+        - name: days
+          required: false
+          in: query
+          description: Window for heardBy, 1 to 90 days (default 30).
+          schema:
+            example: 30
+            type: string
+      responses:
+        '200':
+          description: Ground stations with coverage.
+        '401': *ref_6
+        '429': *ref_1
+      security: *ref_36
+      summary: VDL ground station coverage
+      tags: *ref_37
+  /v1/vdl/coverage/geojson:
+    get:
+      description: >-
+        The same data as GET /vdl/coverage as a GeoJSON FeatureCollection of Point features, one per
+        ground station with a known position. heardBy is in each feature's properties.
+      operationId: findCoverageGeoJSON
+      parameters:
+        - name: days
+          required: false
+          in: query
+          description: Window for heardBy, 1 to 90 days (default 30).
+          schema:
+            example: 30
+            type: string
+      responses:
+        '200':
+          description: A GeoJSON FeatureCollection.
+        '401': *ref_6
+        '429': *ref_1
+      security: *ref_36
+      summary: VDL ground station coverage as GeoJSON
+      tags: *ref_37
   /v1/vdl/stations/{id}:
     get:
       description: >-
@@ -3640,6 +3686,172 @@ paths:
       summary: Get a flight's weather observations
       tags:
         - Weather Observations
+  /v1/route-plans:
+    get:
+      description: >-
+        Route plans decoded from FMS flight plans (H1 FPN), departure clearances (PDC/DCL), oceanic
+        clearances and requests, CPDLC route clearances and requests, the ADS-C predicted route and
+        CM/AFN logons, newest first. Each flight keeps every version of its route; a plan heard
+        again unchanged only updates last_seen_at and seen_count. All filters are combined with AND.
+        Elements are left out unless elements=true. New versions are also published live on the
+        WebSocket (flight:watch).
+      operationId: search
+      parameters:
+        - name: before_id
+          required: false
+          in: query
+          description: 'Cursor: plans older than this id (next_before_id).'
+          schema: {}
+        - name: limit
+          required: false
+          in: query
+          description: 1 to 200. Default 50.
+          schema:
+            example: '50'
+        - name: elements
+          required: false
+          in: query
+          description: Include each plan's elements.
+          schema:
+            example: 'true'
+        - name: airframe_id
+          required: false
+          in: query
+          schema: {}
+        - name: flight_id
+          required: false
+          in: query
+          schema: {}
+        - name: tail
+          required: false
+          in: query
+          description: Registration, with or without the dash.
+          schema:
+            example: G-XWBA
+        - name: flight
+          required: false
+          in: query
+          description: Flight number or callsign as sent, or its start.
+          schema:
+            example: BAW114
+        - name: destination
+          required: false
+          in: query
+          schema:
+            example: EGLL
+        - name: departure
+          required: false
+          in: query
+          schema:
+            example: KJFK
+        - name: airport
+          required: false
+          in: query
+          description: Departure or destination, as stored (ICAO on most plans).
+          schema:
+            example: KJFK
+        - name: kind
+          required: false
+          in: query
+          description: 'Comma-separated kinds: filed, active, requested, cleared, predicted, logon.'
+          schema:
+            example: cleared
+        - name: source
+          required: false
+          in: query
+          description: 'Comma-separated sources: fms, pdc, oceanic, cpdlc, adsc, cm_logon, dispatch.'
+          schema:
+            example: fms,oceanic
+        - name: until
+          required: false
+          in: query
+          description: ISO 8601 time. Default now.
+          schema: {}
+        - name: since
+          required: false
+          in: query
+          description: >-
+            ISO 8601 time (UTC when no zone is given). Default 7 days before until; at most 90 days
+            before it.
+          schema:
+            example: '2026-12-01T00:00:00Z'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoutePlanPageDto'
+        '400':
+          description: Invalid filter value.
+        '401': *ref_6
+        '429': *ref_1
+      security: &ref_47
+        - api-key: []
+        - bearer: []
+      summary: Browse route plans
+      tags: &ref_48
+        - Route plans
+  /v1/route-plans/{id}:
+    get:
+      description: One route plan version with its elements and diff.
+      operationId: getRoutePlan
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            example: '123'
+            type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoutePlanDto'
+        '401': *ref_6
+        '404':
+          description: No such route plan.
+        '429': *ref_1
+      security: *ref_47
+      summary: Get a route plan
+      tags: *ref_48
+  /v1/flights/{id}/route-plans:
+    get:
+      description: >-
+        The flight's current route and ADS-C predicted route with their elements, and every version
+        of its route newest first (without elements). Sources: FMS flight plans (H1 FPN), departure
+        clearances (PDC/DCL), oceanic clearances and requests, CPDLC route clearances and requests,
+        the ADS-C predicted route and CM/AFN logons. Elements without a known position have null
+        lat/lon. Live updates: send flight:watch {flight_id} on the WebSocket to receive
+        flight:route_plan.
+      operationId: forFlight
+      parameters:
+        - name: id
+          required: true
+          in: path
+          description: Airframes flight id.
+          schema:
+            example: '456'
+            type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FlightRoutePlansDto'
+        '401': *ref_6
+        '404':
+          description: No route plan has been heard for this flight.
+        '429': *ref_1
+      security:
+        - api-key: []
+        - bearer: []
+      summary: Get a flight's route plans
+      tags:
+        - Route plans
   /v1/atc/facilities:
     get:
       description: >-
@@ -3721,13 +3933,13 @@ paths:
           description: Invalid filter value.
         '401': *ref_6
         '429': *ref_1
-      security: &ref_47
-        - &ref_49
+      security: &ref_49
+        - &ref_51
           api-key: []
-        - &ref_50
+        - &ref_52
           bearer: []
       summary: Search ATC facilities
-      tags: &ref_48
+      tags: &ref_50
         - ATC
   /v1/atc/facilities/{id}:
     get:
@@ -3762,9 +3974,9 @@ paths:
         '404':
           description: No such facility.
         '429': *ref_1
-      security: *ref_47
+      security: *ref_49
       summary: Get an ATC facility with its frequencies
-      tags: *ref_48
+      tags: *ref_50
   /v1/atc/frequencies:
     get:
       description: >-
@@ -3873,9 +4085,9 @@ paths:
           description: Invalid filter value.
         '401': *ref_6
         '429': *ref_1
-      security: *ref_47
+      security: *ref_49
       summary: Search ATC frequencies
-      tags: *ref_48
+      tags: *ref_50
   /v1/atc/frequencies/match:
     get:
       description: >-
@@ -3935,9 +4147,9 @@ paths:
           description: Missing or invalid frequency or position.
         '401': *ref_6
         '429': *ref_1
-      security: *ref_47
+      security: *ref_49
       summary: Match a tuned frequency and location to ATC frequencies
-      tags: *ref_48
+      tags: *ref_50
   /v1/atc/frequency-reports:
     post:
       description: >-
@@ -4019,11 +4231,11 @@ paths:
         '429':
           description: Too many reports.
       security:
-        - *ref_49
-        - *ref_50
+        - *ref_51
+        - *ref_52
         - {}
       summary: Report a frequency missing from the directory
-      tags: *ref_48
+      tags: *ref_50
   /v1/atc/interest:
     post:
       description: >-
@@ -4065,11 +4277,11 @@ paths:
         '429':
           description: Too many requests.
       security:
-        - *ref_49
-        - *ref_50
+        - *ref_51
+        - *ref_52
         - {}
       summary: Count interest in an ATC facility
-      tags: *ref_48
+      tags: *ref_50
   /v1/atc/frequencies/{id}:
     get:
       description: One frequency by key, including retired ones. Cached for 10 minutes.
@@ -4093,9 +4305,9 @@ paths:
         '404':
           description: No such frequency.
         '429': *ref_1
-      security: *ref_47
+      security: *ref_49
       summary: Get an ATC frequency
-      tags: *ref_48
+      tags: *ref_50
   /v1/atc/meta:
     get:
       description: >-
@@ -4112,9 +4324,9 @@ paths:
                 $ref: '#/components/schemas/AtcMetaDto'
         '401': *ref_6
         '429': *ref_1
-      security: *ref_47
+      security: *ref_49
       summary: ATC dataset version and counts
-      tags: *ref_48
+      tags: *ref_50
   /v1/atc/transcripts:
     post:
       description: >-
@@ -4186,9 +4398,9 @@ paths:
         '401':
           description: Not signed in.
         '429': *ref_1
-      security: *ref_47
+      security: *ref_49
       summary: Send transcripts of ATC calls
-      tags: *ref_48
+      tags: *ref_50
     get:
       description: >-
         Calls heard on ATC frequencies that named any of the callsigns and/or were heard on any of
@@ -4236,9 +4448,9 @@ paths:
         '403':
           description: The plan does not include flight follow.
         '429': *ref_1
-      security: *ref_47
+      security: *ref_49
       summary: ATC transcripts of a flight or of frequencies
-      tags: *ref_48
+      tags: *ref_50
   /v1/atc/listen-token:
     post:
       description: >-
@@ -4269,7 +4481,7 @@ paths:
       security:
         - bearer: []
       summary: Get a token for live ATC audio
-      tags: &ref_51
+      tags: &ref_53
         - ATC
   /v1/atc/feeds:
     get:
@@ -4292,7 +4504,7 @@ paths:
           description: '{ data: Feed[] }'
         '429': *ref_1
       summary: Audio feeds of a frequency
-      tags: *ref_51
+      tags: *ref_53
   /v1/patches/catalog:
     get:
       operationId: catalog
@@ -4302,7 +4514,7 @@ paths:
           description: '{ generatedAt, patches: PatchDef[] }'
         '429': *ref_1
       summary: Every patch a station or user can earn, with tiers and rarity
-      tags: &ref_52
+      tags: &ref_54
         - Patches
   /v1/patches/art/{file}:
     get:
@@ -4359,7 +4571,7 @@ paths:
           description: ''
         '429': *ref_1
       summary: Patch art as SVG, or as PNG (text-free art, for email)
-      tags: *ref_52
+      tags: *ref_54
   /v1/patches/stations:
     get:
       operationId: stations
@@ -4379,7 +4591,7 @@ paths:
           description: '{ generatedAt, stations: [{ stationId, ident, families, top, pioneer }] }'
         '429': *ref_1
       summary: Stations with patches, for maps (best patch and Pioneer per station)
-      tags: *ref_52
+      tags: *ref_54
   /v1/stations/ident/{ident}/patches:
     get:
       operationId: station
@@ -4394,7 +4606,7 @@ paths:
           description: '{ station, pinned, patches, count, progress? }'
         '429': *ref_1
       summary: A station's patches (owner also gets progress)
-      tags: *ref_52
+      tags: *ref_54
   /v1/stations/ident/{ident}/patches.svg:
     get:
       operationId: strip
@@ -4409,7 +4621,7 @@ paths:
           description: ''
         '429': *ref_1
       summary: Embeddable strip of up to 5 of a station's patches (pinned first)
-      tags: *ref_52
+      tags: *ref_54
 info:
   title: Airframes API
   description: >-
@@ -7348,7 +7560,7 @@ components:
       properties:
         slot:
           type: string
-          enum: &ref_53
+          enum: &ref_55
             - flights-list
             - flight-page
             - messages
@@ -7401,7 +7613,7 @@ components:
       properties:
         id:
           type: string
-          enum: *ref_53
+          enum: *ref_55
         name:
           type: string
         description:
@@ -8045,14 +8257,14 @@ components:
           description: >-
             loadsheet (the weight and balance sheet), acceptance (the crew accepting one) or request
             (the crew asking for one).
-          enum: &ref_54
+          enum: &ref_56
             - loadsheet
             - acceptance
             - request
           example: loadsheet
         status:
           type: string
-          enum: &ref_55
+          enum: &ref_57
             - final
             - prelim
           example: final
@@ -8101,7 +8313,7 @@ components:
           nullable: true
         weightUnit:
           type: string
-          enum: &ref_56
+          enum: &ref_58
             - KG
             - LB
           nullable: true
@@ -8145,7 +8357,7 @@ components:
         limiting:
           type: string
           description: The maximum that limits the load.
-          enum: &ref_57
+          enum: &ref_59
             - ZFW
             - TOW
             - LAW
@@ -8277,11 +8489,11 @@ components:
           description: >-
             loadsheet (the weight and balance sheet), acceptance (the crew accepting one) or request
             (the crew asking for one).
-          enum: *ref_54
+          enum: *ref_56
           example: loadsheet
         status:
           type: string
-          enum: *ref_55
+          enum: *ref_57
           example: final
           nullable: true
         edition:
@@ -8328,7 +8540,7 @@ components:
           nullable: true
         weightUnit:
           type: string
-          enum: *ref_56
+          enum: *ref_58
           nullable: true
         zfw:
           type: number
@@ -8370,7 +8582,7 @@ components:
         limiting:
           type: string
           description: The maximum that limits the load.
-          enum: *ref_57
+          enum: *ref_59
           nullable: true
         underload:
           type: number
@@ -8592,6 +8804,519 @@ components:
       required:
         - data
         - hasMore
+    RoutePlanDiffDto:
+      type: object
+      properties:
+        from_version:
+          type: number
+          example: 2
+        added:
+          example:
+            - NEEKO
+          type: array
+          items:
+            type: string
+        removed:
+          example:
+            - HOIST
+          type: array
+          items:
+            type: string
+      required:
+        - from_version
+        - added
+        - removed
+    RoutePlanElementDto:
+      type: object
+      properties:
+        seq:
+          type: number
+          example: 3
+        type:
+          type: string
+          enum:
+            - airport
+            - fix
+            - coordinate
+            - procedure
+            - runway
+            - discontinuity
+          example: fix
+        ident:
+          type: string
+          example: DABJU
+        role:
+          type: string
+          enum:
+            - departure
+            - sid
+            - enroute
+            - star
+            - approach
+            - arrival
+            - alternate
+            - missed
+          example: enroute
+        via:
+          type: string
+          description: Airway, NAT track or DCT used to reach this element (absent when unknown or first).
+          example: J68
+        lat:
+          type: number
+          description: Latitude; null when no position is known (skip when drawing).
+          example: 43.198
+          nullable: true
+        lon:
+          type: number
+          example: -86.273
+          nullable: true
+        coord_source:
+          type: string
+          description: >-
+            Where the position came from: message (sent with the route), airport (airports table) or
+            learned (an earlier message named this fix with a position).
+          enum:
+            - message
+            - airport
+            - learned
+          nullable: true
+        alt_ft:
+          type: number
+          example: 37000
+        eta:
+          type: string
+          description: Estimated time over (ADS-C predicted routes).
+          example: '2026-11-30T17:40:00Z'
+        deg:
+          type: number
+          description: Bearing from the fix, for place/bearing/distance points.
+        nm:
+          type: number
+          description: Distance in nm from the fix, for place/bearing/distance points.
+      required:
+        - seq
+        - type
+        - ident
+    RoutePlanDto:
+      type: object
+      properties:
+        v:
+          type: number
+          description: Shape version.
+          example: 1
+        id:
+          type: number
+          description: Route plan id (use for before_id).
+          example: 123
+        flight_id:
+          type: number
+          example: 456
+        airframe_id:
+          type: number
+          example: 789
+          nullable: true
+        message_id:
+          type: number
+          description: Message the plan was decoded from (GET /v1/messages/{id}).
+          example: 8282713350
+          nullable: true
+        icao:
+          type: string
+          example: A1B2C3
+          nullable: true
+        tail:
+          type: string
+          example: N123AA
+          nullable: true
+        flight:
+          type: string
+          example: AAL306
+          nullable: true
+        version:
+          type: number
+          description: >-
+            Version within the flight, 1 and up. Null for the ADS-C predicted route, which is one
+            row per flight updated in place.
+          example: 3
+          nullable: true
+        source:
+          type: string
+          description: >-
+            fms (H1 FMS flight plans), pdc (departure clearances), oceanic (oceanic clearances and
+            requests), cpdlc (CPDLC route clearances and requests), adsc (ADS-C predicted route),
+            cm_logon (CM/AFN logons), dispatch.
+          enum: &ref_60
+            - fms
+            - pdc
+            - oceanic
+            - cpdlc
+            - adsc
+            - cm_logon
+            - dispatch
+          example: fms
+        kind:
+          type: string
+          enum: &ref_61
+            - filed
+            - active
+            - requested
+            - cleared
+            - predicted
+            - logon
+          example: active
+        transport:
+          type: string
+          enum: &ref_62
+            - acars
+            - fans
+            - atn
+          nullable: true
+        direction:
+          type: string
+          enum: &ref_63
+            - uplink
+            - downlink
+          nullable: true
+        facility:
+          type: string
+          description: ATC unit or ground address, when known.
+          example: EGGX
+          nullable: true
+        status_code:
+          type: string
+          description: Source-specific code (FPN RP/RI/RF/RM, clearance number).
+          nullable: true
+        departure:
+          type: string
+          example: KJFK
+          nullable: true
+        destination:
+          type: string
+          example: KLAX
+          nullable: true
+        alternate:
+          type: string
+          nullable: true
+        departure_runway:
+          type: string
+          example: 31L
+          nullable: true
+        arrival_runway:
+          type: string
+          example: 25L
+          nullable: true
+        sid:
+          type: string
+          example: SKORR6
+          nullable: true
+        sid_transition:
+          type: string
+          example: YNKEE
+          nullable: true
+        star:
+          type: string
+          example: ANJLL4
+          nullable: true
+        star_transition:
+          type: string
+          example: DNERO
+          nullable: true
+        approach:
+          type: string
+          example: ILS25L
+          nullable: true
+        company_route:
+          type: string
+          example: KJFKKLAX
+          nullable: true
+        cruise_level:
+          type: object
+          description: 'Cruise level: {fl}, {ft} or {m}.'
+          example: &ref_64
+            fl: 370
+          nullable: true
+        speed:
+          type: object
+          description: 'Speed: {mach} or {kt}.'
+          example: &ref_65
+            mach: 0.84
+          nullable: true
+        entry:
+          type: object
+          description: Oceanic entry point and time.
+          example: &ref_66
+            fix: DOGAL
+            time: '2026-11-30T17:03:00Z'
+          nullable: true
+        route_text:
+          type: string
+          description: Route in ICAO field 15 style.
+          example: SKORR6 YNKEE DCT DABJU J68 MSN DCT SIBER
+          nullable: true
+        diff:
+          description: Fixes added and removed against the flight's previous full route.
+          nullable: true
+          type: object
+          allOf:
+            - $ref: '#/components/schemas/RoutePlanDiffDto'
+        complete:
+          type: boolean
+          description: False when part of the route could not be read.
+          example: true
+        element_count:
+          type: number
+          description: Number of elements.
+          example: 24
+        received_at:
+          type: string
+          example: '2026-11-30T15:51:00.000Z'
+        first_seen_at:
+          type: string
+          example: '2026-11-30T15:51:00.000Z'
+        last_seen_at:
+          type: string
+          description: Last time the same plan was heard again.
+          example: '2026-11-30T16:20:00.000Z'
+        seen_count:
+          type: number
+          example: 4
+        elements:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoutePlanElementDto'
+      required:
+        - v
+        - id
+        - flight_id
+        - source
+        - kind
+        - complete
+        - element_count
+        - received_at
+        - first_seen_at
+        - last_seen_at
+        - seen_count
+        - elements
+    RoutePlanPageDto:
+      type: object
+      properties:
+        plans:
+          description: Newest first. Elements only with elements=true.
+          type: array
+          items:
+            $ref: '#/components/schemas/RoutePlanDto'
+        has_more:
+          type: boolean
+          example: true
+        next_before_id:
+          type: number
+          description: Pass as before_id for the next page.
+          example: 120
+          nullable: true
+      required:
+        - plans
+        - has_more
+    RoutePlanSummaryDto:
+      type: object
+      properties:
+        v:
+          type: number
+          description: Shape version.
+          example: 1
+        id:
+          type: number
+          description: Route plan id (use for before_id).
+          example: 123
+        flight_id:
+          type: number
+          example: 456
+        airframe_id:
+          type: number
+          example: 789
+          nullable: true
+        message_id:
+          type: number
+          description: Message the plan was decoded from (GET /v1/messages/{id}).
+          example: 8282713350
+          nullable: true
+        icao:
+          type: string
+          example: A1B2C3
+          nullable: true
+        tail:
+          type: string
+          example: N123AA
+          nullable: true
+        flight:
+          type: string
+          example: AAL306
+          nullable: true
+        version:
+          type: number
+          description: >-
+            Version within the flight, 1 and up. Null for the ADS-C predicted route, which is one
+            row per flight updated in place.
+          example: 3
+          nullable: true
+        source:
+          type: string
+          description: >-
+            fms (H1 FMS flight plans), pdc (departure clearances), oceanic (oceanic clearances and
+            requests), cpdlc (CPDLC route clearances and requests), adsc (ADS-C predicted route),
+            cm_logon (CM/AFN logons), dispatch.
+          enum: *ref_60
+          example: fms
+        kind:
+          type: string
+          enum: *ref_61
+          example: active
+        transport:
+          type: string
+          enum: *ref_62
+          nullable: true
+        direction:
+          type: string
+          enum: *ref_63
+          nullable: true
+        facility:
+          type: string
+          description: ATC unit or ground address, when known.
+          example: EGGX
+          nullable: true
+        status_code:
+          type: string
+          description: Source-specific code (FPN RP/RI/RF/RM, clearance number).
+          nullable: true
+        departure:
+          type: string
+          example: KJFK
+          nullable: true
+        destination:
+          type: string
+          example: KLAX
+          nullable: true
+        alternate:
+          type: string
+          nullable: true
+        departure_runway:
+          type: string
+          example: 31L
+          nullable: true
+        arrival_runway:
+          type: string
+          example: 25L
+          nullable: true
+        sid:
+          type: string
+          example: SKORR6
+          nullable: true
+        sid_transition:
+          type: string
+          example: YNKEE
+          nullable: true
+        star:
+          type: string
+          example: ANJLL4
+          nullable: true
+        star_transition:
+          type: string
+          example: DNERO
+          nullable: true
+        approach:
+          type: string
+          example: ILS25L
+          nullable: true
+        company_route:
+          type: string
+          example: KJFKKLAX
+          nullable: true
+        cruise_level:
+          type: object
+          description: 'Cruise level: {fl}, {ft} or {m}.'
+          example: *ref_64
+          nullable: true
+        speed:
+          type: object
+          description: 'Speed: {mach} or {kt}.'
+          example: *ref_65
+          nullable: true
+        entry:
+          type: object
+          description: Oceanic entry point and time.
+          example: *ref_66
+          nullable: true
+        route_text:
+          type: string
+          description: Route in ICAO field 15 style.
+          example: SKORR6 YNKEE DCT DABJU J68 MSN DCT SIBER
+          nullable: true
+        diff:
+          description: Fixes added and removed against the flight's previous full route.
+          nullable: true
+          type: object
+          allOf:
+            - $ref: '#/components/schemas/RoutePlanDiffDto'
+        complete:
+          type: boolean
+          description: False when part of the route could not be read.
+          example: true
+        element_count:
+          type: number
+          description: Number of elements.
+          example: 24
+        received_at:
+          type: string
+          example: '2026-11-30T15:51:00.000Z'
+        first_seen_at:
+          type: string
+          example: '2026-11-30T15:51:00.000Z'
+        last_seen_at:
+          type: string
+          description: Last time the same plan was heard again.
+          example: '2026-11-30T16:20:00.000Z'
+        seen_count:
+          type: number
+          example: 4
+      required:
+        - v
+        - id
+        - flight_id
+        - source
+        - kind
+        - complete
+        - element_count
+        - received_at
+        - first_seen_at
+        - last_seen_at
+        - seen_count
+    FlightRoutePlansDto:
+      type: object
+      properties:
+        flight_id:
+          type: number
+          example: 456
+        current:
+          description: >-
+            The newest version that names a route (a logon only when nothing else was heard), with
+            elements.
+          nullable: true
+          type: object
+          allOf:
+            - $ref: '#/components/schemas/RoutePlanDto'
+        predicted:
+          description: The ADS-C predicted route (intent), with elements.
+          nullable: true
+          type: object
+          allOf:
+            - $ref: '#/components/schemas/RoutePlanDto'
+        versions:
+          description: Every version, newest first, without elements (GET /v1/route-plans/{id} for one).
+          type: array
+          items:
+            $ref: '#/components/schemas/RoutePlanSummaryDto'
+      required:
+        - flight_id
+        - versions
     AtcFacilityActivityDto:
       type: object
       properties:
@@ -8638,7 +9363,7 @@ components:
           example: airport:KSFO
         type:
           type: string
-          enum: &ref_58
+          enum: &ref_67
             - airport
             - artcc
             - tracon
@@ -8717,14 +9442,14 @@ components:
           allOf:
             - $ref: '#/components/schemas/AtcFacilityActivityDto'
         sources:
-          example: &ref_60
+          example: &ref_69
             - faa_nasr
           type: array
           items:
             type: string
         status:
           type: string
-          enum: &ref_61
+          enum: &ref_70
             - active
             - retired
           example: active
@@ -8785,7 +9510,7 @@ components:
           example: airport:KSFO
         type:
           type: string
-          enum: *ref_58
+          enum: *ref_67
           example: airport
         ident:
           type: string
@@ -8936,7 +9661,7 @@ components:
           example: AM
         service:
           type: string
-          enum: &ref_59
+          enum: &ref_68
             - TWR
             - APP
             - DEP
@@ -8963,7 +9688,7 @@ components:
             - CTAF
           items:
             type: string
-            enum: *ref_59
+            enum: *ref_68
         serviceRaw:
           description: Uses as published by the source (FAA FREQ_USE, OurAirports type).
           example:
@@ -9123,7 +9848,7 @@ components:
           example: airport:KSFO
         type:
           type: string
-          enum: *ref_58
+          enum: *ref_67
           example: airport
         ident:
           type: string
@@ -9194,13 +9919,13 @@ components:
           allOf:
             - $ref: '#/components/schemas/AtcFacilityActivityDto'
         sources:
-          example: *ref_60
+          example: *ref_69
           type: array
           items:
             type: string
         status:
           type: string
-          enum: *ref_61
+          enum: *ref_70
           example: active
         firstSeen:
           type: string

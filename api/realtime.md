@@ -87,6 +87,29 @@ function stopMonitoring() {
 }
 ```
 
+### Route plans for a flight
+
+Follow one flight's route as it changes (FMS flight plans, departure and
+oceanic clearances, CPDLC route clearances, the ADS-C predicted route). This is
+free and needs no sign-in; a connection can follow up to 25 flights. Load the
+current state with `GET /v1/flights/{id}/route-plans`, then:
+
+```js
+socket.on('connect', () => socket.emit('flight:watch', { flight_id: 456 }));
+socket.on('flight:watching', ({ flight_id }) => {});
+socket.on('flight:route_plan', (plan) => {
+  // plan: the same shape as GET /v1/route-plans/{id}, with elements.
+  // plan.version is null for the ADS-C predicted route (kind "predicted"),
+  // which is updated in place and sent at most once a minute.
+});
+// When the page closes:
+socket.emit('flight:unwatch', { flight_id: 456 });
+```
+
+Paid [streaming subscriptions](./streaming.md) that follow an aircraft by
+`icaos`, `tails` or `flights` also receive its route plans as
+`{ type: "route-plan", plan }` items.
+
 ## Event reference
 
 ### Server → client
@@ -105,7 +128,9 @@ function stopMonitoring() {
 | `chat:authenticated` | `{ userId }` | after JWT auth |
 | `presence:snapshot` / `presence:update` | `{ online: string[] }` / `{ userId, online }` | app presence |
 | `chat:message:new`, `notification:new`, … | varies | app chat/notifications |
-| `feed:error` / `chat:error` / `error` | `{ message }` | errors, incl. rate-limit |
+| `flight:watching` / `flight:unwatched` | `{ flight_id }` | acks for `flight:watch` / `flight:unwatch` |
+| `flight:route_plan` | route plan | a new version of a watched flight's route |
+| `feed:error` / `chat:error` / `flight:error` / `error` | `{ message }` | errors, incl. rate-limit |
 
 ### Client → server
 
@@ -114,6 +139,8 @@ function stopMonitoring() {
 | `messages:sniff` | — | join the global firehose |
 | `station:monitor:start` | `stationId` (number) | subscribe to a station |
 | `station:monitor:stop` | `stationId` (number) | unsubscribe |
+| `flight:watch` | `{ flight_id }` | follow a flight's route plans (up to 25) |
+| `flight:unwatch` | `{ flight_id }` | stop following it |
 | `chat:message:send` | `{ recipientId, body }` | send a DM (JWT) |
 | `chat:thread:read` | `{ userId }` | mark a thread read |
 | `chat:typing` | `{ recipientId, isTyping }` | typing indicator |
