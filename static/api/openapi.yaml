@@ -8775,7 +8775,7 @@ components:
           nullable: true
         natTrack:
           type: string
-          description: North Atlantic track letter.
+          description: North Atlantic track letter (a spelled-out track such as FOXTROT is stored as F).
           example: C
           nullable: true
         route:
@@ -8817,6 +8817,18 @@ components:
           nullable: true
         remarks:
           type: string
+          description: 'Free text: RCL and FSM remarks, or the ATC/ instructions of an oceanic clearance.'
+          nullable: true
+        reclearance:
+          type: string
+          description: Oceanic reclearance number.
+          example: '1'
+          nullable: true
+        endOfMessage:
+          type: boolean
+          description: >-
+            Oceanic clearances only: false when the END OF MESSAGE trailer is missing. The uplink
+            then lost data, and the clearance must be ignored.
           nullable: true
         text:
           type: string
