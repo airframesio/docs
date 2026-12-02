@@ -1304,7 +1304,7 @@ paths:
           in: query
           description: west,south,east,north in degrees.
           schema:
-            example: -123,37,-121,38.5
+            example: '-123,37,-121,38.5'
             type: string
         - name: kind
           required: false
@@ -1488,7 +1488,7 @@ paths:
           required: true
           in: query
           schema:
-            example: -90,40,-82,46
+            example: '-90,40,-82,46'
             type: string
         - name: limit
           required: false
@@ -2324,6 +2324,46 @@ paths:
         '429': *ref_1
       security: *ref_31
       summary: List position reports for a sonde flight
+      tags: *ref_30
+  /v1/sonde/flights/{id}/profile:
+    get:
+      description: >-
+        Temperature, humidity, dew point, pressure and wind by altitude, one level per altitude
+        step, from the ascent (default) or the descent. Ready for a Skew-T or a profile chart.
+      operationId: findProfile
+      parameters:
+        - name: id
+          required: true
+          in: path
+          description: Unique identifier of the sonde flight.
+          schema:
+            example: '8842'
+            type: string
+        - name: step
+          required: false
+          in: query
+          description: Altitude step in metres. Clamped between 10 and 2000; defaults to 100.
+          schema:
+            example: 100
+            type: string
+        - name: leg
+          required: false
+          in: query
+          description: ascent (default) or descent.
+          schema:
+            example: ascent
+            type: string
+      responses:
+        '200':
+          description: The profile levels, lowest first.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SondeProfile'
+        '401': *ref_6
+        '429': *ref_1
+      security: *ref_31
+      summary: Weather profile (sounding) of a sonde flight
       tags: *ref_30
   /v1/sonde/flights/{id}/messages:
     get:
@@ -4853,7 +4893,7 @@ paths:
             Area as minLon,minLat,maxLon,maxLat in decimal degrees. A box crossing 180 has minLon
             greater than maxLon.
           schema:
-            example: -125,24,-66,50
+            example: '-125,24,-66,50'
         - name: hours
           required: false
           in: query
@@ -5115,7 +5155,7 @@ paths:
           in: query
           description: minLon,minLat,maxLon,maxLat.
           schema:
-            example: -123,37,-121.5,38.2
+            example: '-123,37,-121.5,38.2'
         - name: radius_nm
           required: false
           in: query
@@ -5266,7 +5306,7 @@ paths:
           in: query
           description: minLon,minLat,maxLon,maxLat.
           schema:
-            example: -123,37,-121.5,38.2
+            example: '-123,37,-121.5,38.2'
         - name: radius_nm
           required: false
           in: query
@@ -8716,6 +8756,88 @@ components:
           type: string
           description: Altitude reported in the message (meters).
           example: '24500'
+        temperature:
+          type: number
+          description: Air temperature, degrees C.
+          example: -45.3
+          nullable: true
+        humidity:
+          type: number
+          description: Relative humidity, percent.
+          example: 37.5
+          nullable: true
+        pressure:
+          type: number
+          description: >-
+            Air pressure, hPa (measured, or computed from altitude by the decoder; see
+            details.pressure_source).
+          example: 250.4
+          nullable: true
+        dewpoint:
+          type: number
+          description: Dew point, degrees C.
+          example: -58.2
+          nullable: true
+        velocityHorizontal:
+          type: number
+          description: Horizontal speed, m/s.
+          example: 18.2
+          nullable: true
+        velocityVertical:
+          type: number
+          description: Vertical speed (climb positive), m/s.
+          example: 5.1
+          nullable: true
+        heading:
+          type: number
+          description: Heading, degrees.
+          example: 215
+          nullable: true
+        battery:
+          type: number
+          description: Battery voltage, volts.
+          example: 2.9
+          nullable: true
+        frame:
+          type: number
+          description: Frame number.
+          example: 4211
+          nullable: true
+        satellites:
+          type: number
+          description: Satellites in the GPS solution.
+          example: 9
+          nullable: true
+        txFrequency:
+          type: number
+          description: Transmit frequency, MHz.
+          example: 403.5
+          nullable: true
+        rxFrequency:
+          type: number
+          description: Receive frequency, MHz.
+          example: 403.501
+          nullable: true
+        timestamp:
+          format: date-time
+          type: string
+          description: Time of the frame (UTC).
+          example: '2026-12-02T07:42:00.000Z'
+        details:
+          type: object
+          description: >-
+            Further decoded fields: pressure_source (sensor or computed), frostpoint, burst_timer
+            (seconds until the sonde switches off), flight_phase, burst, ascent_rate, firmware,
+            xdata (auxiliary instruments such as ozone sondes), and what else the receiver sent.
+          example:
+            pressure_source: computed
+            burst_timer: 7140
+            xdata:
+              - instrument: OIF411
+                chain: 1
+                ozone:
+                  partial_pressure_mpa: 8.1
+          nullable: true
         createdAt:
           format: date-time
           type: string
@@ -8731,6 +8853,7 @@ components:
         - latitude
         - longitude
         - altitude
+        - timestamp
         - createdAt
         - updatedAt
     SondeFlightPosition:
@@ -8764,6 +8887,53 @@ components:
           type: string
           description: Heading of the sonde in degrees (0-359).
           example: '215'
+        temperature:
+          type: number
+          description: Air temperature, degrees C.
+          example: -45.3
+          nullable: true
+        humidity:
+          type: number
+          description: Relative humidity, percent.
+          example: 37.5
+          nullable: true
+        pressure:
+          type: number
+          description: >-
+            Air pressure, hPa (measured on sondes with a pressure sensor, else computed from
+            altitude by the decoder).
+          example: 250.4
+          nullable: true
+        dewpoint:
+          type: number
+          description: Dew point, degrees C.
+          example: -58.2
+          nullable: true
+        velocityHorizontal:
+          type: number
+          description: Horizontal speed, m/s.
+          example: 18.2
+          nullable: true
+        velocityVertical:
+          type: number
+          description: Vertical speed (climb positive), m/s.
+          example: 5.1
+          nullable: true
+        satellites:
+          type: number
+          description: Satellites in the GPS solution.
+          example: 9
+          nullable: true
+        battery:
+          type: number
+          description: Battery voltage, volts.
+          example: 2.9
+          nullable: true
+        frequency:
+          type: number
+          description: Receive frequency, MHz.
+          example: 403.5
+          nullable: true
         createdAt:
           format: date-time
           type: string
@@ -8833,6 +9003,38 @@ components:
           type: string
           description: Timestamp when the flight ended (landing or signal loss).
           example: '2024-06-01T08:05:00.000Z'
+        maxAltitude:
+          type: number
+          description: Highest altitude reached on this flight, metres.
+          example: 33120
+          nullable: true
+        maxAltitudeAt:
+          format: date-time
+          type: string
+          description: When the highest altitude was reached.
+          example: '2024-06-01T07:52:00.000Z'
+          nullable: true
+        burstAt:
+          format: date-time
+          type: string
+          description: When the balloon burst (set once the sonde is seen falling from its highest point).
+          example: '2024-06-01T07:52:00.000Z'
+          nullable: true
+        burstAltitude:
+          type: number
+          description: Burst altitude, metres.
+          example: 33120
+          nullable: true
+        burstLatitude:
+          type: number
+          description: Burst latitude (decimal degrees).
+          example: 52.41
+          nullable: true
+        burstLongitude:
+          type: number
+          description: Burst longitude (decimal degrees).
+          example: 5.62
+          nullable: true
         status:
           type: string
           description: Current status of the flight.
@@ -8874,6 +9076,11 @@ components:
           type: string
           description: Subtype or variant of the radiosonde.
           example: RS41-SGP
+        firmware:
+          type: string
+          description: Firmware version reported by the sonde.
+          example: 2.02.13
+          nullable: true
         manufacturer:
           type: string
           description: Manufacturer of the radiosonde.
@@ -8907,6 +9114,80 @@ components:
         - serial
         - createdAt
         - updatedAt
+    SondeProfileLevel:
+      type: object
+      properties:
+        altitude:
+          type: number
+          description: Altitude of the level (metres).
+          example: 5000
+        time:
+          format: date-time
+          type: string
+          description: Time of the report that gave this level (UTC).
+          example: '2026-12-02T07:42:00.000Z'
+        pressure:
+          type: number
+          description: Pressure, hPa.
+          example: 540.2
+          nullable: true
+        temperature:
+          type: number
+          description: Temperature, degrees C.
+          example: -17.4
+          nullable: true
+        humidity:
+          type: number
+          description: Relative humidity, percent.
+          example: 42.1
+          nullable: true
+        dewpoint:
+          type: number
+          description: Dew point, degrees C.
+          example: -27
+          nullable: true
+        windSpeed:
+          type: number
+          description: Wind speed, m/s (the balloon drift).
+          example: 14.2
+          nullable: true
+        windDirection:
+          type: number
+          description: Direction the wind blows from, degrees (opposite to the balloon drift).
+          example: 255
+          nullable: true
+      required:
+        - altitude
+        - time
+    SondeProfile:
+      type: object
+      properties:
+        flightId:
+          type: string
+          description: Sonde flight id.
+          example: '8842'
+        step:
+          type: number
+          description: Altitude step between levels (metres).
+          example: 100
+        leg:
+          type: string
+          description: >-
+            Which part of the flight the levels come from: ascent (up to the highest point) or
+            descent.
+          example: ascent
+        levels:
+          description: >-
+            Levels from the ground up: the first report in each altitude step that carries weather
+            or wind.
+          type: array
+          items:
+            $ref: '#/components/schemas/SondeProfileLevel'
+      required:
+        - flightId
+        - step
+        - leg
+        - levels
     StationMergeEntry:
       type: object
       properties:
