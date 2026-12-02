@@ -6,6 +6,15 @@ sidebar_position: 6
 
 Common issues and solutions for setting up and running an Airframes feeder station.
 
+## Start here
+
+Most problems show up in one of these checks:
+
+- **Installed with the installer?** Run `curl -sSL https://install.airframes.sh/installer | bash -s -- status` for a report (safe to paste on Discord: no passwords or tokens), and `... -- fix` to repair the usual problems: stopped xng, missing udev rule, the TV tuner driver holding an RTL-SDR, a wrong clock, a swapped SDR.
+- **Running xng?** `xng devices` should list every radio, `xng status` shows what each one decodes, and the dashboard's radio panel (or `GET /api/radios`) shows dropped samples, USB overflows and the noise floor per radio.
+- **On Airwaves OS?** Open **SDR diagnostics**: it marks each radio over, OK, under or unused, and says why.
+- **On Airframes**: search for your ident on [app.airframes.io/stations](https://app.airframes.io/stations) and check "last heard" per mode.
+
 ## Live website connection
 
 A brief disconnected indication during maintenance or a network change normally
@@ -23,18 +32,9 @@ recovers automatically. Keep the page open for a few seconds. If it stays offlin
   Never share passwords, JWTs or API keys.
 
 Reconnection does not replay missed live events or change a feeder decoder's
-configuration. [Historical search](/docs/using-airframes#historical-search) can
+configuration. [Historical search](/docs/using-airframes#messages) can
 help find persisted messages. For custom clients, see the
 [streaming and reconnect reference](/api/realtime#reconnecting-and-planned-maintenance).
-
-## Start here
-
-Most problems show up in one of these checks:
-
-- **Installed with the installer?** Run `curl -sSL https://install.airframes.sh/installer | bash -s -- status` for a report (safe to paste on Discord: no passwords or tokens), and `... -- fix` to repair the usual problems: stopped xng, missing udev rule, the TV tuner driver holding an RTL-SDR, a wrong clock, a swapped SDR.
-- **Running xng?** `xng devices` should list every radio, `xng status` shows what each one decodes, and the dashboard's radio panel (or `GET /api/radios`) shows dropped samples, USB overflows and the noise floor per radio.
-- **On Airwaves OS?** Open **SDR diagnostics**: it marks each radio over, OK, under or unused, and says why.
-- **On Airframes**: search for your ident on [app.airframes.io/stations](https://app.airframes.io/stations) and check "last heard" per mode.
 
 ## xng
 

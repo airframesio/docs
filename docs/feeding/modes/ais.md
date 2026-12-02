@@ -75,4 +75,4 @@ Send AIS only to 5599 or 5597. AIS sentences sent to an ACARS port are counted a
 
 ## Check it works
 
-Your station's page shows AIS counts. Ships you hear appear on the Desktop and Mobile maps and on the [Globe](https://globe.airframes.io), each with its voyage and track.
+Your station's page shows AIS counts. Ships you hear appear on the Desktop and Mobile maps and on the [Globe](/docs/platform/globe), each with its voyage and track. See [Ships](/docs/platform/marine).

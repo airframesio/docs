@@ -8,9 +8,10 @@ The Airframes REST API provides access to aggregated and processed aviation data
 
 ## API Specification
 
-🚀 **[Interactive API Reference](/api-reference)** - Complete interactive API documentation with live testing capabilities.
-
-📋 **[View OpenAPI Specification](./openapi.yaml)** - Raw OpenAPI YAML specification file.
+<div className="af-cards">
+  <a className="af-card" href="/api-reference"><strong>Interactive API reference</strong><span>Every endpoint with its parameters and responses, and live requests from your browser.</span></a>
+  <a className="af-card" href="/api/openapi.yaml"><strong>OpenAPI specification</strong><span>The raw OpenAPI YAML, for code generators and API tools.</span></a>
+</div>
 
 ## Authentication & Access
 

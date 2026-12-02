@@ -1,0 +1,117 @@
+---
+sidebar_position: 2
+slug: /using-airframes
+title: "Web app"
+description: "A tour of app.airframes.io: searching and watching messages, flights, aircraft, airports, route plans, military activity, space, stations, leaderboards and your account."
+---
+
+# The web app
+
+[app.airframes.io](https://app.airframes.io) is the home of Airframes: every message the network hears, the flights built from them, and the stations that heard them. You can browse most of it without an account. Signing in adds your stations, saved searches, alerts and API keys.
+
+## Messages
+
+[Messages](https://app.airframes.io/messages) searches the archive of decoded ACARS, VDL2, HFDL, SATCOM and Iridium messages, or watches them arrive live. Switch between **Live** and **Archive** at the top.
+
+Type in the search bar and each condition becomes a badge. You can type conditions as text too:
+
+```text
+tail:N123AB label:H1,4A alt:>30000 (role:tanker OR role:isr) -station:TEST-1 "AIR REFUEL"
+```
+
+- Words in quotes search the message text.
+- `-` or `NOT` excludes a condition, `OR` and parentheses group them.
+- **Advanced** opens a builder with every field, grouped by subject.
+
+| Subject | Some of the fields |
+|---------|--------------------|
+| Aircraft | `tail`, `hex` (ICAO address), `type`, `airline`, `callsign` |
+| Flight and route | `flight`, `from`, `to`, `airport` |
+| Message | `label`, `text`, `dir` (uplink or downlink), `mode` (ACARS, VDL2, HFDL, SATCOM, Iridium, ADS-C) |
+| Decoded content | `decoded` (OUT, OFF, ON, IN, position, ETA, gate, loadsheet, maintenance, CPDLC, route plan...), `cpdlc`, `loadsheet`, `wxobs`, `clearance`, `route_plan` |
+| Military | `military`, `role` (tanker, transport, ISR...), `country`, `operator`, `mission_code`, `mission_from`, `mission_to` |
+| Location | `alt`, `near`, `area`, `has_position` |
+| Reception | `station`, `feeder`, `station_country`, `freq`, `level`, `errors`, `decoder` |
+
+Signed in, you can save a search under a name and come back to it. The URL always holds the search, so you can bookmark or share it. Open a message to see its decoded fields, the flight it belongs to, and every station that heard it. Long messages sent in several blocks are shown joined.
+
+The older Messages pages with sidebar filters are still at [Messages (Classic)](https://app.airframes.io/messages-legacy).
+
+## Brief interruptions and maintenance
+
+Live views reconnect automatically after a temporary network interruption. When
+planned handoffs are enabled, the website can reconnect after a short randomized
+delay during a deployment. Your page stays open; a full-page reload is not needed.
+The connection indicator may briefly show disconnected while the new connection
+is established. Logging out or entering a sign-in page stops the live connection.
+
+After successful chat authentication, the updated client refreshes conversations,
+unread activity, presence and the open conversation. If that refresh fails, a
+warning asks you to reopen the conversation to try again. Live feed events missed
+while disconnected are not automatically replayed. Use historical search for
+persisted messages rather than expecting the live display to fill every gap.
+
+If the connection stays offline, see [live connection troubleshooting](/docs/troubleshooting#live-website-connection).
+Developers can follow the [API reconnect guide](/api/realtime#reconnecting-and-planned-maintenance).
+
+## Flights
+
+[Flights](https://app.airframes.io/flights) lists flights heard over datalink, with a live map. A flight's page brings together everything Airframes knows about it:
+
+- **Status and times**: scheduled, estimated and actual departure and arrival, from OUT/OFF/ON/IN reports, ETAs and schedules the aircraft or airline sent; gates, terminals and baggage belts when they were named.
+- **Event timeline**: each [decoded event](/docs/platform/decoded-data) in order: pushback, takeoff, position reports, CPDLC clearances, datalink switches, loadsheets, maintenance faults, landing.
+- **Map and track**: positions from position reports, ADS-C and weather observations, with the planned route ahead.
+- **Route plans**: the filed and active routes and every reroute (see [Route plans](#route-plans-fixes-and-airways)).
+- **Legs**: through flights that keep their number across several legs are split into one flight per leg and linked.
+- **Heard by**: which stations received the flight, on which modes.
+- **Messages**: every message of the flight.
+
+Because Airframes builds flights from datalink and not ADS-B, it follows flights over oceans and polar routes through HFDL and satellite links.
+
+## Aircraft, airlines and airports
+
+- [Aircraft](https://app.airframes.io/airframes): look up an aircraft by registration or ICAO address for its type, operator, photos, recent flights and messages.
+- [Airlines](https://app.airframes.io/airlines): each airline's activity, flights and aircraft.
+- [Airports](https://app.airframes.io/airports): an airport's departures and arrivals, weather, charts (linked from their official sources) and the stations near it.
+
+## Route plans, fixes and airways
+
+- [Route plans](https://app.airframes.io/route-plans): flight routes heard over datalink: FMS flight plans, departure, oceanic and CPDLC clearances, crew requests and ADS-C predicted routes, with every reroute kept as a new version and the difference shown.
+- [Fixes and navaids](https://app.airframes.io/fixes): waypoints, VORs, NDBs and airways from public sources (FAA NASR and OurAirports), plus positions learned from flight plans. A fix's page shows the airways through it and the flights routed over it. Fixes in route plans link here.
+
+## Military activity
+
+[Military](https://app.airframes.io/military) shows military aircraft and their datalink traffic: mission reports (departure, position, approach, OUT/OFF/ON/IN, flight plans, weather requests), routes and the aircraft involved, by role (tanker, transport, ISR and others) and country. Aircraft are identified from published military ICAO address blocks and registries.
+
+## Datalink networks
+
+- [VDL2 ground stations](https://app.airframes.io/vdl): the VDL2 ground station network and which stations aircraft are talking to.
+- [HFDL](https://app.airframes.io/hfdl): HFDL ground stations, frequencies in use, and messages.
+- [Frequency usage](https://app.airframes.io/frequency-usage): activity by protocol, frequency and country.
+
+## Space
+
+[Space](https://app.airframes.io/space) covers rocket launches (schedule and history), satellites (where each one is now, its ground track, orbit and radio frequencies), spaceports and launch pads, and space companies and agencies. Orbits come from CelesTrak.
+
+## Stations and the community
+
+- [Stations](https://app.airframes.io/stations): every feeder station, with what it hears, its modes and its uptime. Also [by country](https://app.airframes.io/stations/by-country).
+- [Leaderboard](https://app.airframes.io/leaderboard): top stations and feeders, with streaks and rank changes. Signed in, your own rows are highlighted and you can jump to them.
+- [Patches](https://app.airframes.io/patches): badges stations and feeders earn, shown on station pages and public profiles.
+- [Ingest stats](https://app.airframes.io/ingest-stats): what the network is receiving right now, by mode and ingest.
+- [Community](https://app.airframes.io/community): members, direct messages and community tools.
+
+## Your account
+
+Your [dashboard](https://app.airframes.io/user/dashboard) shows your stations and their health. To add a station, see [Your station](/docs/feeding/your-station). In settings you can:
+
+- create **API keys** for the [API](/docs/platform/data-access)
+- choose **notifications**: station outage alerts by email, browser push or webhook
+- link **connected accounts** (Google, GitHub, Discord) to sign in with them
+- manage your **plan and billing**, see [Feeder Pro](https://app.airframes.io/feeder-pro) eligibility, and set **email preferences** and **privacy**
+- connect a device such as an ATC feeder at [app.airframes.io/device](https://app.airframes.io/device)
+
+## Tips
+
+- **Times are UTC** throughout the app.
+- **Message labels** such as `H1`, `SA` and `5Z` tell you what kind of message it is. See the [glossary](/docs/glossary) and the [ACARS message documentation](https://github.com/airframesio/acars-message-documentation).
