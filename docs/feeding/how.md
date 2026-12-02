@@ -170,7 +170,7 @@ See the individual decoder guides for the exact command-line flags:
 :::warning Send each decoder's output to Airframes only once
 Pick **one** path per decoder:
 - VDL2 goes to **either** UDP 5552 **or** TCP 5553, never both.
-- If you run [acars_router](/docs/feeding/Docker), let it be the only thing that feeds Airframes. Remove the decoder's own Airframes output (`-j feed.airframes.io:...` or `--output ...feed.airframes.io...`).
+- If you run [acars_router](/docs/feeding/Docker), let it be the only thing that feeds Airframes: point the decoder at acars_router and turn on the router's Airframes output first, then remove the decoder's own Airframes output (`-j feed.airframes.io:...` or `--output ...feed.airframes.io...`).
 
 Sending the same messages two ways doubles your upload traffic and CPU for nothing. Airframes keeps only one copy of each reception.
 :::
