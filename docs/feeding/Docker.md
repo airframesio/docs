@@ -145,6 +145,8 @@ Once running, open `http://localhost:8080` (or your machine's IP) in a browser t
 
 If you prefer a simpler setup without the ACARS Hub dashboard, you can run decoders directly in Docker containers that feed Airframes.
 
+Use these containers **instead of** the ACARS Hub setup above, not alongside it. If acars_router already sends a decoder's messages to Airframes, leave out `OUTPUT_SERVER`/`SERVER` here, or each message is sent twice.
+
 ### acarsdec container
 
 ```yaml
