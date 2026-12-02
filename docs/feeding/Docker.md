@@ -120,6 +120,10 @@ services:
 | `AR_SEND_TCP_VDLM2` | feed.airframes.io:5553 | TCP |
 | `AR_SEND_TCP_HFDL` | feed.airframes.io:5556 | TCP |
 
+:::warning Feed Airframes from acars_router only
+When acars_router feeds Airframes, don't also point the decoders themselves (or another router) at `feed.airframes.io`. For example, don't set `SERVER=feed.airframes.io` on a decoder container. Use one `AR_SEND_*` line per decoder type. Every extra path sends the same messages again, which uses bandwidth and CPU for nothing.
+:::
+
 ### Starting and stopping
 
 ```bash

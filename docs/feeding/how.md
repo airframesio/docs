@@ -167,6 +167,14 @@ See the individual decoder guides for the exact command-line flags:
 - [dumpvdl2](/docs/decoders/install-dumpvdl2) — Use `--output decoded:json:udp:address=feed.airframes.io,port=5552`
 - [dumphfdl](/docs/decoders/install-dumphfdl) — Use `--output decoded:json:tcp:address=feed.airframes.io,port=5556`
 
+:::warning Send each decoder's output to Airframes only once
+Pick **one** path per decoder:
+- VDL2 goes to **either** UDP 5552 **or** TCP 5553, never both.
+- If you run [acars_router](/docs/feeding/Docker), let it be the only thing that feeds Airframes. Remove the decoder's own Airframes output (`-j feed.airframes.io:...` or `--output ...feed.airframes.io...`).
+
+Sending the same messages two ways doubles your upload traffic and CPU for nothing. Airframes keeps only one copy of each reception.
+:::
+
 ## Manual Installation
 
 For those who prefer to build and configure everything from scratch:
