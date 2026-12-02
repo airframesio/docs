@@ -8,7 +8,7 @@
 
 :root {
   --af-mint: #4fe3c2;
-  --af-mint-strong: #0f8f72;
+  --af-mint-strong: #0b7a61;
   --af-navy: #0a1220;
   --af-navy-2: #0f1a2c;
   --af-navy-3: #16233a;
@@ -21,16 +21,16 @@
   --af-fg-muted: #475569;
   --af-fg-subtle: #64748b;
   --af-accent: var(--af-mint-strong);
-  --af-accent-soft: rgba(15, 143, 114, 0.1);
+  --af-accent-soft: rgba(11, 122, 97, 0.1);
   --af-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.06);
 
-  --ifm-color-primary: #0f8f72;
-  --ifm-color-primary-dark: #0d8167;
-  --ifm-color-primary-darker: #0c7a61;
-  --ifm-color-primary-darkest: #0a6450;
-  --ifm-color-primary-light: #119d7d;
-  --ifm-color-primary-lighter: #12a483;
-  --ifm-color-primary-lightest: #15ba95;
+  --ifm-color-primary: #0b7a61;
+  --ifm-color-primary-dark: #0a6e57;
+  --ifm-color-primary-darker: #096852;
+  --ifm-color-primary-darkest: #075543;
+  --ifm-color-primary-light: #0c8669;
+  --ifm-color-primary-lighter: #0d8c6e;
+  --ifm-color-primary-lightest: #0f9e7d;
 
   --ifm-font-family-base: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --ifm-font-family-monospace: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -71,7 +71,7 @@ html[data-theme='dark'] {
   --ifm-color-primary-lightest: #a5f0e0;
   --ifm-background-color: var(--af-bg);
   --ifm-background-surface-color: var(--af-surface);
-  --ifm-navbar-background-color: rgba(10, 18, 32, 0.95);
+  --ifm-navbar-background-color: #0a1220;
   --ifm-footer-background-color: #070d18;
   --ifm-color-content: var(--af-fg);
   --ifm-color-content-secondary: var(--af-fg-muted);

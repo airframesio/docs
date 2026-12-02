@@ -76,9 +76,14 @@ An RTL-SDR is held to 2.4 MS/s, where it stops dropping samples. xng stops with 
 
 ## Run it as a service
 
-The release includes a hardened systemd unit (`contrib/xng-station.service`):
+xng ships a hardened systemd unit, [`contrib/xng-station.service`](https://github.com/airframesio/xng/blob/master/contrib/xng-station.service). It runs xng as an `xng` user in the `plugdev` group (which can open the SDRs) and logs to `/var/log/xng`, so create those first:
 
 ```bash
+curl -fsSLo xng-station.service https://raw.githubusercontent.com/airframesio/xng/master/contrib/xng-station.service
+sudo useradd --system --no-create-home --groups plugdev xng
+sudo install -d -o xng -g plugdev /var/log/xng
+# The .deb installs /usr/bin/xng; the unit expects /usr/local/bin/xng
+[ -x /usr/local/bin/xng ] || sed -i 's#/usr/local/bin/xng#/usr/bin/xng#' xng-station.service
 sudo cp xng-station.service /etc/systemd/system/
 sudo systemctl enable --now xng-station
 xng status            # live per-radio table from the running station

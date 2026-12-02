@@ -25,7 +25,7 @@ Tarballs (`xng-v0.35.0-x86_64-unknown-linux-gnu.tar.gz` and others) hold just th
 ## macOS (Apple Silicon)
 
 ```bash
-brew install soapysdr soapyrtlsdr
+brew install soapysdr soapyrtlsdr airspy airspyhf
 tar xzf xng-v0.35.0-aarch64-apple-darwin.tar.gz
 sudo cp xng-v0.35.0-aarch64-apple-darwin/xng /usr/local/bin/
 ```

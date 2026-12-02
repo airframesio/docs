@@ -11,7 +11,7 @@ import TabItem from '@theme/TabItem';
 Weather services launch radiosondes on balloons, usually twice a day, from hundreds of sites. Each one radios its position, temperature, humidity and pressure as it climbs to 30 km or more, bursts, and falls back on a parachute. Airframes shows those flights on its maps and keeps each balloon's weather profile.
 
 <dl className="af-facts">
-  <div className="af-fact"><dt>Band</dt><dd>400–406 MHz</dd></div>
+  <div className="af-fact"><dt>Band</dt><dd>400–406 MHz (some US sites use 1680 MHz)</dd></div>
   <div className="af-fact"><dt>Hardware</dt><dd>RTL-SDR, a 400 MHz antenna (a quarter-wave ground plane is ideal)</dd></div>
   <div className="af-fact"><dt>Feed to</dt><dd><code>feed.airframes.io</code> UDP 5573 (auto_rx payload summary), or QUIC 5580 from xng</dd></div>
   <div className="af-fact"><dt>Shows up as</dt><dd>Balloon flights with track, burst and landing, and a temperature, humidity and pressure profile</dd></div>
@@ -22,7 +22,7 @@ Weather services launch radiosondes on balloons, usually twice a day, from hundr
 Most balloon data on Airframes comes from [SondeHub](https://sondehub.org) (CC BY-SA 2.0). Feeding your own reception adds balloons SondeHub doesn't have and credits them to your station. Each flight on Airframes keeps:
 
 - its **track**, **maximum altitude**, **burst** point and where it landed or was last heard;
-- a **weather profile**: temperature, humidity, dew point and pressure at each height, the same sounding meteorologists use (see the [balloon API](/api-reference) `GET /sonde/flights/:id/profile`);
+- a **weather profile**: temperature, humidity, dew point and pressure at each height, the same sounding meteorologists use (see the [balloon API](/api-reference) `GET /v1/sonde/flights/:id/profile`);
 - the sonde **type and firmware**, and extra sensors some flights carry (ozone, for example).
 
 Balloon data is uncalibrated hobby reception. Use it for tracking and interest, not for forecasting.
@@ -31,6 +31,7 @@ Balloon data is uncalibrated hobby reception. Use it for tracking and interest, 
 
 - An RTL-SDR. Sondes are slow (4800 bps), so a Pi 3 is plenty.
 - A 400 MHz antenna. Balloons are high, so range is long; what matters most is catching the last part of the descent near the ground.
+- Check what your nearest launch sites fly. Many US National Weather Service sites launch LMS6 sondes near 1680 MHz, which need a 1680 MHz antenna and radiosonde_auto_rx; xng decodes the 400 MHz Vaisala RS41.
 - Your station's position, so landing distance and bearing are right.
 
 ## Feed it

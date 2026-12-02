@@ -12,6 +12,8 @@ The [Airframes installer](https://install.airframes.sh) is the quickest way to f
 curl -sSL https://install.airframes.sh/installer | bash
 ```
 
+On Windows with WSL 2, attach the SDR to WSL first with [usbipd-win](https://learn.microsoft.com/windows/wsl/connect-usb) (`usbipd bind` and `usbipd attach --wsl`); until then Linux can't see it and the installer finds no SDR.
+
 ## What it does
 
 By default it sets up **[xng](/docs/xng)**. One xng process gives every SDR a job (ACARS, VDL2, HFDL, AIS, airband voice, radiosondes, Iridium, or ADS-B for partner networks) and feeds each mode to Airframes. The installer:

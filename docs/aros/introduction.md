@@ -20,7 +20,7 @@ Website: [airwavesos.com](https://airwavesos.com). Source: [github.com/airframes
 - **Live views.** A dashboard with live messages, a map of aircraft, ships, balloons and mesh nodes, and per-app status.
 - **App catalog.** Install, configure, update and remove decoder and feeder apps, each with its own settings page.
 - **Updates.** The OS and its apps update from the web page, on the stable, beta or dev channel, with release notes for every version.
-- **Your Airframes account (optional).** Sign in to put your stations and device on your account, keep cloud backups, see device analytics and, on plans that include it, manage the device remotely from Airframes. Everything else works without an account; nothing is sent to Airframes until you sign in.
+- **Your Airframes account (optional).** Sign in to put your stations and device on your account, keep cloud backups, see device analytics and, on plans that include it, manage the device remotely from Airframes. Everything else works without an account. Feeds you turn on send to Airframes whether or not you sign in; signing in puts those stations on your account.
 - **Fleet.** Several Airwaves OS devices can be paired and watched from one.
 
 <div className="af-cards">

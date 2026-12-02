@@ -88,7 +88,7 @@ acarsdec --output json:udp:host=feed.airframes.io,port=5550 \
 
 - `--output json:udp:host=feed.airframes.io,port=5550` sends acarsdec JSON to the Airframes ACARS ingest.
 - `-i` is your station ident. Messages without one land on an anonymous station.
-- Older acarsdec builds (3.x) use `-j feed.airframes.io:5550` instead of `--output`.
+- Older acarsdec builds (3.x) use `-j feed.airframes.io:5550` instead of `--output`, and `-r 0` instead of `--rtlsdr 0`.
 
 Run it as a systemd service so it starts at boot (the guide has a unit file).
 

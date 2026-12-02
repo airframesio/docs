@@ -36,7 +36,7 @@ xng can send every feed as its own stream on one encrypted connection to the Air
 - **Health per feed.** The gateway knows each feed's state and last message, and your station page can show it.
 - **Link quality.** It measures the round trip (and each direction, when your clock is synced).
 - **Every mode.** Modes with no port above (STD-C, SARSAT, NAVTEX, APRS, pagers, mesh and more) go to Airframes only this way. The gateway tells xng which modes it accepts when it connects.
-- **Nothing lost.** Until the gateway accepts a feed, or while the connection is down, xng sends to the per-port ingests instead.
+- **Falls back when it can.** Until the gateway accepts a feed, and whenever the connection is down, modes that have a per-port ingest (ACARS, VDL2, HFDL, Aero, Iridium, AIS, sondes) go there instead. Modes that only the gateway takes, such as STD-C, wait for the connection; what they decode while it is down is not sent.
 
 See [Feeding Airframes from xng](/docs/xng/feeding).
 
