@@ -1,27 +1,30 @@
 ---
 sidebar_position: 1
+title: Airwaves OS
+description: Airwaves OS is an operating system for radio receivers - flash it, open a web page, and receive and feed ACARS, VDL2, HFDL, AIS, ATC audio, balloons and more with no command line.
 ---
 
-# Introduction to Airwaves OS
+# Airwaves OS
 
-:::caution Work in Progress
-Airwaves OS is under active development. Some features described here are planned but not yet available. Check the [download](/docs/aros/download) page for the latest release status.
-:::
+**Airwaves OS** is an operating system for radio receivers. Flash it to a Raspberry Pi, a mini PC or a virtual machine, open its web page, and it finds your radios, works out what you can receive where you live, and runs the decoders for you. Tagline: radio software that just works.
 
-**Airwaves OS** (AROS) is a custom operating system based on Debian Linux, purpose-built for interacting with [Airframes](https://airframes.io) and other aggregation services. It is designed for low-power embedded systems like the Raspberry Pi, but also runs on standard x86 PCs and mini PCs.
+It is built on Armbian, keeps the host minimal, and runs every decoder as a container from an app catalog. [xng](/docs/xng) is its default decoder and the easiest way to feed Airframes, and the familiar decoders (acarsdec, dumpvdl2, dumphfdl, AIS-catcher, ADS-B Ultrafeeder, ACARS Hub, rtl_433 and others) are in the catalog too. It isn't tied to Airframes: feed any aggregator, or none.
 
-The goal of AROS is to eliminate the complexity of manually installing and configuring decoder software, SDR drivers, and feed destinations. Instead of following multi-step guides for each decoder, you get a turnkey system that handles everything through a web interface.
+Website: [airwavesos.com](https://airwavesos.com). Source: [github.com/airframesio/airwaves-os](https://github.com/airframesio/airwaves-os).
 
-## Features
+## What it does
 
-**Airwaves OS** provides:
+- **Guided setup.** Checks the device and its radios, asks what you want to receive (aircraft datalinks, ATC voice, ships, balloons, ADS-B for partners), and proposes a plan that fits your radios, which you can adjust before applying.
+- **Radios.** Identifies each SDR model (including telling an Airspy R2 from a Mini), assigns radios by serial number, checks the antenna by listening for real signals, and diagnoses USB bandwidth, dropped samples and decoder load per radio.
+- **Feed Airframes.** One page sets up xng for every mode, with your station names, position and airband channels from the Airframes ATC catalog near you.
+- **Live views.** A dashboard with live messages, a map of aircraft, ships, balloons and mesh nodes, and per-app status.
+- **App catalog.** Install, configure, update and remove decoder and feeder apps, each with its own settings page.
+- **Updates.** The OS and its apps update from the web page, on the stable, beta or dev channel, with release notes for every version.
+- **Your Airframes account (optional).** Sign in to put your stations and device on your account, keep cloud backups, see device analytics and, on plans that include it, manage the device remotely from Airframes. Everything else works without an account; nothing is sent to Airframes until you sign in.
+- **Fleet.** Several Airwaves OS devices can be paired and watched from one.
 
-- **Easy installation** — Flash an image, boot, and configure via the web UI
-- **Web-based configuration & management** — No command-line knowledge required for day-to-day operation
-- **Simplified updating and upgrading** — System and decoder updates managed through the dashboard
-- **Dashboard** — Real-time view of your station's activity, message counts, and system health
-- **Broad SDR support** — Works with RTL-SDR, Airspy, SDRplay, LimeSDR, and more
-- **Multiple simultaneous SDRs** — Run as many SDRs as your hardware supports (e.g., one for ACARS, one for VDL2, one for HFDL)
-- **Customizable outputs** — Send decoded data to log files, other AROS nodes, or aggregation services like Airframes
-- **Multiple outputs per feed** — A single decoder can feed Airframes, a local logger, and other services simultaneously
-- **App catalog** — Install additional radio-related software from a curated catalog
+<div className="af-cards">
+  <a className="af-card" href="/docs/aros/download"><strong>Install</strong><span>Download, verify and flash an image, or install over the network from Desktop.</span></a>
+  <a className="af-card" href="/docs/aros/setup"><strong>Set up and feed</strong><span>First boot, guided setup, Feed Airframes, apps and updates.</span></a>
+  <a className="af-card" href="/docs/aros/compatibility"><strong>Hardware</strong><span>Supported boards, radios and system requirements.</span></a>
+</div>

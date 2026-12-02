@@ -1,0 +1,76 @@
+---
+sidebar_position: 5
+slug: /feeding/iridium
+title: Iridium
+description: Feed ACARS over Iridium to Airframes with xng or gr-iridium and iridium-toolkit.
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+Iridium is a constellation of 66 low-orbit satellites that covers the whole planet, poles included. Aircraft use it for ACARS over Short Burst Data (SBD), and its downlink is receivable with a small antenna anywhere with a view of the sky.
+
+<dl className="af-facts">
+  <div className="af-fact"><dt>Band</dt><dd>1616–1626.5 MHz (satellite downlink)</dd></div>
+  <div className="af-fact"><dt>Hardware</dt><dd>Iridium patch or active antenna with LNA; RTL-SDR for part of the band, Airspy R2 for all of it</dd></div>
+  <div className="af-fact"><dt>Feed to</dt><dd>TCP 5590 (iridium-toolkit ACARS JSON), or QUIC 5580 from xng</dd></div>
+  <div className="af-fact"><dt>Shows up as</dt><dd>SATCOM ACARS, including polar and transoceanic flights</dd></div>
+</dl>
+
+## Why feed it
+
+- **Global coverage**, including polar routes that Inmarsat's geostationary satellites can't see.
+- **More aircraft every year**: many airlines have moved cockpit datalink to Iridium (Certus and SBD).
+- A receiver in a city hears traffic relayed through satellites passing over it from aircraft far away, so every station adds unique messages.
+
+## What you need
+
+- An Iridium antenna with an LNA (passive patches need one; active antennas include it), with an open view of the sky.
+- **RTL-SDR**: covers 2 MHz of the 10.5 MHz band. Center it near the top of the band (1626 MHz) where the simplex channels are.
+- **Airspy R2**: 10 MS/s covers the whole downlink in one capture and catches far more traffic. It needs a fast multi-core CPU (a Pi 5 or a mini PC).
+
+## Feed it
+
+<Tabs groupId="decoder" queryString>
+<TabItem value="xng" label="xng (recommended)" default>
+
+Whole band on an Airspy R2:
+
+```bash
+xng listen --sdr driver=airspy --mode iridium -r 10000000 -c 1622.000M \
+  --channels 1622.000 \
+  --feed-airframes --station-id XX-KSEA-IRIDIUM
+```
+
+On an RTL-SDR, point at the top of the band:
+
+```bash
+xng listen --sdr driver=rtlsdr,bias=1 --mode iridium -r 2000000 -c 1626.000M \
+  --channels 1626.000 \
+  --feed-airframes --station-id XX-KSEA-IRIDIUM
+```
+
+Setting `--channels` equal to the center turns on wideband burst hunting across the whole capture. xng reassembles ACARS over SBD (including long multi-part messages) and sends iridium-toolkit-format ACARS JSON to TCP 5590. Its dashboard also draws the satellites, their spot beams and ring alerts.
+
+**Why xng here:** on a shared 300-second capture it decodes 758 good frames to gr-iridium's 573, in one process with no GNU Radio install.
+
+</TabItem>
+<TabItem value="toolkit" label="gr-iridium + iridium-toolkit">
+
+The classic chain is [gr-iridium](https://github.com/muccc/gr-iridium) (`iridium-extractor`) to find and demodulate bursts, then [iridium-toolkit](https://github.com/muccc/iridium-toolkit) to parse and reassemble ACARS. See the [iridium-toolkit guide](/docs/decoders/install-iridium-toolkit) for installing both.
+
+```bash
+iridium-extractor -D 4 --multi-frame airspy.conf | \
+  iridium-parser.py -p /dev/stdin /dev/stdout | \
+  reassembler.py -i /dev/stdin -m acars -a json --station XX-KSEA-IRIDIUM | \
+  nc feed.airframes.io 5590
+```
+
+The last step sends one ACARS JSON object per line to TCP 5590. Wrap the pipeline in a systemd service, and use a reconnecting sender (`socat -u - TCP:feed.airframes.io:5590,forever`) so a network drop doesn't end it.
+
+</TabItem>
+</Tabs>
+
+## Check it works
+
+Iridium ACARS shows on your station page with the Iridium source, and in the messages search.

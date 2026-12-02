@@ -42,7 +42,7 @@ sudo make install
 ### Basic usage
 
 ```bash
-acarsdec --output json:udp:host=feed.acars.io,port=5550 -i MY-STATION-ACARS --rtlsdr 0 130.025 130.450 131.125 131.550
+acarsdec --output json:udp:host=feed.airframes.io,port=5550 -i MY-STATION-ACARS --rtlsdr 0 130.025 130.450 131.125 131.550
 ```
 
 ### Key command-line options
@@ -63,11 +63,11 @@ acarsdec --output json:udp:host=feed.acars.io,port=5550 -i MY-STATION-ACARS --rt
 To feed VHF ACARS data to Airframes, use the `--output json:udp:host=` format:
 
 ```bash
-acarsdec --output json:udp:host=feed.acars.io,port=5550 -i MY-STATION-ACARS -g 42 --rtlsdr 0 130.025 130.450 131.125 131.550
+acarsdec --output json:udp:host=feed.airframes.io,port=5550 -i MY-STATION-ACARS -g 42 --rtlsdr 0 130.025 130.450 131.125 131.550
 ```
 
 **Important parameters for feeding:**
-- `--output json:udp:host=feed.acars.io,port=5550` enables JSON output (required for Airframes) and sends data to the Airframes ACARS ingest (UDP port 5550)
+- `--output json:udp:host=feed.airframes.io,port=5550` enables JSON output (required for Airframes) and sends data to the Airframes ACARS ingest (UDP port 5550)
 - `-i MY-STATION-ACARS` identifies your station (see [Station ID format](#station-id-format) below)
 
 ### Station ID format
@@ -148,7 +148,7 @@ After=network.target
 
 [Service]
 Type=simple
-ExecStart=/usr/local/bin/acarsdec --output json:udp:host=feed.acars.io,port=5550 -i MY-STATION-ACARS -g 42 --rtlsdr 0 130.025 130.450 131.125 131.550
+ExecStart=/usr/local/bin/acarsdec --output json:udp:host=feed.airframes.io,port=5550 -i MY-STATION-ACARS -g 42 --rtlsdr 0 130.025 130.450 131.125 131.550
 Restart=always
 RestartSec=5
 

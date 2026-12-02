@@ -1,40 +1,36 @@
 ---
-sidebar_position: 3
+sidebar_position: 4
+title: Hardware
+description: Boards, SDRs and system requirements for Airwaves OS.
 ---
 
-# Compatibility
+# Hardware
 
-## Platforms
+## Boards
 
-### Embedded (ARM)
+| Board | Image | Notes |
+|---|---|---|
+| Raspberry Pi 5 | `raspberrypi-3-4-5` | Best Pi for several radios or SATCOM |
+| Raspberry Pi 4 | `raspberrypi-3-4-5` | The all-round choice for one to three radios |
+| Raspberry Pi 3 | `raspberrypi-3-4-5` | One or two radios on the lighter modes |
+| Rock 5B | `rock-5b` | Fast; good for wideband Iridium and many radios |
+| Orange Pi 5 | `orangepi5` | Fast and inexpensive |
+| Mini PCs, servers (x86-64, UEFI) | `uefi-x86` | Intel N100-class mini PCs handle every mode; also runs in Proxmox and VMware |
 
-| Board | Status | Notes |
-|-------|--------|-------|
-| Raspberry Pi 5 | Supported | Recommended for multi-SDR setups |
-| Raspberry Pi 4 | Supported | Best all-around choice |
-| Raspberry Pi 3 | Supported | Limited to 1–2 SDRs |
-| Rock Pi 4 | Supported | Alternative to Raspberry Pi |
+## Radios
 
-### Personal Computers (x86)
+Out of the box: RTL-SDR (Blog V3 and V4, generic RTL2832U), Airspy R2, Mini and HF+, HackRF One, SDRplay RSP series, FlightAware Pro Stick and Pro Stick Plus, and Funcube Pro and Pro+.
 
-Any x86_64 PC or mini PC running Debian-based Linux should work. Mini PCs like the TRIGKEY N100 are well-suited for demanding multi-SDR or SATCOM setups.
+Plan one radio per mode on an RTL-SDR (about 2 MHz each). An Airspy R2 carries ACARS and VDL2 together, or the whole Iridium band. HFDL needs an HF-capable radio (Airspy HF+, SDRplay, RTL-SDR V4). Several RTL-SDRs need distinct serial numbers; setup tells you when two share one.
 
-## SDRs
+## System requirements
 
-| SDR | Status | Notes |
-|-----|--------|-------|
-| RTL-SDR (v3, v4, Blog) | Supported | Most common choice for ACARS/VDL2 |
-| Airspy Mini / R2 | Supported | Higher dynamic range than RTL-SDR |
-| SDRplay RSP1A / RSPdx | Supported | Wide frequency range, good for HF |
-| LimeSDR | Supported | Full-duplex capable |
-| KerberosSDR | Supported | 4-channel coherent SDR |
+| | Minimum | Recommended |
+|---|---|---|
+| Memory | 2 GB | 4 GB; 8 GB for three or more radios |
+| Storage | 16 GB | 32 GB or more, or an SSD |
+| Network | Wi-Fi or Ethernet | Ethernet |
 
-## System Requirements
+Several radios on one USB bus can run out of bandwidth: the SDR diagnostics page shows the load per bus. A powered USB hub helps with power, not bandwidth.
 
-| Resource | Minimum | Recommended |
-|----------|---------|-------------|
-| Memory | 2 GB | 4 GB (8 GB for 3+ SDRs) |
-| Storage | 8 GB SD card | 16 GB+ SD card or SSD |
-| Network | Ethernet or Wi-Fi | Ethernet preferred for reliability |
-
-If you have had results outside of what is documented here, please submit a documentation update (click `Edit this page` below) or [contact us](mailto:kevin@airframes.io).
+Something that works and isn't listed? Click **Edit this page** below, or tell us on [Discord](https://discord.gg/airframes).

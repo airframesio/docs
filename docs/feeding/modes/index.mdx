@@ -1,0 +1,18 @@
+---
+slug: /feeding/modes
+title: Feeding by mode
+description: One guide per mode, from ACARS and VDL2 to ATC audio and radiosondes. Why it is worth feeding, what hardware it takes, and how to feed it with xng or with the established decoder.
+hide_table_of_contents: true
+---
+
+import {ModeGrid} from '@site/src/components/Home/Home';
+
+# Feeding by mode
+
+One guide per mode: why it is worth feeding, what hardware it takes, and how to feed it with [xng](/docs/xng) or with the established decoder for that mode. Not sure where to start? [Ways to feed](/docs/feeding/how) helps you choose, and the [Ingest reference](/docs/feeding/ingest) lists every port and format.
+
+<div className="af-wide-grid">
+  <ModeGrid />
+</div>
+
+The badge on each card says where the data goes: **Fed to Airframes** for modes Airframes ingests, **ATC network** for audio, **Stored, preview** for modes Airframes keeps but doesn't show yet, and **To partners** for ADS-B, which Airframes doesn't ingest.
