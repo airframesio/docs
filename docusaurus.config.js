@@ -6,12 +6,19 @@ const darkCodeTheme = require('prism-react-renderer').themes.dracula;
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
-  title: 'Airframes Documentation',
-  tagline: 'Planes are cool, but people who like plane data are even cooler.',
+  title: 'Airframes Docs',
+  tagline: 'Feed the network, explore the sky.',
   url: 'https://docs.airframes.io',
   baseUrl: '/',
   onBrokenLinks: 'throw',
   favicon: 'img/favicon.ico',
+
+  stylesheets: [
+    {
+      href: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap',
+      type: 'text/css',
+    },
+  ],
   organizationName: 'airframesio', // Usually your GitHub org/user name.
   projectName: 'docs', // Usually your repo name.
 
@@ -60,26 +67,39 @@ const config = {
   themeConfig:
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
+      colorMode: {
+        defaultMode: 'dark',
+        respectPrefersColorScheme: true,
+      },
       navbar: {
         title: 'Airframes',
         logo: {
-          alt: 'Airframes Logo',
+          alt: 'Airframes',
           src: 'img/logo.svg',
         },
         items: [
+          {to: '/docs/getting_started', label: 'Get started', position: 'left'},
+          {to: '/docs/feeding/how', label: 'Feeding', position: 'left'},
+          {to: '/docs/xng', label: 'xng', position: 'left'},
+          {to: '/docs/aros/introduction', label: 'Airwaves OS', position: 'left'},
+          {to: '/api', label: 'API', position: 'left'},
           {
-            type: 'doc',
-            docId: 'intro',
-            position: 'left',
-            label: 'Docs',
-          },
-          {
-            to: '/api', label: 'API', position: 'left',
-          },
-          {
-            href: 'https://github.com/airframesio/docs',
-            label: 'GitHub',
+            href: 'https://app.airframes.io',
+            label: 'Open Airframes',
             position: 'right',
+            className: 'af-nav-cta',
+          },
+          {
+            href: 'https://discord.gg/airframes',
+            position: 'right',
+            className: 'header-discord-link',
+            'aria-label': 'Airframes Discord',
+          },
+          {
+            href: 'https://github.com/airframesio',
+            position: 'right',
+            className: 'header-github-link',
+            'aria-label': 'Airframes on GitHub',
           },
         ],
       },
@@ -87,46 +107,45 @@ const config = {
         style: 'dark',
         links: [
           {
-            title: 'Documentation',
+            title: 'Feed',
             items: [
-              {
-                label: 'Docs',
-                to: '/docs/intro',
-              },
-              {
-                label: 'API',
-                to: '/api',
-              },
+              {label: 'Get started', to: '/docs/getting_started'},
+              {label: 'Ways to feed', to: '/docs/feeding/how'},
+              {label: 'Feeding by mode', to: '/docs/feeding/modes'},
+              {label: 'xng', to: '/docs/xng'},
+              {label: 'Airwaves OS', to: '/docs/aros/introduction'},
+            ],
+          },
+          {
+            title: 'Use',
+            items: [
+              {label: 'Web app', href: 'https://app.airframes.io'},
+              {label: 'ATC', href: 'https://atc.airframes.io'},
+              {label: 'Globe', href: 'https://globe.airframes.io'},
+              {label: 'Airport Board', href: 'https://board.airframes.io'},
+              {label: 'Desktop & Mobile', href: 'https://app.airframes.io/desktop'},
+            ],
+          },
+          {
+            title: 'Build',
+            items: [
+              {label: 'API overview', to: '/api'},
+              {label: 'API reference', to: '/api-reference'},
+              {label: 'Streaming', to: '/api/streaming'},
+              {label: 'GitHub', href: 'https://github.com/airframesio'},
             ],
           },
           {
             title: 'Community',
             items: [
-              {
-                label: 'Forum',
-                href: 'https://community.airframes.io',
-              },
-              {
-                label: 'Discord',
-                href: 'https://discord.gg/airframes',
-              },
-              {
-                label: 'Twitter',
-                href: 'https://twitter.com/airframesio',
-              },
-            ],
-          },
-          {
-            title: 'More',
-            items: [
-              {
-                label: 'GitHub',
-                href: 'https://github.com/airframesio/docs',
-              },
+              {label: 'Discord', href: 'https://discord.gg/airframes'},
+              {label: 'Forum', href: 'https://community.airframes.io'},
+              {label: 'Blog', href: 'https://blog.airframes.io'},
+              {label: 'Shop', href: 'https://shop.airframes.io'},
             ],
           },
         ],
-        copyright: `Copyright © ${new Date().getFullYear()} Airframes.io. Built with Docusaurus.`,
+        copyright: `© ${new Date().getFullYear()} Airframes.io`,
       },
       prism: {
         theme: lightCodeTheme,

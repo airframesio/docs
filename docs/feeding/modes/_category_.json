@@ -1,0 +1,10 @@
+{
+  "label": "Feeding by mode",
+  "position": 5,
+  "link": {
+    "type": "generated-index",
+    "slug": "/feeding/modes",
+    "title": "Feeding by mode",
+    "description": "One guide per mode: why it is worth feeding, what hardware it takes, and how to feed it with xng or with the established decoder for that mode."
+  }
+}

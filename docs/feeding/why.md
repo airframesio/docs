@@ -18,13 +18,13 @@ Every feeder strengthens the network. Here's why your contribution matters.
 
   Even if there are others in your city/region feeding [Airframes](https://airframes.io) and other aggregation services, you will fill in the gaps of missing details and help to filter out erroneous or outright invalid data.
 
-**4. You will get access to the [Airframes API](https://docs.airframes.io/api).**
+**4. You get Feeder Pro, and your own data is always yours.**
 
-  We're still working on it, but if you are a consistent feeder you will receive minimal free access to the API for use in your own personal projects. This is a challenging effort that has real consequences to the cost to run the project, but we believe that you should at least be able to see your own data contributions. We have goals to expand beyond that.
+  Stations that feed consistently earn the Feeder Pro plan for free, with more history, search and API access; check where you stand at [app.airframes.io/feeder-pro](https://app.airframes.io/feeder-pro). Whatever your plan, you can always stream and download your own stations' data, and it never counts against your plan's limits. See [Your station](/docs/feeding/your-station).
 
 **5. You will potentially help to prevent bad things in the world.**
 
-  Data from aggregation services like [ADSBExchange](https://adsbexchange.com) have led to the capture of terrorists, dictators, and other bad actors. We don't claim that feeding is guaranteed to lead to this, but it is a comforting feeling knowing that you might have some contribution to that.
+  Data from open aggregation services has led to the capture of terrorists, dictators, and other bad actors. We don't claim that feeding is guaranteed to lead to this, but it is a comforting feeling knowing that you might have some contribution to that.
 
 **6. You will potentially help people to investigate accidents that happen.**
 
@@ -36,4 +36,4 @@ Every feeder strengthens the network. Here's why your contribution matters.
 
 ---
 
-Ready to start? See [Getting Started](/docs/getting_started) to set up your feeder, or [How to Feed](/docs/feeding/how) if you already have a decoder running.
+Ready to start? See [Getting Started](/docs/getting_started) to set up your feeder, or [Ways to feed](/docs/feeding/how) if you already have a decoder running.

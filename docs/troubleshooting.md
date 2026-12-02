@@ -27,6 +27,33 @@ configuration. [Historical search](/docs/using-airframes#historical-search) can
 help find persisted messages. For custom clients, see the
 [streaming and reconnect reference](/api/realtime#reconnecting-and-planned-maintenance).
 
+## Start here
+
+Most problems show up in one of these checks:
+
+- **Installed with the installer?** Run `curl -sSL https://install.airframes.sh/installer | bash -s -- status` for a report (safe to paste on Discord: no passwords or tokens), and `... -- fix` to repair the usual problems: stopped xng, missing udev rule, the TV tuner driver holding an RTL-SDR, a wrong clock, a swapped SDR.
+- **Running xng?** `xng devices` should list every radio, `xng status` shows what each one decodes, and the dashboard's radio panel (or `GET /api/radios`) shows dropped samples, USB overflows and the noise floor per radio.
+- **On Airwaves OS?** Open **SDR diagnostics**: it marks each radio over, OK, under or unused, and says why.
+- **On Airframes**: search for your ident on [app.airframes.io/stations](https://app.airframes.io/stations) and check "last heard" per mode.
+
+## xng
+
+### xng can't open an RTL-SDR
+
+Another program holds it (an old decoder, or the TV tuner driver). Stop the old decoder, then blacklist the driver: `echo blacklist dvb_usb_rtl28xxu | sudo tee /etc/modprobe.d/blacklist-rtl.conf` and replug the dongle. If two dongles share a serial, give one a new serial with `rtl_eeprom -s 00000002`.
+
+### Sessions don't fit the radio
+
+Sessions that share an SDR must fit in one capture. xng says so and stops. Move a mode to another radio, list fewer channels, or use a wider radio (an Airspy R2 holds ACARS and VDL2 together).
+
+### Dropped samples
+
+The radio delivers fewer samples than asked: usually too many radios on one USB bus, a weak power supply, or a slow CPU. `GET /api/radios` shows `dropped_samples` and USB `overflows` per radio and CPU per mode. Spread radios across USB buses, use a powered hub, or lower the sample rate.
+
+### Feeds go to the wrong station
+
+Each mode needs its own ident (`auto-suffix = true` does it). If you renamed a station on the website and its feed split, set the station's UUID in the station file (`station-uuid`); see [Feeding Airframes from xng](/docs/xng/feeding#station-uuids).
+
 ## SDR and Hardware
 
 ### SDR not detected
@@ -95,7 +122,7 @@ help find persisted messages. For custom clients, see the
 
 **Possible causes:**
 - **Firewall:** Ensure outbound UDP (ports 5550, 5552, 5556) and TCP (ports 5553, 5556) to `feed.airframes.io` are not blocked
-- **Wrong output configuration:** Verify the `--output` or `-j` flag matches the [Airframes ingest endpoints](/docs/feeding/how#direct-feeding-from-decoders)
+- **Wrong output configuration:** Verify the `--output` or `-j` flag matches the [Airframes ingest endpoints](/docs/feeding/ingest)
 - **Station ID missing:** Some ingests require a station ID. Make sure `-i` or `--station-id` is set
 - **JSON output not enabled:** For acarsdec, make sure `-o 4` is included (enables JSON output)
 
@@ -113,6 +140,7 @@ nc -z feed.airframes.io 5553 && echo "Connected" || echo "Blocked"
 - It can take a few minutes for a new station to appear
 - Make sure your station ID is set and consistent across decoder restarts
 - Check that you're actually sending messages (verify in decoder logs that messages are being decoded)
+- A station you set up without signing in shows up as anonymous until you claim it. Open [app.airframes.io/myip](https://app.airframes.io/myip) from the same network, or see [Your station](/docs/feeding/your-station)
 
 ## Docker Issues
 

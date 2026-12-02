@@ -1,39 +1,39 @@
 ---
 sidebar_position: 1
+title: How feeding works
+description: What feeding Airframes means, what your station sends, and what happens to it after it arrives.
 ---
 
-# What is Feeding?
+# How feeding works
 
-The term **feeding** describes the process of receiving aviation data with your own equipment and sending it to a remote aggregation service for processing and distribution.
-
-When you use your SDR to capture aircraft data from the sky and send it to [Airframes](https://airframes.io), you are **feeding** data to us. From the perspective of the Airframes service, your receiver station is a **feeder** because it is feeding data to it. Your **feed** contains data that was captured by your receiver from aircraft in its vicinity.
-
-## How it works
+**Feeding** means receiving radio signals with your own antenna and SDR, decoding them on your own computer, and sending the decoded messages to Airframes. Your setup is a **station** (or **feeder**), and what it sends is its **feed**.
 
 ```
-Aircraft ──radio signal──► Your Antenna ──► SDR ──► Decoder Software ──► Airframes
+Aircraft, ships, balloons ──radio──► antenna ──► SDR ──► decoder (xng, acarsdec, …) ──internet──► Airframes
 ```
 
-1. An aircraft transmits an ACARS message over radio (VHF, HF, or satellite).
-2. Your antenna receives the signal and passes it to your SDR (Software Defined Radio).
-3. A decoder client (like [acarsdec](/docs/decoders/install-acarsdec), [dumpvdl2](/docs/decoders/install-dumpvdl2), or [dumphfdl](/docs/decoders/install-dumphfdl)) converts the raw radio signal into structured data.
-4. The decoded message is sent over the internet to the [Airframes aggregator](/docs/backend/aggregator) at `feed.airframes.io`.
-5. Airframes processes, stores, and makes the data available through [app.airframes.io](https://app.airframes.io).
+1. An aircraft, ship, balloon or controller transmits: a datalink message, an AIS report, a sonde frame, a voice call.
+2. Your antenna and SDR receive it.
+3. A decoder on your computer turns the signal into structured data. [xng](/docs/xng) does every mode in one program; there are established single-mode decoders too.
+4. The decoder sends it to Airframes: to `feed.airframes.io` for data, or to the ATC ingest for audio.
+5. Airframes checks, deduplicates, decodes and stores it, and it shows up on the web app, the apps, the maps and the API within seconds.
 
-## What gets sent
+## What your station sends
 
-The data you feed contains decoded ACARS messages — short text-based communications between aircraft and ground systems. This includes things like position reports, weather requests, maintenance alerts, and operational messages. See the [Introduction](/docs/intro) for a full list of ACARS message types.
+- **The decoded message**, in the decoder's own format (acarsdec JSON, dumpvdl2 JSON, AIS-catcher JSON, and so on) or xng's.
+- **Reception details**: frequency, signal and noise level, time of reception.
+- **Your station ident** (for example `XX-KSEA-ACARS`), and with xng a station UUID that keeps your station's history when you rename it.
 
-Your feed also includes metadata like the frequency the message was received on, the signal level, and your station identifier — which helps Airframes correlate and deduplicate messages from multiple feeders receiving the same transmission.
+It never sends anything about you beyond what you configure. The station position you give is used for coverage and range; on public pages it is rounded.
 
-## What happens to your data
+## What happens on Airframes
 
-Once the [aggregator](/docs/backend/aggregator) receives your data, it:
+1. **Station.** The message is credited to your station. A new ident creates a station on first contact; you then [claim it](/docs/feeding/your-station).
+2. **Deduplication.** When several stations hear the same transmission, Airframes stores it once and records every station that heard it.
+3. **Enrichment.** The aircraft (registration, ICAO address, type), the airline and the flight are attached from reference data.
+4. **Decoding.** Message text is decoded into events: OOOI and gate times, positions, ETAs, route plans, CPDLC clearances, D-ATIS, weather observations, loadsheets, maintenance reports.
+5. **Distribution.** It appears in live views, search, flight pages, the [API](/api) and streaming, and counts toward your station's stats and patches.
 
-1. **Validates** the message structure
-2. **Deduplicates** — if multiple feeders hear the same aircraft message, only one copy is stored
-3. **Enriches** — adds aircraft, airline, and flight information from reference databases
-4. **Decodes** — attempts to parse the message text into structured, human-readable data
-5. **Distributes** — makes the data available through the [web application](https://app.airframes.io), the API, and flight tracking displays
+## Which modes
 
-Your contribution joins data from feeders worldwide to build a more complete picture of aviation communications. See [Why should I feed?](/docs/feeding/why) for more on the impact of your data.
+Airframes takes VHF ACARS, VDL2, HFDL, Inmarsat Aero and STD-C, Iridium, AIS, radiosondes and ATC audio, plus many more modes from xng. **It does not ingest ADS-B or UAT**; send those to our [partner networks](/docs/feeding/adsb). Each mode has a guide under [Feeding by mode](/docs/feeding/modes).
