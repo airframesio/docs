@@ -46,6 +46,6 @@ Every message is decoded on Airframes into structured events:
 
 ## How to take part
 
-Feed. All you need is an SDR, an antenna and a small computer. Start with [Getting started](/docs/getting_started). Every station adds coverage nobody else has, earns patches and Feeder Pro, and keeps its own data.
+Feed. All you need is an SDR, an antenna and a small computer. Start with [Getting started](/docs/getting_started). Every station adds coverage nobody else has, earns patches (and, if it keeps feeding, Feeder Pro), and keeps its own data.
 
 Airframes is open and unfiltered: data from feeders isn't hidden or edited on behalf of governments or companies. It is run with the community on [Discord](https://discord.gg/airframes) and the [forum](https://community.airframes.io).

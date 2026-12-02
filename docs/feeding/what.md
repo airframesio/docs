@@ -24,7 +24,7 @@ Aircraft, ships, balloons ──radio──► antenna ──► SDR ──► d
 - **Reception details**: frequency, signal and noise level, time of reception.
 - **Your station ident** (for example `XX-KSEA-ACARS`), and with xng a station UUID that keeps your station's history when you rename it.
 
-It never sends anything about you beyond what you configure. The station position you give is used for coverage and range; on public pages it is rounded.
+It never sends anything about you beyond what you configure, plus what every network connection carries: your public IP address, which also lets you claim the station from the same network. The station position you give is used for coverage and range; on public pages it is rounded.
 
 ## What happens on Airframes
 

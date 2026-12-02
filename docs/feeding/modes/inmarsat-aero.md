@@ -37,10 +37,12 @@ C-band (the ground side) needs a satellite dish and a C-band LNB. It is a bigger
 <TabItem value="xng" label="xng (recommended)" default>
 
 ```bash
-xng listen --sdr driver=rtlsdr,bias=1 --mode aero -r 2400000 -c 1546.000M \
+xng listen --sdr driver=rtlsdr --mode aero -r 2400000 -c 1546.000M \
   --channels 1545.880,1546.045 \
   --feed-airframes --station-id XX-KSEA-AERO
 ```
+
+The LNA on the patch needs power. `bias=1` turns on the bias tee for an Airspy; for an RTL-SDR Blog dongle run `rtl_biast -b 1` (from the RTL-SDR Blog drivers) before starting xng, or use an external bias tee.
 
 xng finds which satellite and beam it is hearing on its own, decodes the P-channel control units (logons, channel assignments, system tables), and sends JAERO-format JSON to UDP 5571 (L-band) or 5561 (`--mode aero-c`).
 

@@ -45,10 +45,12 @@ xng listen --sdr driver=airspy --mode iridium -r 10000000 -c 1622.000M \
 On an RTL-SDR, point at the top of the band:
 
 ```bash
-xng listen --sdr driver=rtlsdr,bias=1 --mode iridium -r 2000000 -c 1626.000M \
+xng listen --sdr driver=rtlsdr --mode iridium -r 2000000 -c 1626.000M \
   --channels 1626.000 \
   --feed-airframes --station-id XX-KSEA-IRIDIUM
 ```
+
+Power the antenna's LNA with `rtl_biast -b 1` (RTL-SDR Blog drivers) or an external bias tee; xng's `bias=1` only switches the bias tee on an Airspy.
 
 Setting `--channels` equal to the center turns on wideband burst hunting across the whole capture. xng reassembles ACARS over SBD (including long multi-part messages) and sends iridium-toolkit-format ACARS JSON to TCP 5590. Its dashboard also draws the satellites, their spot beams and ring alerts.
 
@@ -57,11 +59,11 @@ Setting `--channels` equal to the center turns on wideband burst hunting across 
 </TabItem>
 <TabItem value="toolkit" label="gr-iridium + iridium-toolkit">
 
-The classic chain is [gr-iridium](https://github.com/muccc/gr-iridium) (`iridium-extractor`) to find and demodulate bursts, then [iridium-toolkit](https://github.com/muccc/iridium-toolkit) to parse and reassemble ACARS. See the [iridium-toolkit guide](/docs/decoders/install-iridium-toolkit) for installing both.
+The classic chain is [gr-iridium](https://github.com/muccc/gr-iridium) (`iridium-extractor`) to find and demodulate bursts, then [iridium-toolkit](https://github.com/muccc/iridium-toolkit) to parse and reassemble ACARS. See the [iridium-toolkit guide](/docs/decoders/install-iridium-toolkit) for installing both. Use the extractor config for your SDR from gr-iridium's `examples/` folder, and run `iridium-parser.py` and `reassembler.py` from your iridium-toolkit checkout (or put it on your `PATH`). `-o line` keeps the parser writing to the pipe when it runs as a service.
 
 ```bash
-iridium-extractor -D 4 --multi-frame airspy.conf | \
-  iridium-parser.py -p /dev/stdin /dev/stdout | \
+iridium-extractor -D 4 --multi-frame /path/to/gr-iridium/examples/airspy.conf | \
+  iridium-parser.py -p -o line | \
   reassembler.py -i /dev/stdin -m acars -a json --station XX-KSEA-IRIDIUM | \
   nc feed.airframes.io 5590
 ```

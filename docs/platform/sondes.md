@@ -30,7 +30,7 @@ For each flight:
 A sonde flight is a vertical weather profile. The API returns it ready for a Skew-T or profile chart: temperature, humidity, dew point, pressure and wind at each altitude step, from the ascent or the descent:
 
 ```text
-GET https://api.airframes.io/sonde/flights/{id}/profile?step=100&leg=ascent
+GET https://api.airframes.io/v1/sonde/flights/{id}/profile?step=100&leg=ascent
 ```
 
 Other endpoints list active flights, flights in an area, a flight's positions and telemetry, sondes by serial, and launch sites. See the [API reference](/api-reference).
