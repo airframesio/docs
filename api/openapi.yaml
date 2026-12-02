@@ -2059,6 +2059,32 @@ paths:
         '429': *ref_1
       summary: Get a message by ID
       tags: *ref_26
+  /v1/messages/{id}/reassembled:
+    get:
+      description: >-
+        Long ACARS messages (H1 maintenance pages, flight plans, weather reports) are sent in blocks
+        of at most 220 characters, each stored as its own message, and only the first block carries
+        the header. This joins the blocks of the message with the given ID (same airframe, label and
+        message number, within 3 minutes) and decodes the whole text. A message that is not one
+        block of several comes back with `reassembled: false` and its own text decoded.
+      operationId: findReassembled
+      parameters:
+        - name: id
+          required: true
+          in: path
+          description: Numeric primary key (id) of any block of the message.
+          schema:
+            example: '123456'
+            type: string
+      responses:
+        '200':
+          description: >-
+            The whole message: `reassembled`, `parts`, `complete` (false when blocks are missing),
+            `label`, `text`, `message_ids` and `block_ids` (in message order) and `decoded` (the
+            decoder result for the whole text).
+        '429': *ref_1
+      summary: Get the whole multi-block message a message belongs to
+      tags: *ref_26
   /v1/messages/ar_uuid/{id}:
     get:
       description: >-
@@ -3853,6 +3879,48 @@ paths:
         '429': *ref_1
       security: *ref_45
       summary: Get a user's achievements
+      tags: *ref_46
+  /v1/leaderboard/v2/{domain}/{view}/{category}/{timeframe}/me:
+    get:
+      description: >-
+        Returns the signed-in user's own entries on one board, including those outside the published
+        top 100: the user (view 'user') or each of the user's stations (view 'station'), with rank,
+        previousRank (about 24 hours earlier; null when not ranked then) and rankChange (positive =
+        moved up). rank is null when not ranked on this board. Requires authentication.
+      operationId: getMyLeaderboardRanks
+      parameters:
+        - name: domain
+          required: true
+          in: path
+          schema:
+            example: aircraft
+            type: string
+        - name: view
+          required: true
+          in: path
+          schema:
+            example: station
+            type: string
+        - name: category
+          required: true
+          in: path
+          schema:
+            example: messages
+            type: string
+        - name: timeframe
+          required: true
+          in: path
+          schema:
+            example: 24h
+            type: string
+      responses:
+        '200':
+          description: The user's entries on this board.
+        '401':
+          description: Not signed in.
+        '429': *ref_1
+      security: *ref_45
+      summary: Get the signed-in user's places on a leaderboard
       tags: *ref_46
   /v1/leaderboard/v2/{domain}/{view}/{category}/{timeframe}:
     get:
@@ -7175,6 +7243,30 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/LivePositionDto'
+        aircraftType:
+          type: string
+          description: ICAO aircraft type designator from the airframe (Doc 8643), when known.
+          example: B738
+        airline:
+          type: string
+          description: Airline name, when known.
+          example: Southwest Airlines
+        airlineIcao:
+          type: string
+          description: Airline ICAO code, when known.
+          example: SWA
+        military:
+          type: boolean
+          description: Whether the airframe is a military aircraft.
+          example: false
+        phase:
+          type: string
+          description: Derived flight phase (on-ground, departed, airborne, landed, arrived), when known.
+          example: airborne
+        messagesCount:
+          type: number
+          description: Number of messages stored for the flight.
+          example: 12
       required:
         - cacheId
         - transport
@@ -9385,6 +9477,20 @@ components:
         peakHour:
           type: number
           example: 14
+        previousRank:
+          type: number
+          example: 5
+          nullable: true
+          description: >-
+            Rank about 24 hours earlier (see rankChangeSince); null when the entry was not ranked
+            then. Absent while there is no snapshot that old.
+        rankChange:
+          type: number
+          example: 2
+          nullable: true
+          description: >-
+            previousRank minus rank: positive = moved up, negative = moved down, 0 = unchanged, null
+            = new on the board.
       required:
         - rank
         - stationId
@@ -9437,6 +9543,20 @@ components:
         avgUptimePercent:
           type: number
           example: 96
+        previousRank:
+          type: number
+          example: 5
+          nullable: true
+          description: >-
+            Rank about 24 hours earlier (see rankChangeSince); null when the entry was not ranked
+            then. Absent while there is no snapshot that old.
+        rankChange:
+          type: number
+          example: 2
+          nullable: true
+          description: >-
+            previousRank minus rank: positive = moved up, negative = moved down, 0 = unchanged, null
+            = new on the board.
       required:
         - rank
         - userId
@@ -9505,6 +9625,17 @@ components:
             - 24h
             - 30d
             - all-time
+        rankChangeSince:
+          type: string
+          example: '2026-11-30T22:00:00.000Z'
+          nullable: true
+          description: >-
+            Time of the earlier ranking that previousRank and rankChange compare with (about 24
+            hours back); null until one exists.
+        totalRanked:
+          type: number
+          example: 186
+          description: Number of stations or users ranked on this board; entries holds the top 100.
         entries:
           type: array
           description: >-
