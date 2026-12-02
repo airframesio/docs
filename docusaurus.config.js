@@ -106,6 +106,13 @@ const config = {
       },
       footer: {
         style: 'dark',
+        logo: {
+          alt: 'Airframes',
+          src: 'img/logo.svg',
+          href: '/',
+          width: 32,
+          height: 32,
+        },
         links: [
           {
             title: 'Feed',
@@ -147,7 +154,7 @@ const config = {
             ],
           },
         ],
-        copyright: `© ${new Date().getFullYear()} Airframes.io`,
+        copyright: `Run with and for the people who feed it. © ${new Date().getFullYear()} Airframes.io`,
       },
       prism: {
         theme: lightCodeTheme,

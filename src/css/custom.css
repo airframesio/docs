@@ -71,7 +71,7 @@ html[data-theme='dark'] {
   --ifm-color-primary-lightest: #a5f0e0;
   --ifm-background-color: var(--af-bg);
   --ifm-background-surface-color: var(--af-surface);
-  --ifm-navbar-background-color: rgba(10, 18, 32, 0.86);
+  --ifm-navbar-background-color: rgba(10, 18, 32, 0.95);
   --ifm-footer-background-color: #070d18;
   --ifm-color-content: var(--af-fg);
   --ifm-color-content-secondary: var(--af-fg-muted);
@@ -89,12 +89,16 @@ body {
 .navbar {
   border-bottom: 1px solid var(--af-line);
   box-shadow: none;
-  backdrop-filter: saturate(1.4) blur(12px);
-  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+  backdrop-filter: saturate(1.6) blur(18px);
+  -webkit-backdrop-filter: saturate(1.6) blur(18px);
 }
 
 html[data-theme='light'] .navbar {
-  background: rgba(255, 255, 255, 0.86);
+  background: #ffffff;
+}
+
+html[data-theme='dark'] .navbar {
+  background: #0a1220;
 }
 
 .navbar__title {
@@ -289,8 +293,115 @@ html[data-theme='dark'] .prism-code {
 }
 
 .theme-admonition {
-  border-radius: 10px;
-  border-left-width: 4px;
+  --af-adm: var(--af-accent);
+  border: 1px solid color-mix(in srgb, var(--af-adm) 35%, transparent);
+  border-left: 4px solid var(--af-adm);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--af-adm) 8%, var(--af-bg));
+  color: var(--af-fg);
+  box-shadow: none;
+}
+
+.theme-admonition [class*='admonitionHeading'] {
+  color: var(--af-adm);
+  letter-spacing: 0.04em;
+}
+
+.theme-admonition [class*='admonitionIcon'] svg {
+  fill: var(--af-adm);
+}
+
+.theme-admonition code {
+  background: color-mix(in srgb, var(--af-adm) 10%, var(--af-surface));
+}
+
+.theme-admonition-info { --af-adm: #3b9eff; }
+.theme-admonition-note,
+.theme-admonition-secondary { --af-adm: var(--af-fg-subtle); }
+.theme-admonition-tip { --af-adm: var(--af-accent); }
+.theme-admonition-warning,
+.theme-admonition-caution { --af-adm: #e5a50a; }
+.theme-admonition-danger { --af-adm: #ef5b5b; }
+
+/* Code blocks: a quiet frame that matches the cards. */
+.theme-code-block {
+  border: 1px solid var(--af-line);
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.theme-code-block pre {
+  border-radius: 12px;
+}
+
+/* Heading anchors only on hover, in the accent color. */
+.hash-link {
+  color: var(--af-accent);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+*:hover > .hash-link {
+  opacity: 0.6;
+}
+
+/* "Edit this page" is a footnote, not a call to action. */
+.theme-edit-this-page {
+  font-size: 0.85rem;
+  color: var(--af-fg-subtle);
+}
+
+.theme-edit-this-page:hover {
+  color: var(--af-accent);
+}
+
+.theme-last-updated {
+  font-size: 0.85rem;
+  color: var(--af-fg-subtle);
+}
+
+.pagination-nav__sublabel {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--af-fg-subtle);
+}
+
+.pagination-nav__label {
+  font-weight: 600;
+}
+
+.pagination-nav__link--prev .pagination-nav__label::before {
+  content: '← ';
+}
+
+.pagination-nav__link--next .pagination-nav__label::after {
+  content: ' →';
+}
+
+/* Card grids that sit inside a doc page (the mode cards). */
+.af-wide-grid {
+  margin: 1.5rem 0 2rem;
+}
+
+.af-wide-grid > div {
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+
+.markdown .af-wide-grid a,
+.markdown .af-wide-grid a:hover {
+  text-decoration: none;
+}
+
+/* Breadcrumbs: quieter. */
+.breadcrumbs__link {
+  font-size: 0.82rem;
+}
+
+/* Selection in brand color. */
+::selection {
+  background: color-mix(in srgb, var(--af-accent) 28%, transparent);
 }
 
 .pagination-nav__link,

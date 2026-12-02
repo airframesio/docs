@@ -125,6 +125,34 @@ export function Paths() {
   );
 }
 
+/** The mode cards, also used on the Feeding by mode page. */
+export function ModeGrid() {
+  return (
+    <div className={styles.modeGrid}>
+      {MODES.map((m) => (
+        <Link key={m.id} to={m.link} className={styles.modeCard} data-feed={m.feed}>
+          <div className={styles.modeTop}>
+            <span className={styles.iconTile}>
+              <Icon name={m.icon} size={20} />
+            </span>
+            <span className={styles.feedBadge} data-feed={m.feed}>
+              {FEED_LABELS[m.feed]}
+            </span>
+          </div>
+          <strong>{m.name}</strong>
+          <span className={styles.band}>{m.band}</span>
+          <span className={styles.modeBlurb}>{m.blurb}</span>
+          <span className={styles.tools}>
+            {m.tools.map((t) => (
+              <em key={t}>{t}</em>
+            ))}
+          </span>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
 export function Modes() {
   return (
     <section className={styles.section}>
@@ -135,28 +163,7 @@ export function Modes() {
           xng or with the established decoder for that mode.
         </p>
       </div>
-      <div className={styles.modeGrid}>
-        {MODES.map((m) => (
-          <Link key={m.id} to={m.link} className={styles.modeCard} data-feed={m.feed}>
-            <div className={styles.modeTop}>
-              <span className={styles.iconTile}>
-                <Icon name={m.icon} size={20} />
-              </span>
-              <span className={styles.feedBadge} data-feed={m.feed}>
-                {FEED_LABELS[m.feed]}
-              </span>
-            </div>
-            <strong>{m.name}</strong>
-            <span className={styles.band}>{m.band}</span>
-            <span className={styles.modeBlurb}>{m.blurb}</span>
-            <span className={styles.tools}>
-              {m.tools.map((t) => (
-                <em key={t}>{t}</em>
-              ))}
-            </span>
-          </Link>
-        ))}
-      </div>
+      <ModeGrid />
     </section>
   );
 }
