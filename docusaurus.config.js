@@ -82,6 +82,7 @@ const config = {
           {to: '/docs/feeding/how', label: 'Feeding', position: 'left'},
           {to: '/docs/xng', label: 'xng', position: 'left'},
           {to: '/docs/aros/introduction', label: 'Airwaves OS', position: 'left'},
+          {to: '/docs/platform', label: 'Using Airframes', position: 'left'},
           {to: '/api', label: 'API', position: 'left'},
           {
             href: 'https://app.airframes.io',
@@ -119,11 +120,12 @@ const config = {
           {
             title: 'Use',
             items: [
-              {label: 'Web app', href: 'https://app.airframes.io'},
-              {label: 'ATC', href: 'https://atc.airframes.io'},
-              {label: 'Globe', href: 'https://globe.airframes.io'},
-              {label: 'Airport Board', href: 'https://board.airframes.io'},
-              {label: 'Desktop & Mobile', href: 'https://app.airframes.io/desktop'},
+              {label: 'Web app', to: '/docs/using-airframes'},
+              {label: 'ATC', to: '/docs/platform/atc'},
+              {label: 'Desktop & Mobile', to: '/docs/platform/desktop-mobile'},
+              {label: 'Globe', to: '/docs/platform/globe'},
+              {label: 'Airport Board', to: '/docs/platform/board'},
+              {label: 'Radiosondes', to: '/docs/platform/sondes'},
             ],
           },
           {

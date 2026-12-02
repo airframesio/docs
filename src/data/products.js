@@ -13,24 +13,28 @@ export const PRODUCTS = [
     name: 'ATC',
     icon: 'headset',
     href: 'https://atc.airframes.io',
-    blurb: 'Live air traffic control audio from volunteer receivers, with captions, replay and saved calls.',
+    docs: '/docs/platform/atc',
+    blurb: 'Live air traffic control audio from volunteer receivers, with captions, a scanner, replay and flight follow.',
   },
   {
     name: 'Desktop & Mobile',
     icon: 'laptop',
     href: 'https://app.airframes.io/desktop',
+    docs: '/docs/platform/desktop-mobile',
     blurb: 'Native apps for macOS, Windows, Linux, iOS and Android: maps, messages, ATC, alerts.',
   },
   {
     name: 'Globe',
     icon: 'globe',
     href: 'https://globe.airframes.io',
+    docs: '/docs/platform/globe',
     blurb: 'Aircraft, ships and balloons on a 3D globe, with altitude, tracks and layers.',
   },
   {
     name: 'Airport Board',
     icon: 'board',
     href: 'https://board.airframes.io',
+    docs: '/docs/platform/board',
     blurb: 'A departures and arrivals board for any airport, built from what feeders hear.',
   },
   {
@@ -51,6 +55,7 @@ export const PRODUCTS = [
     name: 'API & streaming',
     icon: 'code',
     href: '/api',
+    docs: '/docs/platform/data-access',
     blurb: 'REST, WebSocket and MQTT access to messages, flights, stations, ships, balloons and ATC.',
   },
 ];
