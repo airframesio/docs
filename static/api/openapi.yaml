@@ -5126,7 +5126,7 @@ paths:
         is one row whose message_ids list every message. All filters are combined with AND. New
         faults are also published live: WebSocket flight:watch {flight_id} receives flight:fault,
         and paid streams naming the aircraft or flight receive {type: "fault", fault}.
-      operationId: search
+      operationId: searchFaults
       parameters:
         - name: cursor
           required: false
@@ -5241,7 +5241,7 @@ paths:
       description: >-
         Counts for the same filters as /faults: totals, by kind, ATA chapter, source and aircraft
         type, and the tails with the most faults.
-      operationId: summary
+      operationId: faultSummary
       parameters:
         - name: q
           required: false
@@ -5370,7 +5370,7 @@ paths:
         none were heard. New faults are also published live: WebSocket flight:watch {flight_id}
         receives flight:fault, and paid streams naming the aircraft or flight receive {type:
         "fault", fault}.
-      operationId: forFlight
+      operationId: flightFaults
       parameters:
         - name: id
           required: true
@@ -5396,7 +5396,7 @@ paths:
   /v1/messages/{id}/faults:
     get:
       description: Faults this message reported, live or in a post-flight report. Empty when it carried none.
-      operationId: forMessage
+      operationId: messageFaults
       parameters:
         - name: id
           required: true
@@ -5424,7 +5424,7 @@ paths:
       description: >-
         Faults of one aircraft, newest first, with the same filters and paging as /faults (default
         the last 90 days).
-      operationId: forAirframe
+      operationId: airframeFaults
       parameters:
         - name: id
           required: true
