@@ -126,7 +126,7 @@ fault lists:
     "aircraft_type": "A321", "source": "airbus_cfds", "report": "live", "kind": "warning",
     "ata": "34-10-00", "ata_chapter": "34", "ata_chapter_name": "Navigation",
     "description": "NAV ADR 2 FAULT", "reported_by": ["ADIRU2"], "flight_phase": 6,
-    "flight_phase_name": "Cruise", "occurred_at": "2026-12-07T21:14:00.000Z",
+    "flight_phase_name": "In flight", "occurred_at": "2026-12-07T21:14:00.000Z",
     "message_ids": [5551234567] } }
 ```
 
