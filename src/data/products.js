@@ -14,7 +14,7 @@ export const PRODUCTS = [
     icon: 'headset',
     href: 'https://atc.airframes.io',
     docs: '/docs/platform/atc',
-    blurb: 'Live air traffic control audio from volunteer receivers, with captions, a scanner, replay and flight follow.',
+    blurb: 'Live air traffic control audio from volunteer receivers, with captions, a scanner, recorded calls, highlights and flight follow.',
   },
   {
     name: 'Desktop & Mobile',
@@ -56,6 +56,6 @@ export const PRODUCTS = [
     icon: 'code',
     href: '/api',
     docs: '/docs/platform/data-access',
-    blurb: 'REST, WebSocket and MQTT access to messages, flights, stations, ships, balloons and ATC.',
+    blurb: 'REST and live streaming access to messages, flights, faults, stations, ships, balloons and ATC.',
   },
 ];

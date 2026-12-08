@@ -22,8 +22,11 @@ Weather observations aren't a separate radio mode. They ride inside the ACARS me
 | Report | Sent by | Contents |
 |---|---|---|
 | Boeing ACMS (AMDAR style) `ABS` / `SB0` / `EB0` | American, United, Alaska, Southwest, WestJet, British Airways and many more | Position, altitude, wind, temperature, often humidity, one or many points per report |
-| Climb and descent `A3M` / `D3M` | Several US carriers | A profile of points every few hundred feet after takeoff and before landing |
-| Weather track reports `TRP`, `C1TRP` | Several carriers | Wind and temperature along the route in cruise |
+| Climb and descent `A3M` / `D3M`, and Alaska `A3B` from the runway | American, Alaska and other US carriers | A profile of points every few hundred feet after takeoff and before landing |
+| Weather track reports `TRP`, `TRP#` (Alaska), `A38` / `A39` `C1TRP` | Several carriers | Wind and temperature along the route in cruise |
+| Airbus ACMS `WX02` | Airbus operators | Position, altitude, wind and temperature, alone or behind the ACMS header |
+| Qantas `PO6` | Qantas | Position, wind and temperature |
+| `WEATHER/POSITION REPORT` | Sun Country | Position, altitude, wind and temperature |
 
 Each observation is stored with its own time (the report's time, completed to a date from when the message was received), position, altitude in feet, wind direction and speed, temperature and, when sent, humidity. Units differ between airlines and formats; Airframes converts them all.
 

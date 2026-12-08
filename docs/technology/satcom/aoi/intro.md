@@ -33,7 +33,7 @@ Iridium signals operate in L-Band (around 1616–1626.5 MHz) and can be received
 Iridium decoding is a two-stage process:
 
 1. **Demodulation** — [iridium-sniffer](/docs/decoders/clients) (or gr-iridium) captures raw Iridium bursts from the SDR and extracts frames. iridium-sniffer is the recommended option as it is lightweight and runs well on Raspberry Pi hardware without GNU Radio.
-2. **Decoding** — [iridium-toolkit](/docs/decoders/install-iridium-toolkit) parses the demodulated frames and extracts ACARS messages for feeding to Airframes.
+2. **Decoding** — [iridium-toolkit](/docs/decoders/install-iridium-toolkit) parses the demodulated frames and extracts ACARS messages for feeding to Airframes. [xng](/docs/feeding/iridium) does both steps in one program.
 
 ### Tips for Iridium Reception
 

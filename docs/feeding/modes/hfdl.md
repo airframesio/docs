@@ -29,6 +29,10 @@ HF Data Link (ARINC 635) carries ACARS over shortwave between 2.8 and 22 MHz. Si
 - **Antenna**: a long wire, a loop, or an active wideband antenna (a mini-whip). Indoors works poorly because of electrical noise. Mount it away from the house if you can.
 - **Frequencies**: ground stations change frequency with the time of day. The system table on the air lists them. Both xng and dumphfdl can learn it.
 
+:::tip Shopping list
+[RTL-SDR Blog V4](https://www.amazon.com/dp/B0CD745394?tag=airframes05-20) (HF built in) with an [MLA-30+ active loop](https://www.amazon.com/dp/B0BRMY8P8B?tag=airframes05-20) or a long wire. With a V3 or a Nooelec, add a [Ham It Up upconverter](https://www.amazon.com/dp/B076CYK8XZ?tag=airframes05-20). More in [Hardware](/docs/hardware#shopping-lists-by-mode).
+:::
+
 ## Feed it
 
 <Tabs groupId="decoder" queryString>
@@ -48,7 +52,7 @@ xng listen --sdr driver=airspyhf --mode hfdl -r 768000 -c 10060.000k \
   --feed-airframes --station-id XX-KSEA-HFDL
 ```
 
-xng sends dumphfdl-format JSON (ACARS and performance data) over TCP 5556. HFDL positions also appear on xng's own map, merged with ADS-B and ACARS by aircraft.
+xng sends dumphfdl-format JSON (ACARS and performance data), over TCP 5556 or its QUIC feed. HFDL positions also appear on xng's own map, merged with ADS-B and ACARS by aircraft.
 
 **Why xng here:** it decodes 97% of dumphfdl's haul on the off-air benchmark with identical fields, keeps the system table between runs, and one process can run HFDL on the HF radio and ACARS or VDL2 on others.
 

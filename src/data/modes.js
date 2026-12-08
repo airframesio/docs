@@ -83,7 +83,7 @@ export const MODES = [
     icon: 'headset',
     feed: 'atc',
     tools: ['xng'],
-    blurb: 'Live tower, ground and approach audio with linked captions, a scanner and replay.',
+    blurb: 'Live tower, ground and approach audio with linked captions, a scanner, recorded calls and highlights.',
     link: '/docs/feeding/atc',
   },
   {

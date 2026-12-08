@@ -1,19 +1,30 @@
 ---
 sidebar_position: 2
+title: Decoding and delivery
+description: What happens after a message is stored - decoding into flight events and datasets, live delivery to apps and the API, alerts and stats.
 ---
 
-# Notification System
+# Decoding and delivery
 
-When data comes through the [Aggregator](/docs/backend/aggregator), it is injected into the **Notification System** in the Airframes Standard Format (ASF). This service alerts other backend services about new data, enabling a pipeline of further processing.
+When the [aggregator](/docs/backend/aggregator) stores a message, it announces it on the platform's message bus. Several services listen.
 
-## Message decoding
+## Decoding
 
-One key service that receives notifications processes the raw ACARS message text — looking to decode what often appears to be cryptic strings of characters into meaningful information. For example, a raw message like `FPN/RI:DA:KLAX:AA:KJFK` can be decoded into a flight plan route from Los Angeles to New York. When decoding succeeds, the results are stored and further notifications are emitted with the enriched data.
+The event decoder reads each message's text, which is usually airline shorthand, and turns what it finds into data:
 
-## Real-time delivery
+- **Flight events** on the flight it belongs to: OUT, OFF, ON and IN, estimates and schedules, gates, positions, diversions, loadsheets, faults, CPDLC clearances and handoffs, datalink switches and more ([the full list](/docs/platform/decoded-data#flight-events)).
+- **Flight details**: actual, estimated and scheduled times, origin and destination, gates, and the next leg of a through flight.
+- **Datasets** of their own: [route plans](/docs/platform/decoded-data#route-plans) with every version, [aircraft faults](/docs/platform/decoded-data#aircraft-faults) with their evidence, [weather observations](/docs/feeding/weather-observations), CPDLC messages, D-ATIS and clearances, loadsheets and military missions.
 
-Frontend clients, such as the [Airframes web application](https://app.airframes.io), can subscribe to notifications to display live message feeds and decoded data. This is what powers the real-time message view on the site — when a feeder sends a message to the aggregator, it can appear in your browser within seconds.
+For example, `FPN/RI:DA:KLAX:AA:KJFK..` becomes a flight plan from Los Angeles to New York, with each fix placed on the map. The same decoding rules are open source in [acars-decoder-typescript](https://github.com/airframesio/acars-decoder-typescript) and in [xng](/docs/xng), and all of them share test messages.
 
-## Flight tracking
+## Live delivery
 
-Another service processes position-bearing messages (ADS-C reports, OOOI events, and other location data) to build and maintain active flight tracks. These are displayed on the Airframes flights map and associated with aircraft and airline records.
+The API streams messages and events to the web app, Desktop, Mobile, Globe and the Airport Board over WebSocket as they arrive, usually within a second or two of the feeder hearing them. The same streams are open to you through the [API](/docs/platform/data-access): your own stations always, the rest of the network on paid plans.
+
+## Everything else
+
+- **Stations**: health, last heard per mode, and [outage alerts](/docs/feeding/your-station#outage-alerts) by email, push or webhook when one goes quiet.
+- **Community**: leaderboards, streaks and [patches](/docs/feeding/your-station#stats-leaderboard-and-patches), and Feeder Pro eligibility.
+- **Enrichment**: aircraft types, operators, photos and reference data (airports, fixes and airways, airlines) kept up to date from public sources.
+- **Coverage**: where each station hears, shown on the [coverage map](https://coverage.airframes.io).

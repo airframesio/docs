@@ -29,6 +29,10 @@ Iridium is a constellation of 66 low-orbit satellites that covers the whole plan
 - **RTL-SDR**: covers 2 MHz of the 10.5 MHz band. Center it near the top of the band (1626 MHz) where the simplex channels are.
 - **Airspy R2**: 10 MS/s covers the whole downlink in one capture and catches far more traffic. It needs a fast multi-core CPU (a Pi 5 or a mini PC).
 
+:::tip Shopping list
+[HackRF One](https://www.amazon.com/dp/B0BKJGKCDP?tag=airframes05-20) or an Airspy R2 for the whole band, an L-band patch facing up, and a [Nooelec SAWbird+ IR](https://www.amazon.com/dp/B07K1LW983?tag=airframes05-20) LNA. More in [Hardware](/docs/hardware#shopping-lists-by-mode).
+:::
+
 ## Feed it
 
 <Tabs groupId="decoder" queryString>
@@ -52,7 +56,7 @@ xng listen --sdr driver=rtlsdr --mode iridium -r 2000000 -c 1626.000M \
 
 Power the antenna's LNA with `rtl_biast -b 1` (RTL-SDR Blog drivers) or an external bias tee; xng's `bias=1` only switches the bias tee on an Airspy.
 
-Setting `--channels` equal to the center turns on wideband burst hunting across the whole capture. xng reassembles ACARS over SBD (including long multi-part messages) and sends iridium-toolkit-format ACARS JSON to TCP 5590. Its dashboard also draws the satellites, their spot beams and ring alerts.
+Setting `--channels` equal to the center turns on wideband burst hunting across the whole capture. xng reassembles ACARS over SBD (including long multi-part messages) and sends iridium-toolkit-format ACARS JSON over its QUIC feed, or to TCP 5590. Its dashboard also draws the satellites, their spot beams and ring alerts.
 
 **Why xng here:** on a shared 300-second capture it decodes 758 good frames to gr-iridium's 573, in one process with no GNU Radio install.
 

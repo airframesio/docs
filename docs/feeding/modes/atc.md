@@ -31,6 +31,10 @@ Audio goes out only while someone is talking (the squelch closes between calls),
 
 xng is the only feeder for Airframes ATC. RTLSDR-Airband and similar tools play and record airband well, but they don't speak the ATC ingest protocol.
 
+:::tip Shopping list
+[RTL-SDR Blog V4](https://www.amazon.com/dp/B0CD745394?tag=airframes05-20) and a [Tram 1411 discone](https://www.amazon.com/dp/B00QVNI1V0?tag=airframes05-20). A [mini PC](https://www.amazon.com/dp/B0CLNTGPM8?tag=airframes05-20) has room for captions made on your own station. More in [Hardware](/docs/hardware#shopping-lists-by-mode).
+:::
+
 ## The easy way
 
 The [installer](/docs/feeding/installer) and [Airwaves OS](/docs/aros/introduction) both offer airband: they sign you in, pick channels near you from the ATC catalog, and split them across your radios. Use them unless you want to run xng by hand.

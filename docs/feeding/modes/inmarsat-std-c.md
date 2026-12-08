@@ -20,12 +20,12 @@ STD-C is the safety net of shipping: NAVAREA warnings, weather forecasts and dis
 
 ## Feed it with xng
 
-STD-C has no legacy Airframes port; it goes over xng's [QUIC feed](/docs/xng/feeding#one-connection-for-every-feed-quic).
+STD-C has no legacy Airframes port; it goes over xng's [QUIC feed](/docs/xng/feeding#one-connection-for-every-feed-quic), which is on by default since xng 0.35.2 (`--airframes-transport quic` turns it on in older versions).
 
 ```bash
 xng listen --sdr driver=rtlsdr --mode std-c -r 2400000 -c 1537.500M \
   --channels 1537.700,1537.100 \
-  --feed-airframes --airframes-transport quic --station-id XX-KSEA-STDC
+  --feed-airframes --station-id XX-KSEA-STDC
 ```
 
 The LNA on the patch needs power. `bias=1` turns on the bias tee for an Airspy; for an RTL-SDR Blog dongle run `rtl_biast -b 1` (from the RTL-SDR Blog drivers) before starting xng, or use an external bias tee.

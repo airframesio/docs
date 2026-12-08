@@ -4,7 +4,11 @@ sidebar_position: 1
 
 # Decoder Clients
 
-Decoder clients are the software that receives raw radio signals from your SDR and converts them into structured ACARS messages. Each decoder handles a specific transmission medium. Here is a list of decoder clients supported by Airframes.
+Decoder clients are the software that receives raw radio signals from your SDR and converts them into structured messages. Here are the decoders Airframes takes, and how each one feeds.
+
+## xng
+
+[xng](/docs/xng) is the Airframes decoder: one program for VHF ACARS, VDL2, HFDL, Inmarsat Aero and STD-C, Iridium, AIS, airband voice, radiosondes and more, on every SDR at once, with Airframes feeding built in. It is what [Airwaves OS](/docs/aros/introduction) and the [installer](/docs/feeding/installer) set up. The decoders below are the established, single-mode alternatives; each [mode guide](/docs/feeding/modes) compares them with xng.
 
 ## acarsdec
 
@@ -36,11 +40,11 @@ Decoder clients are the software that receives raw radio signals from your SDR a
 
 ## JAERO
 
-[JAERO](https://github.com/jontio/JAERO) is an open source decoder for Inmarsat AERO satellite signals. It demodulates and decodes ACARS messages, ADS-C position reports, and CPDLC from the Inmarsat satellite constellation's L-Band aeronautical channels. JAERO provides a GUI interface and can output decoded data for feeding to aggregation services.
+[JAERO](https://github.com/jontio/JAERO) is an open source decoder for Inmarsat AERO satellite signals. It demodulates and decodes ACARS messages, ADS-C position reports, and CPDLC from the Inmarsat satellite constellation's L-Band aeronautical channels. JAERO provides a GUI and feeds Airframes over UDP (see [Inmarsat Aero](/docs/feeding/inmarsat-aero)).
 
 ## satdump
 
-[satdump](https://github.com/SatDump/SatDump) (also available as `satdump-cli`) is a general purpose satellite data processing application. It supports a wide range of satellite protocols and can decode Inmarsat and other satellite signals relevant to ACARS data collection.
+[satdump](https://github.com/SatDump/SatDump) (also available as `satdump-cli`) is a general purpose satellite data processing application that can decode Inmarsat and other satellite signals. Airframes has no ingest for its output; use xng or JAERO to feed Inmarsat Aero.
 
 ## vdlm2dec
 
@@ -56,7 +60,7 @@ These tools manage multiple decoders together and simplify complex setups.
 
 ### ACARS Hub
 
-[ACARS Hub](https://github.com/sdr-enthusiasts/docker-acarshub) is a Docker-based all-in-one solution that runs acarsdec, dumpvdl2, and dumphfdl inside a single container with a built-in web dashboard. It handles decoder orchestration, message routing, and feeding to Airframes automatically. This is the recommended approach for [Docker-based setups](/docs/feeding/Docker).
+[ACARS Hub](https://github.com/sdr-enthusiasts/docker-acarshub) is a Docker-based all-in-one solution that runs acarsdec, dumpvdl2, and dumphfdl inside a single container with a built-in web dashboard. It handles decoder orchestration, message routing, and feeding to Airframes automatically. It is a good choice if you want a local message dashboard with Docker ([Docker setups](/docs/feeding/Docker)).
 
 ### acars_router
 

@@ -43,7 +43,7 @@ Use [hfdl.observer](https://hfdl.observer) to see which stations and frequencies
 
 ## Receiving HFDL
 
-HFDL reception requires an HF-capable SDR or receiver and an appropriate HF antenna. The primary decoder used for HFDL is [dumphfdl](/docs/decoders/clients), which decodes HFDL transmissions and outputs structured data that can be fed to Airframes and other aggregators.
+HFDL reception requires an HF-capable SDR or receiver and an appropriate HF antenna. HFDL is decoded by [xng](/docs/xng) or by [dumphfdl](/docs/decoders/clients), the long-established HFDL decoder, which decodes HFDL transmissions and outputs structured data that can be fed to Airframes and other aggregators.
 
 HFDL ground stations operate across a range of frequencies (roughly 2–22 MHz), and a single receiver can typically monitor multiple frequencies on a single ground station simultaneously. For broader coverage, multiple SDRs can be used to monitor several ground stations at once.
 

@@ -33,12 +33,14 @@ Every message is decoded on Airframes into structured events:
 - **Route plans** from FMS flight plans, departure and oceanic clearances and CPDLC, kept as versions with what changed.
 - **CPDLC and ADS-C**: clearances, handoffs and connects, decoded from both FANS-1/A and ATN.
 - **D-ATIS** airport information and departure clearances.
-- **Loadsheets, maintenance and engine reports**, **military mission messages**, datalink switches between VHF, SATCOM and HF.
+- **Aircraft faults**: warnings and failures the aircraft reported, live and in the post-flight report, with a searchable fault history per aircraft.
+- **Weather observations**: winds and temperatures measured in flight, around half a million a day.
+- **Loadsheets, maintenance and engine reports**, **diversions**, **military mission messages**, datalink switches between VHF, SATCOM and HF.
 
 ## Where you find it
 
-- **[app.airframes.io](https://app.airframes.io)**: messages, flights, aircraft, airlines, airports, stations, route plans, fixes and airways, military, space.
-- **[ATC](https://atc.airframes.io)**: listen live, with captions and recent-call replay.
+- **[app.airframes.io](https://app.airframes.io)**: messages, flights, aircraft, airlines, airports, stations, faults, route plans, fixes and airways, military, space.
+- **[ATC](https://atc.airframes.io)**: listen live, with captions, recorded calls, likes and highlights.
 - **[Desktop and Mobile](https://app.airframes.io/desktop)**: native apps for macOS, Windows, Linux, iOS and Android.
 - **[Globe](https://globe.airframes.io)**: aircraft, ships and balloons on a 3D globe.
 - **[Airport Board](https://board.airframes.io)**: departures and arrivals for any airport.

@@ -31,6 +31,10 @@ Inmarsat Classic Aero is satellite ACARS. Aircraft anywhere under a satellite's 
 
 C-band (the ground side) needs a satellite dish and a C-band LNB. It is a bigger project; [thebaldgeek's guides](https://thebaldgeek.github.io/) cover it in depth.
 
+:::tip Shopping list
+[RTL-SDR Blog V4](https://www.amazon.com/dp/B0CD745394?tag=airframes05-20), an L-band patch antenna and a [Nooelec SAWbird+ iO](https://www.amazon.com/clp/B07K1NMC23?tag=airframes05-20) LNA. More in [Hardware](/docs/hardware#shopping-lists-by-mode).
+:::
+
 ## Feed it
 
 <Tabs groupId="decoder" queryString>
@@ -44,7 +48,7 @@ xng listen --sdr driver=rtlsdr --mode aero -r 2400000 -c 1546.000M \
 
 The LNA on the patch needs power. `bias=1` turns on the bias tee for an Airspy; for an RTL-SDR Blog dongle run `rtl_biast -b 1` (from the RTL-SDR Blog drivers) before starting xng, or use an external bias tee.
 
-xng finds which satellite and beam it is hearing on its own, decodes the P-channel control units (logons, channel assignments, system tables), and sends JAERO-format JSON to UDP 5571 (L-band) or 5561 (`--mode aero-c`).
+xng finds which satellite and beam it is hearing on its own, decodes the P-channel control units (logons, channel assignments, system tables), and sends JAERO-format JSON over its QUIC feed, or to UDP 5571 (L-band) or 5561 (`--mode aero-c`).
 
 **Why xng here:** one decoder for many carriers at once from a single capture, instead of one JAERO window per carrier. Be aware that JAERO is still ahead on weak signals for Aero today: if your antenna is marginal, compare both.
 

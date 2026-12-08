@@ -20,7 +20,7 @@ The same sonde heard by both is one flight.
 For each flight:
 
 - **Track**: the balloon's path, with altitude, on the [Globe](/docs/platform/globe) and the Desktop and Mobile maps.
-- **Sonde**: serial number, type (RS41, DFM, M10 and others) and firmware.
+- **Sonde**: serial number, type (RS41, DFM, M10, M20, iMet, LMS6, Meisei and others) and firmware.
 - **Launch site**: where it came from, and the site's typical burst altitude.
 - **Burst and landing**: the highest point it reached, where it burst, and where it came down.
 - **Weather**: temperature, humidity, dew point and pressure on every position, with speeds, satellites and battery.

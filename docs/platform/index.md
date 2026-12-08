@@ -12,7 +12,7 @@ Everything feeders send ends up in one place and is shown in several. This secti
 <div className="af-cards">
   <a className="af-card" href="/docs/using-airframes"><strong>Web app</strong><span>app.airframes.io: messages, flights, aircraft, airports, stations, leaderboards and your account.</span></a>
   <a className="af-card" href="/docs/platform/decoded-data"><strong>Decoded data</strong><span>What Airframes reads out of each message: flight events, positions, route plans, CPDLC, gates, weather and more.</span></a>
-  <a className="af-card" href="/docs/platform/atc"><strong>ATC</strong><span>atc.airframes.io: live tower, approach and center audio with captions, a scanner, replay and flight follow.</span></a>
+  <a className="af-card" href="/docs/platform/atc"><strong>ATC</strong><span>atc.airframes.io: live tower, approach and center audio with captions, a scanner, recorded calls, likes, highlights and flight follow.</span></a>
   <a className="af-card" href="/docs/platform/sondes"><strong>Radiosondes</strong><span>Weather balloon flights: tracks, burst and landing, and the weather profile they measured.</span></a>
   <a className="af-card" href="/docs/platform/marine"><strong>Ships</strong><span>AIS vessels and voyages, from feeders and open national sources.</span></a>
   <a className="af-card" href="/docs/platform/desktop-mobile"><strong>Desktop and Mobile</strong><span>Native apps for macOS, Windows, Linux, iPhone, Apple Watch and Android.</span></a>

@@ -28,6 +28,10 @@ VDL Mode 2 is the digital successor to VHF ACARS: 31.5 kbps D8PSK on a few chann
 
 The same as ACARS: an RTL-SDR and an airband antenna. VDL2 is weaker and more bursty than ACARS, so a good antenna and a low-noise site matter more. Keep the gain moderate: strong ADS-B or FM nearby swamps a dongle turned all the way up.
 
+:::tip Shopping list
+[Orange SDR](https://www.amazon.com/dp/B09NJWMY56?tag=airframes05-20) or [RTL-SDR Blog V4](https://www.amazon.com/dp/B0CD745394?tag=airframes05-20) and a [Tram 1411 discone](https://www.amazon.com/dp/B00QVNI1V0?tag=airframes05-20). An Airspy R2 holds ACARS and VDL2 together on one radio. More in [Hardware](/docs/hardware#shopping-lists-by-mode).
+:::
+
 ## Frequencies
 
 | Region | Channels (MHz) |

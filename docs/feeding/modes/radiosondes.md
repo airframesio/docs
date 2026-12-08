@@ -31,8 +31,12 @@ Balloon data is uncalibrated hobby reception. Use it for tracking and interest, 
 
 - An RTL-SDR. Sondes are slow (4800 bps), so a Pi 3 is plenty.
 - A 400 MHz antenna. Balloons are high, so range is long; what matters most is catching the last part of the descent near the ground.
-- Check what your nearest launch sites fly. Many US National Weather Service sites launch LMS6 sondes near 1680 MHz, which need a 1680 MHz antenna and radiosonde_auto_rx; xng decodes the 400 MHz Vaisala RS41.
+- Check what your nearest launch sites fly. Most fly 400–406 MHz sondes. Many US National Weather Service sites launch LMS6-1680 sondes near 1680 MHz instead, which need an L-band antenna and LNA; xng decodes those too (a 192 kS/s capture is enough).
 - Your station's position, so landing distance and bearing are right.
+
+:::tip Shopping list
+[RTL-SDR Blog V4](https://www.amazon.com/dp/B0CD745394?tag=airframes05-20), a 400 MHz quarter-wave (18 cm elements) or a [Tram 1411 discone](https://www.amazon.com/dp/B00QVNI1V0?tag=airframes05-20), and a [RTL-SDR Blog wideband LNA](https://www.amazon.com/dp/B07G14Q6XX?tag=airframes05-20) at the antenna if the cable is long. More in [Hardware](/docs/hardware#shopping-lists-by-mode).
+:::
 
 ## Feed it
 
@@ -47,11 +51,11 @@ xng listen --sdr driver=rtlsdr --mode sonde -r 2400000 -c 403.0M \
   --feed-airframes --station-id XX-KSEA-SONDE
 ```
 
-Each frame with a GPS fix goes to UDP 5573 as an auto_rx payload summary, with calibrated temperature, humidity and pressure. With [QUIC transport](/docs/xng/feeding#one-connection-for-every-feed-quic) it travels on the same connection as your other feeds.
+Each frame with a GPS fix goes to Airframes as an auto_rx payload summary, with temperature, humidity and pressure where the sonde sends them (calibrated for the RS41). Since xng 0.35.2 it travels on the [QUIC feed](/docs/xng/feeding#one-connection-for-every-feed-quic) with your other feeds, falling back to UDP 5573.
 
 xng is also a complete balloon station on its own: it keeps every flight's history, predicts the landing without internet access, draws a Skew-T, and can upload to SondeHub and APRS-IS when you turn them on. See [Radiosonde station](/docs/xng/sonde-station).
 
-**Why xng, and when not:** xng decodes Vaisala RS41 today, matching the reference decoder frame for frame and doing better on weak signals with soft-decision decoding. It shares one radio with your other modes. **radiosonde_auto_rx decodes many more sonde types** (DFM, M10 and M20, iMet, LMS6, Meisei and others); if the sites near you launch those, use auto_rx, or both.
+**Why xng, and when not:** since xng 0.35.1 it decodes the sondes flown at nearly every launch site: Vaisala RS41, Graw DFM (06, 09, 17, PS-15), Meteomodem M10 and M20, InterMet iMet-1, iMet-4 and iMet-54, Lockheed Martin LMS6 at 403 and 1680 MHz, Meteo-Radiy MRZ, Meteosis MTS01, and Meisei iMS-100 and RS-11G. Soft-decision decoding holds on to weak signals longer than hard-decision decoders, which matters most for the last part of the descent. It shares one radio with your other modes. **radiosonde_auto_rx** is still the choice for the RS92 and the rarer types xng doesn't decode yet, and it is the most proven; run it alongside if a site near you flies those.
 
 </TabItem>
 <TabItem value="autorx" label="radiosonde_auto_rx">
@@ -77,7 +81,7 @@ auto_rx sends payload summaries to one host only. If you also use Chasemapper on
 </Tabs>
 
 :::note MQTT ingest (preview)
-Airframes also runs an MQTT broker that takes the same payload summaries on `ingest/sonde/<station>/<serial>` at `mqtts://mqtt.airframes.io:8883`. Reports sent there are received but not added to the map yet. Use UDP 5573 or QUIC for now.
+Airframes also runs an MQTT broker (`mqtts://mqtt.airframes.io:8883`, TLS only) that takes the same payload summaries, one per message, on `ingest/sonde/<station>/<serial>`. Sign in with an [API key](https://app.airframes.io/user/settings/api-keys) as both username and password to publish for your own stations; without one, publishing is anonymous. Reports sent there are received and kept but not added to the map yet, so use QUIC or UDP 5573 for now.
 :::
 
 ## Your station

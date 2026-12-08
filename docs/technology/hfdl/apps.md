@@ -6,6 +6,10 @@ sidebar_position: 2
 
 Tools and applications built by the community for working with HFDL data.
 
+## xng
+
+[xng](/docs/feeding/hfdl) decodes HFDL across the whole band a wideband radio holds, learns new frequencies from the system tables ground stations broadcast, and puts HFDL positions on its map beside your other modes. Airframes also lists the HFDL ground stations and the frequencies in use at [app.airframes.io/hfdl](https://app.airframes.io/hfdl).
+
 ## hfdlobserver888
 
 ![hfdlobserver888](https://github.com/user-attachments/assets/48b919a2-1be2-42c9-a5f8-e3b440ac8300)

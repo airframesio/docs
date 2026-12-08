@@ -18,7 +18,7 @@ Allow sending JSON output to one or more TCP or UDP destinations. This lets user
 
 ### 3. Station identification
 
-Include a `station_id` field that supports at least 36 characters, to accommodate both human-readable station names and UUIDs (which we plan to adopt in the future).
+Include a `station_id` field that supports at least 36 characters, for human-readable station idents. If you can, also let the user set a **station UUID** and send it: Airframes finds a station by its UUID before its ident, so a renamed station keeps its history (xng sends one; see [Station UUIDs](/docs/xng/feeding#station-uuids)).
 
 ### 4. Source metadata
 
@@ -54,13 +54,26 @@ Here is an example of the expected JSON structure for a decoded ACARS message:
 }
 ```
 
+### 5. One ident per mode
+
+Let users name each mode's station separately (`XX-KSEA-ACARS`, `XX-KSEA-VDL2`), or add the mode as a suffix yourself. Stats on Airframes are per station.
+
+### 6. Reconnect on your own
+
+For TCP outputs, reconnect with backoff when the connection drops, without restarting the decoder. Feeders run unattended for months.
+
 ## Existing implementations
 
 For reference, these decoders already output Airframes-compatible JSON:
 
 - [acarsdec](https://github.com/TLeconte/acarsdec) — `-o 4 -j host:port`
 - [dumpvdl2](https://github.com/szpajder/dumpvdl2) — `--output decoded:json:udp:address=host,port=port`
-- [dumphfdl](https://github.com/szpajder/dumphfdl) — `--output decoded:json:udp:address=host,port=port`
+- [dumphfdl](https://github.com/szpajder/dumphfdl) — `--output decoded:json:tcp:address=host,port=port`
+- [AIS-catcher](https://github.com/jvde-github/AIS-catcher) — `-H http://host:port ID <station>` (JSON batches over HTTP)
+- [radiosonde_auto_rx](https://github.com/projecthorus/radiosonde_auto_rx) — payload summary over UDP
+- [xng](https://github.com/airframesio/xng) — `--feed-airframes`, every mode in its native format, over QUIC with per-port fallback
+
+A new mode or format? Rather than inventing another port, talk to us about the QUIC feed gateway, which carries any mode as its own stream.
 
 ## Questions?
 

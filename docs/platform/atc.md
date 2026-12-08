@@ -1,7 +1,7 @@
 ---
 sidebar_position: 4
 title: "ATC"
-description: "Listen to live air traffic control on atc.airframes.io: towers, approaches and centers side by side, a scanner, captions linked to flights, replay, alerts and flight follow."
+description: "Listen to live air traffic control on atc.airframes.io: towers, approaches and centers side by side, a scanner, captions linked to flights, recorded calls, likes, highlights, alerts and flight follow."
 ---
 
 # ATC
@@ -32,9 +32,19 @@ Each transmission is captioned. Captions come from the feeder when its xng trans
 
 Captions are written the way controllers mean them and linked: "lufthansa four fifty five" becomes *Lufthansa 455* (DLH455), and flights, airlines, registrations, runways, taxiways, headings, altitudes and flight levels, speeds, wind, frequencies, squawks, ATIS letters and times are highlighted. Each opens a card, such as the flight's status, route and aircraft, with links into the web app. **Raw** shows the words as transcribed.
 
-## Replay
+## Replay and earlier calls
 
-Missed something? A frequency keeps its last 10 minutes of calls. Press play to see them and hear any call again; live audio is turned down while you replay.
+Missed something? Press play on a frequency to see its last 10 minutes of calls and hear any of them again; live audio is turned down while you replay.
+
+Airframes also records every call (with the silence trimmed and empty transmissions left out), so a frequency's page has **Earlier calls**: page back through what was said hours or days ago and play any call. On paid plans each call shows its transcript.
+
+## Likes
+
+Tap the heart on a call to like it. Liked calls are **kept for good**; other recordings are kept for 6 months. Your likes are on [Liked calls](https://atc.airframes.io/liked/), and they help other listeners find the best calls in Highlights. Likes are shared with Desktop and Mobile.
+
+## Highlights
+
+[Highlights](https://atc.airframes.io/highlights/) gathers the most interesting calls heard lately, from every frequency: emergencies, go-arounds, unusual events, calls on guard (121.5 and 243.0) and the calls listeners liked most. Filter by time (6 hours, 24 hours, 7 days), region (US, Europe, rest of the world) and kind, and share the page: the filters are in its address.
 
 ## Alerts
 
@@ -50,7 +60,11 @@ Press the bell on a frequency to get an alert when it goes active. Desktop and M
 
 ## Also in the apps
 
-[Desktop and Mobile](/docs/platform/desktop-mobile) include ATC with the same scanner and captions, plus a speech model that runs on your computer, and scanning every position at an airport at once.
+[Desktop and Mobile](/docs/platform/desktop-mobile) include ATC with the same scanner and captions, likes and liked calls, plus a speech model that runs on your computer, and scanning every position at an airport at once.
+
+## For developers
+
+Stored calls, likes and highlights are in the API: `GET /v1/atc/transmissions?frequency=<key>`, `GET /v1/atc/transmissions/highlights` and `POST /v1/atc/transmissions/{id}/like`. See the [API reference](/api-reference).
 
 ## Put a frequency on the air
 

@@ -47,7 +47,7 @@ The ACARS landscape continues to evolve:
 
 ## What Airframes Captures
 
-Airframes aggregates data across all of these transmission mediums. Our feeder network uses software-defined radios (SDRs) to receive signals that are then decoded by clients like [acarsdec](/docs/decoders/clients), [dumpvdl2](/docs/decoders/clients), [dumphfdl](/docs/decoders/clients), [JAERO](/docs/decoders/clients), and others. This decoded data is sent to the Airframes [aggregator](/docs/backend/aggregator) for processing, storage, and distribution.
+Airframes aggregates data across all of these transmission mediums. Our feeder network uses software-defined radios (SDRs) to receive signals that are then decoded by [xng](/docs/xng), the Airframes decoder, or by established clients like [acarsdec](/docs/decoders/clients), [dumpvdl2](/docs/decoders/clients), [dumphfdl](/docs/decoders/clients) and [JAERO](/docs/decoders/clients). This decoded data is sent to the Airframes [aggregator](/docs/backend/aggregator) for processing, storage, and distribution.
 
 For a deeper look at each technology, see the individual sections on [ACARS](/docs/technology/acars/intro), [VDL](/docs/technology/vdl/intro), [HFDL](/docs/technology/hfdl/intro), and [SATCOM](/docs/technology/satcom/aero/intro).
 

@@ -31,7 +31,7 @@ Each mode has its own port. A message sent to another mode's port is rejected (a
 
 ### The QUIC feed gateway (port 5580)
 
-xng can send every feed as its own stream on one encrypted connection to the Airframes feed gateway (ALPN `airframes-feed/1`), with TLS over TCP on the same port where UDP is blocked. Compared with one socket per mode:
+Since **xng 0.35.2** this is how xng feeds by default: every feed is its own stream on one encrypted connection to the Airframes feed gateway (ALPN `airframes-feed/1`), with TLS over TCP on the same port where UDP is blocked. Allow outbound UDP and TCP 5580. Compared with one socket per mode:
 
 - **Health per feed.** The gateway knows each feed's state and last message, and your station page can show it.
 - **Link quality.** It measures the round trip (and each direction, when your clock is synced).
@@ -45,7 +45,7 @@ See [Feeding Airframes from xng](/docs/xng/feeding).
 | What | Where | Notes |
 |---|---|---|
 | ATC audio | `atc-ingest.airframes.io:4433`, QUIC (TLS over TCP fallback), ALPN `airframes-atc/1` | xng only, signed in. See [ATC audio](/docs/feeding/atc) |
-| Radiosondes over MQTT (preview) | `mqtts://mqtt.airframes.io:8883`, topic `ingest/sonde/<station>/<serial>` | Same payload summary as UDP 5573. Received but not added to the map yet |
+| Radiosondes over MQTT (preview) | `mqtts://mqtt.airframes.io:8883` (TLS), topic `ingest/sonde/<station>/<serial>` | Same payload summary as UDP 5573. An API key as username and password publishes for your own stations; anonymous publishing is allowed. Received and kept, not added to the map yet |
 
 ## How your station is named
 

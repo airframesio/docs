@@ -26,6 +26,10 @@ Ships are part of the same picture: the coast, ports and the sea lanes aircraft 
 - An RTL-SDR (both AIS channels fit in one capture) or a dAISy hardware receiver.
 - A marine VHF antenna, as high as you can. AIS is line of sight; height is range.
 
+:::tip Shopping list
+[RTL-SDR Blog V4](https://www.amazon.com/dp/B0CD745394?tag=airframes05-20) or [Nooelec NESDR SMArt v5](https://www.amazon.com/dp/B01HA642SW?tag=airframes05-20) and a [Shakespeare 5215-AIS](https://www.amazon.com/dp/B007SW9M3Y?tag=airframes05-20) marine antenna, mounted high with a view of the water. More in [Hardware](/docs/hardware#shopping-lists-by-mode).
+:::
+
 ## Feed it
 
 <Tabs groupId="decoder" queryString>
@@ -37,7 +41,7 @@ xng listen --sdr driver=rtlsdr --mode ais -r 2400000 -c 162.000M \
   --feed-airframes --station-id XX-KSEA-AIS
 ```
 
-xng batches messages every 5 seconds and posts them gzipped to HTTP 5599 in AIS-catcher's JSON shape. It also serves NMEA (`--nmea-tcp 0.0.0.0:10110`) for OpenCPN or a chart plotter on your network.
+xng batches messages every 5 seconds in AIS-catcher's JSON shape and sends them over its QUIC feed, or gzipped to HTTP 5599. It also serves NMEA (`--nmea-tcp 0.0.0.0:10110`) for OpenCPN or a chart plotter on your network.
 
 **Why xng here:** one process for AIS and your aviation modes, field decode for every message type (including inland and regional application messages and SART/MOB/EPIRB distress tags), and an AIS map on its dashboard. AIS-catcher still decodes more weak messages (xng reaches 91% of its haul with no false decodes), so a coastal station that wants every last ship may prefer it.
 

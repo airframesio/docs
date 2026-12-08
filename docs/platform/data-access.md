@@ -10,7 +10,7 @@ Everything in the apps comes from the same public API at `https://api.airframes.
 
 ## REST API
 
-The API covers flights (with events, positions, route plans and [aircraft faults](/docs/platform/decoded-data#aircraft-faults)), messages, aircraft, airlines, airports, fixes and airways, stations and their stats, leaderboards, ships, radiosondes (including [weather profiles](/docs/platform/sondes#weather-profile-sounding)), space and ATC frequencies. Endpoints are documented under `/v1` in the [API reference](/api-reference).
+The API covers flights (with events, positions, route plans and [aircraft faults](/docs/platform/decoded-data#aircraft-faults)), messages (with their decoded fields and joined multi-block text), aircraft, airlines, airports and their charts, fixes and airways, stations and their stats, leaderboards and patches, ships, radiosondes (including [weather profiles](/docs/platform/sondes#weather-profile-sounding)), weather observations, loadsheets, D-ATIS and clearances, military missions, space, and ATC (frequencies, transcripts, [recorded calls and highlights](/docs/platform/atc#highlights)). Endpoints are documented under `/v1` in the [API reference](/api-reference).
 
 You need an API key: create one in [your settings](https://app.airframes.io/user/settings/api-keys) and send it as the `X-Api-Key` header. See [Authentication](/api/authentication) for limits, and [Pricing](/api/pricing) for what each plan includes. Feeders who keep feeding get API access for free.
 
@@ -19,10 +19,12 @@ You need an API key: create one in [your settings](https://app.airframes.io/user
 Messages can be streamed as they arrive, filtered to what you care about (stations, aircraft, flights, airlines, labels, message types, regions):
 
 - **WebSocket** (Socket.IO at `wss://ws.airframes.io`) on paid plans and Feeder Pro
-- **MQTT** on Business and Enterprise plans
+- **MQTT** for Business and Enterprise plans, rolling out: the [streaming guide](/api/streaming#mqtt) publishes the host when it opens
 - the **whole network firehose** on Enterprise
 
-**Your own stations are always free.** On every plan, including Free, you can stream your own stations' messages over WebSocket or MQTT, and it never counts against your plan. See [Streaming subscriptions](/api/streaming) and [Realtime](/api/realtime).
+Streams carry more than messages: flight events such as new [aircraft faults](/docs/platform/decoded-data#aircraft-faults) arrive on the flight's subscription too.
+
+**Your own stations are always free.** On every plan, including Free, you can stream your own stations' messages, and it never counts against your plan. See [Streaming subscriptions](/api/streaming) and [Realtime](/api/realtime).
 
 ## Your station's raw data
 

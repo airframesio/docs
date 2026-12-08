@@ -39,7 +39,9 @@ Your location (from the browser, from your internet address, or typed in) decide
 
 ## Feed Airframes
 
-**Feed Airframes** sets up xng for every mode you chose, with one station per mode, your position, and airband channels picked from the Airframes ATC catalog near you. Sign in on that page (or under **Settings → Airframes**) to put the stations and the device on your Airframes account; your feeds then show up as yours straight away. Radiosondes have their own section there for SondeHub and APRS uploads.
+**Feed Airframes** sets up xng for every mode you chose, with one station per mode, your position, and airband channels picked from the Airframes ATC catalog near you. Sign in on that page (or under **Settings → Airframes**) to put the stations and the device on your Airframes account; your feeds then show up as yours straight away. Radiosondes have their own section there: band scanning (xng finds every sonde in the part of the band the radio holds, and the page shows what it is tracking), frequencies to lock out, and optional SondeHub and APRS uploads.
+
+Keep the xng app up to date from **My apps**: newer versions bring new modes and decoders, and since xng 0.35.2 every feed goes to Airframes over one QUIC connection.
 
 Already feeding another aggregator? Its app keeps running; xng only takes the radios you give it.
 
