@@ -62,6 +62,7 @@ Developers can follow the [API reconnect guide](/api/realtime#reconnecting-and-p
 - **Event timeline**: each [decoded event](/docs/platform/decoded-data) in order: pushback, takeoff, position reports, CPDLC clearances, datalink switches, loadsheets, maintenance faults, landing.
 - **Map and track**: positions from position reports, ADS-C and weather observations, with the planned route ahead.
 - **Route plans**: the filed and active routes and every reroute (see [Route plans](#route-plans-fixes-and-airways)).
+- **Faults**: the warnings and failures the aircraft reported on the flight, live or in its post-flight report (see [Faults](#faults)).
 - **Legs**: through flights that keep their number across several legs are split into one flight per leg and linked.
 - **Heard by**: which stations received the flight, on which modes.
 - **Messages**: every message of the flight.
@@ -73,6 +74,15 @@ Because Airframes builds flights from datalink and not ADS-B, it follows flights
 - [Aircraft](https://app.airframes.io/airframes): look up an aircraft by registration or ICAO address for its type, operator, photos, recent flights and messages.
 - [Airlines](https://app.airframes.io/airlines): each airline's activity, flights and aircraft.
 - [Airports](https://app.airframes.io/airports): an airport's departures and arrivals, weather, charts (linked from their official sources) and the stations near it.
+
+## Faults
+
+[Faults](https://app.airframes.io/faults) shows the faults aircraft reported over datalink: Airbus warnings and failures (live and from the post-flight report), Boeing PLF and FDE faults, Bombardier MDC faults and Boeing 717 fault lists. To narrow the list:
+
+- search by text, ATA reference, tail or flight
+- filter by kind, ATA chapter, aircraft type, airport or time
+
+A summary shows the most common systems and the aircraft with the most faults. Each fault opens with its evidence: the messages that reported it, with the station that heard each one, and its flight. Faults are linked from flight pages (the Faults card), aircraft pages (fault history) and message pages. See [aircraft faults](/docs/platform/decoded-data#aircraft-faults).
 
 ## Route plans, fixes and airways
 

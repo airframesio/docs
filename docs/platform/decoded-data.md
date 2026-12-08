@@ -19,7 +19,8 @@ The same decoders are open source: [acars-decoder-typescript](https://github.com
 | **POS** | A position, with altitude and often wind, temperature, speed, fuel and ETA | Position reports, ADS-C, weather observations |
 | **GTAS** | Gate, stand or parking position, terminal and baggage belt | Gate uplinks, pre-departure clearances, crew messages |
 | **LOADSHEET** | Weights and balance: passengers, zero-fuel, takeoff and landing weights | IATA loadsheets (final and preliminary), crew acceptances |
-| **MAINT, WRN, FLR** | Maintenance faults with ATA chapter, warnings and failures | Boeing, Airbus and Bombardier fault reports |
+| **MAINT, WRN, FLR** | Maintenance faults with ATA chapter, warnings and failures | Boeing, Airbus and Bombardier fault reports, including the Airbus post-flight report. See [aircraft faults](#aircraft-faults) |
+| **DIVERT** | The flight is heading to an airport other than its destination (a diversion, or a return to its departure airport) | Progress and ETA reports naming the new airport |
 | **ENGT, ENGX, APU, PERF** | Engine trend and exceedances, APU starts and hours, performance snapshots | Maintenance and engine reports |
 | **LOGON, CPDLC_CONNECT, CLEARANCE, HANDOFF** | Datalink logons, controller clearances (level, route, speed, squawk), frequency handoffs | CPDLC over ACARS (FANS-1/A) and VDL2 ATN |
 | **DCL** | Departure clearance | FANS departure clearances and free-text PDCs |
@@ -58,6 +59,28 @@ Route plans are flight routes heard over datalink, kept as versions per flight:
 
 A plan that only drops fixes the aircraft has already flown is the same version; anything else is a new version, with the fixes added and removed. Fixes are placed from the message, airports, published navigation data, or positions learned from earlier flight plans, and link to their [fix pages](/docs/using-airframes#route-plans-fixes-and-airways). Browse them at [Route plans](https://app.airframes.io/route-plans).
 
+## Aircraft faults
+
+Aircraft report faults over datalink while they fly and again after they land. Airframes keeps each fault once per flight, together with every message that reported it:
+
+- **Airbus** CFDS warnings and failures, sent live as they happen.
+- **The Airbus post-flight report**, sent after landing. It lists every warning and failure of the flight, including the ones that happened out of radio range.
+- **Boeing** present leg faults (PLF) and flight deck effects (FDE).
+- **Bombardier** maintenance computer (MDC) faults.
+- **Boeing 717** fault lists.
+
+Each fault has:
+
+- its ATA chapter and reference (for example 34-10-00, Navigation)
+- its text (`NAV ADR 2 FAULT`)
+- the system that reported it
+- the flight phase it happened in (engine start, cruise, landing...)
+- whether it was heard live or only in the post-flight report
+
+A live warning and the same entry in the post-flight report make one fault with both messages as evidence. Faults also appear as WRN, FLR and MAINT events on the flight's timeline.
+
+Browse and search them at [Faults](https://app.airframes.io/faults), where you can filter by aircraft, type, airport, ATA chapter or text. A flight's page lists its faults, an aircraft's page shows its fault history, and each message links to the faults it reported.
+
 ## CPDLC and datalink ATC
 
 Controller-pilot datalink messages are decoded into readable text: FANS-1/A CPDLC over ACARS (Inmarsat, Iridium, VHF) and ATN CPDLC over VDL2, with each element (`CLIMB TO FL350`, `CONTACT LONDON 132.840`) and its values. Logons, connects, disconnects and handoffs show which controller the aircraft is talking to. FANS text applications are decoded too: **D-ATIS** (digital ATIS for an airport, kept per airport and letter), **AFN** logons, and departure and oceanic clearances.
@@ -76,4 +99,4 @@ Long messages are sent in several ACARS blocks, often received by different stat
 
 ## Getting at it
 
-All of this is in the [API](/docs/platform/data-access): flight events on each flight, route plans, weather observations, CPDLC messages and D-ATIS, and the decoded fields of each message.
+All of this is in the [API](/docs/platform/data-access): flight events on each flight, route plans, aircraft faults, weather observations, CPDLC messages and D-ATIS, and the decoded fields of each message.

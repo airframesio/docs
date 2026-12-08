@@ -10,7 +10,7 @@ Everything in the apps comes from the same public API at `https://api.airframes.
 
 ## REST API
 
-The API covers flights (with events, positions and route plans), messages, aircraft, airlines, airports, fixes and airways, stations and their stats, leaderboards, ships, radiosondes (including [weather profiles](/docs/platform/sondes#weather-profile-sounding)), space and ATC frequencies. Endpoints are documented under `/v1` in the [API reference](/api-reference).
+The API covers flights (with events, positions, route plans and [aircraft faults](/docs/platform/decoded-data#aircraft-faults)), messages, aircraft, airlines, airports, fixes and airways, stations and their stats, leaderboards, ships, radiosondes (including [weather profiles](/docs/platform/sondes#weather-profile-sounding)), space and ATC frequencies. Endpoints are documented under `/v1` in the [API reference](/api-reference).
 
 You need an API key: create one in [your settings](https://app.airframes.io/user/settings/api-keys) and send it as the `X-Api-Key` header. See [Authentication](/api/authentication) for limits, and [Pricing](/api/pricing) for what each plan includes. Feeders who keep feeding get API access for free.
 

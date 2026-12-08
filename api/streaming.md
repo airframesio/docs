@@ -113,6 +113,30 @@ count toward your plan's message rate, and broad subscriptions (firehose,
 region, airline, label, station) do not receive them. Anyone can also follow
 one flight's plans for free with `flight:watch` (see [Realtime](./realtime.md)).
 
+### Faults
+
+The same subscriptions (`icaos`, `tails` or `flights`) receive each new fault
+the aircraft reports: Airbus warnings and failures, live or from the
+post-flight report, Boeing PLF/FDE faults, Bombardier MDC faults and 717
+fault lists:
+
+```json
+{ "type": "fault",
+  "fault": { "v": 1, "id": 812345, "flight_id": 456, "tail": "N562UW", "flight": "AAL792",
+    "aircraft_type": "A321", "source": "airbus_cfds", "report": "live", "kind": "warning",
+    "ata": "34-10-00", "ata_chapter": "34", "ata_chapter_name": "Navigation",
+    "description": "NAV ADR 2 FAULT", "reported_by": ["ADIRU2"], "flight_phase": 6,
+    "flight_phase_name": "In flight", "occurred_at": "2026-12-07T21:14:00.000Z",
+    "message_ids": [5551234567] } }
+```
+
+The fault has the same shape as the rows of `GET /v1/faults`. Use
+`GET /v1/faults/{id}` for its evidence messages. Faults don't count toward
+your plan's message rate, and broad subscriptions don't receive them. Over MQTT they
+arrive on the aircraft's topic (`airframes/v1/messages/-/-/N562UW/-`), so a
+filter such as `airframes/v1/messages/+/+/N562UW/#` gets the aircraft's
+messages, route plans and faults.
+
 ## Map viewports
 
 A map can stream the positions of everything it shows: subscribe with `viewport: true` and the visible box, and resubscribe with the same id whenever the map moves.

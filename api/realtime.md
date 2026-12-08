@@ -110,6 +110,24 @@ Paid [streaming subscriptions](./streaming.md) that follow an aircraft by
 `icaos`, `tails` or `flights` also receive its route plans as
 `{ type: "route-plan", plan }` items.
 
+### Faults for a flight
+
+The same `flight:watch` also delivers each new fault the aircraft reports
+(Airbus warnings and failures, the post-flight report, Boeing PLF/FDE, MDC).
+Load what is known with `GET /v1/flights/{id}/faults`, then:
+
+```js
+socket.on('flight:fault', (fault) => {
+  // fault: the same shape as the rows of GET /v1/faults
+  // (id, kind, ata, description, flight_phase_name, message_ids, ...).
+});
+```
+
+A fault is sent once, when it is first heard. When the same fault is heard
+again, for example in the post-flight report, its row in the API gains the
+new message but nothing is sent. Streaming subscriptions that follow the
+aircraft receive `{ type: "fault", fault }` items.
+
 ## Event reference
 
 ### Server → client
@@ -130,6 +148,7 @@ Paid [streaming subscriptions](./streaming.md) that follow an aircraft by
 | `chat:message:new`, `notification:new`, … | varies | app chat/notifications |
 | `flight:watching` / `flight:unwatched` | `{ flight_id }` | acks for `flight:watch` / `flight:unwatch` |
 | `flight:route_plan` | route plan | a new version of a watched flight's route |
+| `flight:fault` | fault | a new fault of a watched flight |
 | `feed:error` / `chat:error` / `flight:error` / `error` | `{ message }` | errors, incl. rate-limit |
 
 ### Client → server
@@ -139,7 +158,7 @@ Paid [streaming subscriptions](./streaming.md) that follow an aircraft by
 | `messages:sniff` | — | join the global firehose |
 | `station:monitor:start` | `stationId` (number) | subscribe to a station |
 | `station:monitor:stop` | `stationId` (number) | unsubscribe |
-| `flight:watch` | `{ flight_id }` | follow a flight's route plans (up to 25) |
+| `flight:watch` | `{ flight_id }` | follow a flight's route plans and faults (up to 25) |
 | `flight:unwatch` | `{ flight_id }` | stop following it |
 | `chat:message:send` | `{ recipientId, body }` | send a DM (JWT) |
 | `chat:thread:read` | `{ userId }` | mark a thread read |
