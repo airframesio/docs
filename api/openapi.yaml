@@ -1304,7 +1304,7 @@ paths:
           in: query
           description: west,south,east,north in degrees.
           schema:
-            example: '-123,37,-121,38.5'
+            example: -123,37,-121,38.5
             type: string
         - name: kind
           required: false
@@ -1488,7 +1488,7 @@ paths:
           required: true
           in: query
           schema:
-            example: '-90,40,-82,46'
+            example: -90,40,-82,46
             type: string
         - name: limit
           required: false
@@ -4893,7 +4893,7 @@ paths:
             Area as minLon,minLat,maxLon,maxLat in decimal degrees. A box crossing 180 has minLon
             greater than maxLon.
           schema:
-            example: '-125,24,-66,50'
+            example: -125,24,-66,50
         - name: hours
           required: false
           in: query
@@ -5116,6 +5116,427 @@ paths:
       summary: Get a flight's route plans
       tags:
         - Route plans
+  /v1/faults:
+    get:
+      description: >-
+        Faults aircraft reported: Airbus CFDS warnings and failures (live WRN/FLR and the
+        post-flight report sent after landing), Boeing present leg faults (PLF) and flight deck
+        effects (FDE), Bombardier MDC faults and Boeing 717 fault lists. Newest first. A fault heard
+        more than once (other ground stations, or the post-flight report repeating a live warning)
+        is one row whose message_ids list every message. All filters are combined with AND. New
+        faults are also published live: WebSocket flight:watch {flight_id} receives flight:fault,
+        and paid streams naming the aircraft or flight receive {type: "fault", fault}.
+      operationId: search
+      parameters:
+        - name: cursor
+          required: false
+          in: query
+          description: next_cursor of the previous page.
+          schema: {}
+        - name: limit
+          required: false
+          in: query
+          description: 1 to 200. Default 50.
+          schema: {}
+        - name: q
+          required: false
+          in: query
+          description: >-
+            Search words (at most 6); each must match the description, code, ATA reference, tail or
+            flight.
+          schema:
+            example: ADR 2
+        - name: since
+          required: false
+          in: query
+          description: >-
+            ISO 8601 time the fault happened (UTC when no zone is given). Default 7 days before
+            until; at most 90 days before it.
+          schema:
+            example: '2026-12-01T00:00:00Z'
+        - name: until
+          required: false
+          in: query
+          description: Default now.
+          schema: {}
+        - name: source
+          required: false
+          in: query
+          description: 'Comma-separated: airbus_cfds, airbus_pfr, boeing_plf, boeing_fde, mdc, b717_fault_list.'
+          schema: {}
+        - name: kind
+          required: false
+          in: query
+          description: 'Comma-separated: warning, failure, fault, fde, message.'
+          schema: {}
+        - name: report
+          required: false
+          in: query
+          description: 'Comma-separated: live, post_flight.'
+          schema: {}
+        - name: ata
+          required: false
+          in: query
+          description: ATA chapter (34), section (34-10) or reference (34-10-00).
+          schema:
+            example: 34-10
+        - name: flight
+          required: false
+          in: query
+          schema:
+            example: AAL792
+        - name: tail
+          required: false
+          in: query
+          description: Registration, with or without the dash.
+          schema:
+            example: N562UW
+        - name: icao
+          required: false
+          in: query
+          schema:
+            example: A0D6C2
+        - name: aircraft_type
+          required: false
+          in: query
+          schema:
+            example: A321
+        - name: airport
+          required: false
+          in: query
+          description: Departure or destination of the flight.
+          schema:
+            example: KPHX
+        - name: flight_id
+          required: false
+          in: query
+          schema: {}
+        - name: airframe_id
+          required: false
+          in: query
+          schema: {}
+        - name: message_id
+          required: false
+          in: query
+          schema: {}
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FaultPageDto'
+        '400':
+          description: Invalid filter value.
+        '401': *ref_6
+        '429': *ref_1
+      security: &ref_58
+        - api-key: []
+        - bearer: []
+      summary: Search aircraft faults
+      tags: &ref_59
+        - Faults
+  /v1/faults/summary:
+    get:
+      description: >-
+        Counts for the same filters as /faults: totals, by kind, ATA chapter, source and aircraft
+        type, and the tails with the most faults.
+      operationId: summary
+      parameters:
+        - name: q
+          required: false
+          in: query
+          description: >-
+            Search words (at most 6); each must match the description, code, ATA reference, tail or
+            flight.
+          schema:
+            example: ADR 2
+        - name: since
+          required: false
+          in: query
+          description: >-
+            ISO 8601 time the fault happened (UTC when no zone is given). Default 7 days before
+            until; at most 90 days before it.
+          schema:
+            example: '2026-12-01T00:00:00Z'
+        - name: until
+          required: false
+          in: query
+          description: Default now.
+          schema: {}
+        - name: source
+          required: false
+          in: query
+          description: 'Comma-separated: airbus_cfds, airbus_pfr, boeing_plf, boeing_fde, mdc, b717_fault_list.'
+          schema: {}
+        - name: kind
+          required: false
+          in: query
+          description: 'Comma-separated: warning, failure, fault, fde, message.'
+          schema: {}
+        - name: report
+          required: false
+          in: query
+          description: 'Comma-separated: live, post_flight.'
+          schema: {}
+        - name: ata
+          required: false
+          in: query
+          description: ATA chapter (34), section (34-10) or reference (34-10-00).
+          schema:
+            example: 34-10
+        - name: flight
+          required: false
+          in: query
+          schema:
+            example: AAL792
+        - name: tail
+          required: false
+          in: query
+          description: Registration, with or without the dash.
+          schema:
+            example: N562UW
+        - name: icao
+          required: false
+          in: query
+          schema:
+            example: A0D6C2
+        - name: aircraft_type
+          required: false
+          in: query
+          schema:
+            example: A321
+        - name: airport
+          required: false
+          in: query
+          description: Departure or destination of the flight.
+          schema:
+            example: KPHX
+        - name: flight_id
+          required: false
+          in: query
+          schema: {}
+        - name: airframe_id
+          required: false
+          in: query
+          schema: {}
+        - name: message_id
+          required: false
+          in: query
+          schema: {}
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FaultSummaryDto'
+        '401': *ref_6
+        '429': *ref_1
+      security: *ref_58
+      summary: Count aircraft faults
+      tags: *ref_59
+  /v1/faults/{id}:
+    get:
+      description: >-
+        One fault with its evidence: the messages that carried it (label, text, station) and a
+        summary of its flight.
+      operationId: getFault
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            example: '812345'
+            type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FaultDetailDto'
+        '401': *ref_6
+        '404':
+          description: No such fault.
+        '429': *ref_1
+      security: *ref_58
+      summary: Get a fault
+      tags: *ref_59
+  /v1/flights/{id}/faults:
+    get:
+      description: >-
+        Every fault the aircraft reported on this flight, in the order they happened. Empty when
+        none were heard. New faults are also published live: WebSocket flight:watch {flight_id}
+        receives flight:fault, and paid streams naming the aircraft or flight receive {type:
+        "fault", fault}.
+      operationId: forFlight
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            example: '98765432'
+            type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FlightFaultsDto'
+        '401': *ref_6
+        '429': *ref_1
+      security:
+        - api-key: []
+        - bearer: []
+      summary: Get a flight's faults
+      tags:
+        - Faults
+  /v1/messages/{id}/faults:
+    get:
+      description: Faults this message reported, live or in a post-flight report. Empty when it carried none.
+      operationId: forMessage
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            example: '5551234567'
+            type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageFaultsDto'
+        '401': *ref_6
+        '429': *ref_1
+      security:
+        - api-key: []
+        - bearer: []
+      summary: Get the faults a message carried
+      tags:
+        - Faults
+  /v1/airframes/{id}/faults:
+    get:
+      description: >-
+        Faults of one aircraft, newest first, with the same filters and paging as /faults (default
+        the last 90 days).
+      operationId: forAirframe
+      parameters:
+        - name: id
+          required: true
+          in: path
+          description: Airframe id.
+          schema:
+            example: '123456'
+            type: string
+        - name: cursor
+          required: false
+          in: query
+          schema: {}
+        - name: limit
+          required: false
+          in: query
+          schema: {}
+        - name: q
+          required: false
+          in: query
+          description: >-
+            Search words (at most 6); each must match the description, code, ATA reference, tail or
+            flight.
+          schema:
+            example: ADR 2
+        - name: since
+          required: false
+          in: query
+          description: >-
+            ISO 8601 time the fault happened (UTC when no zone is given). Default 7 days before
+            until; at most 90 days before it.
+          schema:
+            example: '2026-12-01T00:00:00Z'
+        - name: until
+          required: false
+          in: query
+          description: Default now.
+          schema: {}
+        - name: source
+          required: false
+          in: query
+          description: 'Comma-separated: airbus_cfds, airbus_pfr, boeing_plf, boeing_fde, mdc, b717_fault_list.'
+          schema: {}
+        - name: kind
+          required: false
+          in: query
+          description: 'Comma-separated: warning, failure, fault, fde, message.'
+          schema: {}
+        - name: report
+          required: false
+          in: query
+          description: 'Comma-separated: live, post_flight.'
+          schema: {}
+        - name: ata
+          required: false
+          in: query
+          description: ATA chapter (34), section (34-10) or reference (34-10-00).
+          schema:
+            example: 34-10
+        - name: flight
+          required: false
+          in: query
+          schema:
+            example: AAL792
+        - name: tail
+          required: false
+          in: query
+          description: Registration, with or without the dash.
+          schema:
+            example: N562UW
+        - name: icao
+          required: false
+          in: query
+          schema:
+            example: A0D6C2
+        - name: aircraft_type
+          required: false
+          in: query
+          schema:
+            example: A321
+        - name: airport
+          required: false
+          in: query
+          description: Departure or destination of the flight.
+          schema:
+            example: KPHX
+        - name: flight_id
+          required: false
+          in: query
+          schema: {}
+        - name: airframe_id
+          required: false
+          in: query
+          schema: {}
+        - name: message_id
+          required: false
+          in: query
+          schema: {}
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FaultPageDto'
+        '401': *ref_6
+        '429': *ref_1
+      security:
+        - api-key: []
+        - bearer: []
+      summary: Get an aircraft's fault history
+      tags:
+        - Faults
   /v1/atc/facilities:
     get:
       description: >-
@@ -5155,7 +5576,7 @@ paths:
           in: query
           description: minLon,minLat,maxLon,maxLat.
           schema:
-            example: '-123,37,-121.5,38.2'
+            example: -123,37,-121.5,38.2
         - name: radius_nm
           required: false
           in: query
@@ -5197,13 +5618,13 @@ paths:
           description: Invalid filter value.
         '401': *ref_6
         '429': *ref_1
-      security: &ref_58
-        - &ref_60
+      security: &ref_60
+        - &ref_62
           api-key: []
-        - &ref_61
+        - &ref_63
           bearer: []
       summary: Search ATC facilities
-      tags: &ref_59
+      tags: &ref_61
         - ATC
   /v1/atc/facilities/{id}:
     get:
@@ -5238,9 +5659,9 @@ paths:
         '404':
           description: No such facility.
         '429': *ref_1
-      security: *ref_58
+      security: *ref_60
       summary: Get an ATC facility with its frequencies
-      tags: *ref_59
+      tags: *ref_61
   /v1/atc/frequencies:
     get:
       description: >-
@@ -5306,7 +5727,7 @@ paths:
           in: query
           description: minLon,minLat,maxLon,maxLat.
           schema:
-            example: '-123,37,-121.5,38.2'
+            example: -123,37,-121.5,38.2
         - name: radius_nm
           required: false
           in: query
@@ -5349,9 +5770,9 @@ paths:
           description: Invalid filter value.
         '401': *ref_6
         '429': *ref_1
-      security: *ref_58
+      security: *ref_60
       summary: Search ATC frequencies
-      tags: *ref_59
+      tags: *ref_61
   /v1/atc/frequencies/match:
     get:
       description: >-
@@ -5411,9 +5832,9 @@ paths:
           description: Missing or invalid frequency or position.
         '401': *ref_6
         '429': *ref_1
-      security: *ref_58
+      security: *ref_60
       summary: Match a tuned frequency and location to ATC frequencies
-      tags: *ref_59
+      tags: *ref_61
   /v1/atc/frequency-reports:
     post:
       description: >-
@@ -5495,11 +5916,11 @@ paths:
         '429':
           description: Too many reports.
       security:
-        - *ref_60
-        - *ref_61
+        - *ref_62
+        - *ref_63
         - {}
       summary: Report a frequency missing from the directory
-      tags: *ref_59
+      tags: *ref_61
   /v1/atc/interest:
     post:
       description: >-
@@ -5541,11 +5962,11 @@ paths:
         '429':
           description: Too many requests.
       security:
-        - *ref_60
-        - *ref_61
+        - *ref_62
+        - *ref_63
         - {}
       summary: Count interest in an ATC facility
-      tags: *ref_59
+      tags: *ref_61
   /v1/atc/frequencies/{id}:
     get:
       description: One frequency by key, including retired ones. Cached for 10 minutes.
@@ -5569,9 +5990,9 @@ paths:
         '404':
           description: No such frequency.
         '429': *ref_1
-      security: *ref_58
+      security: *ref_60
       summary: Get an ATC frequency
-      tags: *ref_59
+      tags: *ref_61
   /v1/atc/meta:
     get:
       description: >-
@@ -5588,9 +6009,9 @@ paths:
                 $ref: '#/components/schemas/AtcMetaDto'
         '401': *ref_6
         '429': *ref_1
-      security: *ref_58
+      security: *ref_60
       summary: ATC dataset version and counts
-      tags: *ref_59
+      tags: *ref_61
   /v1/atc/transcripts:
     post:
       description: >-
@@ -5662,9 +6083,9 @@ paths:
         '401':
           description: Not signed in.
         '429': *ref_1
-      security: *ref_58
+      security: *ref_60
       summary: Send transcripts of ATC calls
-      tags: *ref_59
+      tags: *ref_61
     get:
       description: >-
         Calls heard on ATC frequencies that named any of the callsigns and/or were heard on any of
@@ -5712,9 +6133,164 @@ paths:
         '403':
           description: The plan does not include flight follow.
         '429': *ref_1
-      security: *ref_58
+      security: *ref_60
       summary: ATC transcripts of a flight or of frequencies
-      tags: *ref_59
+      tags: *ref_61
+  /v1/atc/transmissions:
+    get:
+      description: >-
+        Calls recorded on ATC frequencies, newest first: only calls with someone talking, with
+        silence trimmed from both ends. Audio is kept for 180 days, and for as long as anyone likes
+        the call. `{ id, frequencyId, frequencyName, facilityId, feedId, startedAt, audioOffsetMs,
+        durationMs, likes, liked, kept, audioExpiresAt, audioUrl, transcript }`. `audioUrl` is an
+        Ogg Opus file, valid for an hour, null once the audio expired. `liked` is null when signed
+        out. `transcript` (`{ text, callsigns, source }`) is filled for paid plans only.
+      operationId: list
+      parameters:
+        - name: limit
+          required: false
+          in: query
+          description: 1 to 100. Default 50.
+          schema:
+            example: '50'
+        - name: before
+          required: false
+          in: query
+          description: Only calls that started before this time (paging).
+          schema:
+            example: '2026-12-02T09:30:00Z'
+        - name: frequency
+          required: true
+          in: query
+          description: Frequency key; up to 24, repeated or comma separated.
+          schema:
+            example: airport:KSFO:TWR:120500
+      responses:
+        '200':
+          description: '`{ data: [transmission] }`'
+        '401': *ref_6
+        '429': *ref_1
+      security: &ref_64
+        - api-key: []
+        - bearer: []
+      summary: Stored ATC calls of frequencies
+      tags: &ref_65
+        - ATC
+  /v1/atc/transmissions/liked:
+    get:
+      description: >-
+        Signed in. Newest like first; each item adds `likedAt`. `{ id, frequencyId, frequencyName,
+        facilityId, feedId, startedAt, audioOffsetMs, durationMs, likes, liked, kept,
+        audioExpiresAt, audioUrl, transcript }`. `audioUrl` is an Ogg Opus file, valid for an hour,
+        null once the audio expired. `liked` is null when signed out. `transcript` (`{ text,
+        callsigns, source }`) is filled for paid plans only.
+      operationId: liked
+      parameters:
+        - name: limit
+          required: false
+          in: query
+          description: 1 to 100. Default 50.
+          schema: {}
+        - name: before
+          required: false
+          in: query
+          description: Only likes before this time (paging).
+          schema: {}
+      responses:
+        '200':
+          description: '`{ data: [transmission] }`'
+        '401':
+          description: Not signed in.
+        '429': *ref_1
+      security: *ref_64
+      summary: ATC calls you liked
+      tags: *ref_65
+  /v1/atc/transmissions/{id}:
+    get:
+      description: >-
+        The call's `rid` from the ATC edge (`tx_<ulid>`). `{ id, frequencyId, frequencyName,
+        facilityId, feedId, startedAt, audioOffsetMs, durationMs, likes, liked, kept,
+        audioExpiresAt, audioUrl, transcript }`. `audioUrl` is an Ogg Opus file, valid for an hour,
+        null once the audio expired. `liked` is null when signed out. `transcript` (`{ text,
+        callsigns, source }`) is filled for paid plans only.
+      operationId: get
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            example: tx_01kbg4x8m6q2r3s4t5v6w7x8y9
+            type: string
+      responses:
+        '200':
+          description: The transmission.
+        '401': *ref_6
+        '404':
+          description: Not stored (static, too short, or unknown).
+        '429': *ref_1
+      security: *ref_64
+      summary: One stored ATC call
+      tags: *ref_65
+  /v1/atc/transmissions/{id}/like:
+    post:
+      description: >-
+        Signed in (any plan). A liked call is kept past the 180 days unliked calls last. A call that
+        ended in the last few minutes may not be stored yet: the like is kept (`pending: true`) and
+        counted once it is. Liking twice is fine.
+      operationId: like
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            example: tx_01kbg4x8m6q2r3s4t5v6w7x8y9
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                source:
+                  type: string
+                  enum:
+                    - atc
+                    - desktop
+                    - mobile
+                    - web
+                    - tower
+                    - other
+      responses:
+        '200':
+          description: '`{ likes, liked: true, pending }`'
+        '401':
+          description: Not signed in.
+        '404':
+          description: No such stored call.
+        '429': *ref_1
+      security: *ref_64
+      summary: Like an ATC call
+      tags: *ref_65
+    delete:
+      description: Signed in. Audio already kept stays kept.
+      operationId: unlike
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            example: tx_01kbg4x8m6q2r3s4t5v6w7x8y9
+            type: string
+      responses:
+        '200':
+          description: '`{ likes, liked: false }`'
+        '401':
+          description: Not signed in.
+        '429': *ref_1
+      security: *ref_64
+      summary: Remove your like from an ATC call
+      tags: *ref_65
   /v1/atc/listen-token:
     post:
       description: >-
@@ -5745,7 +6321,7 @@ paths:
       security:
         - bearer: []
       summary: Get a token for live ATC audio
-      tags: &ref_62
+      tags: &ref_66
         - ATC
   /v1/atc/feeds:
     get:
@@ -5768,7 +6344,7 @@ paths:
           description: '{ data: Feed[] }'
         '429': *ref_1
       summary: Audio feeds of a frequency
-      tags: *ref_62
+      tags: *ref_66
   /v1/patches/catalog:
     get:
       operationId: catalog
@@ -5778,7 +6354,7 @@ paths:
           description: '{ generatedAt, patches: PatchDef[] }'
         '429': *ref_1
       summary: Every patch a station or user can earn, with tiers and rarity
-      tags: &ref_63
+      tags: &ref_67
         - Patches
   /v1/patches/art/{file}:
     get:
@@ -5835,7 +6411,7 @@ paths:
           description: ''
         '429': *ref_1
       summary: Patch art as SVG, or as PNG (text-free art, for email)
-      tags: *ref_63
+      tags: *ref_67
   /v1/patches/stations:
     get:
       operationId: stations
@@ -5855,7 +6431,7 @@ paths:
           description: '{ generatedAt, stations: [{ stationId, ident, families, top, pioneer }] }'
         '429': *ref_1
       summary: Stations with patches, for maps (best patch and Pioneer per station)
-      tags: *ref_63
+      tags: *ref_67
   /v1/stations/ident/{ident}/patches:
     get:
       operationId: station
@@ -5870,7 +6446,7 @@ paths:
           description: '{ station, pinned, patches, count, progress? }'
         '429': *ref_1
       summary: A station's patches (owner also gets progress)
-      tags: *ref_63
+      tags: *ref_67
   /v1/stations/ident/{ident}/patches.svg:
     get:
       operationId: strip
@@ -5885,7 +6461,7 @@ paths:
           description: ''
         '429': *ref_1
       summary: Embeddable strip of up to 5 of a station's patches (pinned first)
-      tags: *ref_63
+      tags: *ref_67
 info:
   title: Airframes API
   description: >-
@@ -7809,7 +8385,7 @@ components:
           example: SFO
         kind:
           type: string
-          enum: &ref_64
+          enum: &ref_68
             - fix
             - navaid
             - ils
@@ -7845,7 +8421,7 @@ components:
           example: CA
           nullable: true
         sources:
-          example: &ref_65
+          example: &ref_69
             - faa-nasr
           description: faa-nasr, ourairports or airframes (learned).
           type: array
@@ -7867,7 +8443,7 @@ components:
           example: 17
           description: Magnetic variation, east positive.
         charts:
-          example: &ref_66
+          example: &ref_70
             - ENROUTE HIGH
             - IAP
           description: Charts that show a fix (NASR).
@@ -7972,7 +8548,7 @@ components:
           example: SFO
         kind:
           type: string
-          enum: *ref_64
+          enum: *ref_68
         type:
           type: string
           example: vordme
@@ -8005,7 +8581,7 @@ components:
           example: CA
           nullable: true
         sources:
-          example: *ref_65
+          example: *ref_69
           description: faa-nasr, ourairports or airframes (learned).
           type: array
           items:
@@ -8026,7 +8602,7 @@ components:
           example: 17
           description: Magnetic variation, east positive.
         charts:
-          example: *ref_66
+          example: *ref_70
           description: Charts that show a fix (NASR).
           type: array
           items:
@@ -8554,7 +9130,7 @@ components:
             Query tree: a group `{ group: all|any|none|not_all, children: [...] }` whose leaves are
             `{ field, op, value?, negate? }`. See GET /messages/search/fields for fields and
             operators.
-          example: &ref_67
+          example: &ref_71
             group: all
             children:
               - field: military
@@ -8585,7 +9161,7 @@ components:
           example: '2026-12-02T00:00:00Z'
         timeframe:
           type: string
-          enum: &ref_68
+          enum: &ref_72
             - last-hour
             - last-6-hours
             - last-12-hours
@@ -8611,7 +9187,7 @@ components:
             Query tree: a group `{ group: all|any|none|not_all, children: [...] }` whose leaves are
             `{ field, op, value?, negate? }`. See GET /messages/search/fields for fields and
             operators.
-          example: *ref_67
+          example: *ref_71
         q:
           type: string
           description: The query as text, used when `query` is absent.
@@ -8626,7 +9202,7 @@ components:
           example: '2026-12-02T00:00:00Z'
         timeframe:
           type: string
-          enum: *ref_68
+          enum: *ref_72
           description: Window when `since` is absent. Default last-day.
     SondeSite:
       type: object
@@ -9569,7 +10145,7 @@ components:
       properties:
         slot:
           type: string
-          enum: &ref_69
+          enum: &ref_73
             - flights-list
             - flight-page
             - messages
@@ -9622,7 +10198,7 @@ components:
       properties:
         id:
           type: string
-          enum: *ref_69
+          enum: *ref_73
         name:
           type: string
         description:
@@ -10305,14 +10881,14 @@ components:
           description: >-
             loadsheet (the weight and balance sheet), acceptance (the crew accepting one) or request
             (the crew asking for one).
-          enum: &ref_70
+          enum: &ref_74
             - loadsheet
             - acceptance
             - request
           example: loadsheet
         status:
           type: string
-          enum: &ref_71
+          enum: &ref_75
             - final
             - prelim
           example: final
@@ -10361,7 +10937,7 @@ components:
           nullable: true
         weightUnit:
           type: string
-          enum: &ref_72
+          enum: &ref_76
             - KG
             - LB
           nullable: true
@@ -10405,7 +10981,7 @@ components:
         limiting:
           type: string
           description: The maximum that limits the load.
-          enum: &ref_73
+          enum: &ref_77
             - ZFW
             - TOW
             - LAW
@@ -10537,11 +11113,11 @@ components:
           description: >-
             loadsheet (the weight and balance sheet), acceptance (the crew accepting one) or request
             (the crew asking for one).
-          enum: *ref_70
+          enum: *ref_74
           example: loadsheet
         status:
           type: string
-          enum: *ref_71
+          enum: *ref_75
           example: final
           nullable: true
         edition:
@@ -10588,7 +11164,7 @@ components:
           nullable: true
         weightUnit:
           type: string
-          enum: *ref_72
+          enum: *ref_76
           nullable: true
         zfw:
           type: number
@@ -10630,7 +11206,7 @@ components:
         limiting:
           type: string
           description: The maximum that limits the load.
-          enum: *ref_73
+          enum: *ref_77
           nullable: true
         underload:
           type: number
@@ -11325,7 +11901,7 @@ components:
             fms (H1 FMS flight plans), pdc (departure clearances), oceanic (oceanic clearances and
             requests), cpdlc (CPDLC route clearances and requests), adsc (ADS-C predicted route),
             cm_logon (CM/AFN logons), dispatch.
-          enum: &ref_74
+          enum: &ref_78
             - fms
             - pdc
             - oceanic
@@ -11336,7 +11912,7 @@ components:
           example: fms
         kind:
           type: string
-          enum: &ref_75
+          enum: &ref_79
             - filed
             - active
             - requested
@@ -11346,14 +11922,14 @@ components:
           example: active
         transport:
           type: string
-          enum: &ref_76
+          enum: &ref_80
             - acars
             - fans
             - atn
           nullable: true
         direction:
           type: string
-          enum: &ref_77
+          enum: &ref_81
             - uplink
             - downlink
           nullable: true
@@ -11412,19 +11988,19 @@ components:
         cruise_level:
           type: object
           description: 'Cruise level: {fl}, {ft} or {m}.'
-          example: &ref_78
+          example: &ref_82
             fl: 370
           nullable: true
         speed:
           type: object
           description: 'Speed: {mach} or {kt}.'
-          example: &ref_79
+          example: &ref_83
             mach: 0.84
           nullable: true
         entry:
           type: object
           description: Oceanic entry point and time.
-          example: &ref_80
+          example: &ref_84
             fix: DOGAL
             time: '2026-11-30T17:03:00Z'
           nullable: true
@@ -11544,19 +12120,19 @@ components:
             fms (H1 FMS flight plans), pdc (departure clearances), oceanic (oceanic clearances and
             requests), cpdlc (CPDLC route clearances and requests), adsc (ADS-C predicted route),
             cm_logon (CM/AFN logons), dispatch.
-          enum: *ref_74
+          enum: *ref_78
           example: fms
         kind:
           type: string
-          enum: *ref_75
+          enum: *ref_79
           example: active
         transport:
           type: string
-          enum: *ref_76
+          enum: *ref_80
           nullable: true
         direction:
           type: string
-          enum: *ref_77
+          enum: *ref_81
           nullable: true
         facility:
           type: string
@@ -11613,17 +12189,17 @@ components:
         cruise_level:
           type: object
           description: 'Cruise level: {fl}, {ft} or {m}.'
-          example: *ref_78
+          example: *ref_82
           nullable: true
         speed:
           type: object
           description: 'Speed: {mach} or {kt}.'
-          example: *ref_79
+          example: *ref_83
           nullable: true
         entry:
           type: object
           description: Oceanic entry point and time.
-          example: *ref_80
+          example: *ref_84
           nullable: true
         route_text:
           type: string
@@ -11697,6 +12273,467 @@ components:
       required:
         - flight_id
         - versions
+    FaultDto:
+      type: object
+      properties:
+        v:
+          type: number
+          example: 1
+          description: Shape version.
+        id:
+          type: number
+          example: 812345
+        flight_id:
+          type: number
+          example: 98765432
+          description: Airframes flight id.
+        airframe_id:
+          type: number
+          example: 123456
+          nullable: true
+        message_id:
+          type: number
+          example: 5551234567
+          nullable: true
+          description: First message that carried the fault.
+        message_ids:
+          example: &ref_85
+            - 5551234567
+            - 5551299999
+          description: >-
+            Every message that carried the fault, oldest first (at most 50): the live warning,
+            copies from other ground stations and the post-flight report. Open them at
+            /messages/:id.
+          type: array
+          items:
+            type: number
+        icao:
+          type: string
+          example: A0D6C2
+          nullable: true
+        tail:
+          type: string
+          example: N562UW
+          nullable: true
+        flight:
+          type: string
+          example: AAL792
+          nullable: true
+        aircraft_type:
+          type: string
+          example: A321
+          nullable: true
+        departure:
+          type: string
+          example: KCLT
+          nullable: true
+        destination:
+          type: string
+          example: KPHX
+          nullable: true
+        source:
+          type: string
+          enum: &ref_86
+            - airbus_cfds
+            - airbus_pfr
+            - boeing_plf
+            - boeing_fde
+            - mdc
+            - b717_fault_list
+          example: airbus_cfds
+        report:
+          type: string
+          enum: &ref_87
+            - live
+            - post_flight
+          example: live
+          description: >-
+            live: sent when it happened. post_flight: listed in the report sent after landing (often
+            the only copy of faults that happened out of radio coverage).
+        kind:
+          type: string
+          enum: &ref_88
+            - warning
+            - failure
+            - fault
+            - fde
+            - message
+          example: warning
+        code:
+          type: string
+          example: '3410'
+          nullable: true
+        ata:
+          type: string
+          example: 34-10-00
+          nullable: true
+        ata_chapter:
+          type: string
+          example: '34'
+          nullable: true
+        ata_chapter_name:
+          type: string
+          example: Navigation
+          nullable: true
+        ata_system:
+          type: string
+          example: '3410'
+          nullable: true
+        description:
+          type: string
+          example: NAV ADR 2 FAULT
+        reported_by:
+          example: &ref_89
+            - ADIRU2
+          type: array
+          items:
+            type: string
+        flight_phase:
+          type: number
+          example: 6
+          nullable: true
+        flight_phase_name:
+          type: string
+          example: Cruise
+          nullable: true
+        occurred_at:
+          type: string
+          example: '2026-12-07T21:14:00.000Z'
+        first_seen_at:
+          type: string
+          example: '2026-12-07T21:14:05.000Z'
+        last_seen_at:
+          type: string
+          example: '2026-12-07T23:41:12.000Z'
+        seen_count:
+          type: number
+          example: 2
+      required:
+        - v
+        - id
+        - flight_id
+        - message_ids
+        - source
+        - report
+        - kind
+        - description
+        - reported_by
+        - occurred_at
+        - first_seen_at
+        - last_seen_at
+        - seen_count
+    FaultPageDto:
+      type: object
+      properties:
+        faults:
+          type: array
+          items:
+            $ref: '#/components/schemas/FaultDto'
+        has_more:
+          type: boolean
+          example: true
+        next_cursor:
+          type: string
+          example: 2026-12-07T21:14:00.000Z_812345
+          nullable: true
+          description: Pass as cursor for the next (older) page.
+      required:
+        - faults
+        - has_more
+    FaultCountDto:
+      type: object
+      properties:
+        key:
+          type: string
+          example: warning
+        name:
+          type: string
+          example: Navigation
+          nullable: true
+        count:
+          type: number
+          example: 120
+      required:
+        - key
+        - count
+    FaultTailCountDto:
+      type: object
+      properties:
+        tail:
+          type: string
+          example: N562UW
+        aircraft_type:
+          type: string
+          example: A321
+          nullable: true
+        airframe_id:
+          type: number
+          example: 123456
+          nullable: true
+        count:
+          type: number
+          example: 14
+      required:
+        - tail
+        - count
+    FaultSummaryDto:
+      type: object
+      properties:
+        since:
+          type: string
+        until:
+          type: string
+        faults:
+          type: number
+          example: 1520
+        flights:
+          type: number
+          example: 610
+        aircraft:
+          type: number
+          example: 402
+        by_kind:
+          type: array
+          items:
+            $ref: '#/components/schemas/FaultCountDto'
+        by_ata_chapter:
+          type: array
+          items:
+            $ref: '#/components/schemas/FaultCountDto'
+        by_source:
+          type: array
+          items:
+            $ref: '#/components/schemas/FaultCountDto'
+        by_aircraft_type:
+          type: array
+          items:
+            $ref: '#/components/schemas/FaultCountDto'
+        top_tails:
+          type: array
+          items:
+            $ref: '#/components/schemas/FaultTailCountDto'
+      required:
+        - since
+        - until
+        - faults
+        - flights
+        - aircraft
+        - by_kind
+        - by_ata_chapter
+        - by_source
+        - by_aircraft_type
+        - top_tails
+    FaultMessageDto:
+      type: object
+      properties:
+        id:
+          type: number
+          example: 5551234567
+        label:
+          type: string
+          example: H1
+          nullable: true
+        text:
+          type: string
+          nullable: true
+        source_type:
+          type: string
+          example: vdl
+          nullable: true
+        link_direction:
+          type: string
+          example: downlink
+          nullable: true
+        station_ident:
+          type: string
+          example: KE-KCLT1
+          nullable: true
+        received_at:
+          type: string
+          example: '2026-12-07T21:14:05.000Z'
+          nullable: true
+      required:
+        - id
+    FaultDetailDto:
+      type: object
+      properties:
+        v:
+          type: number
+          example: 1
+          description: Shape version.
+        id:
+          type: number
+          example: 812345
+        flight_id:
+          type: number
+          example: 98765432
+          description: Airframes flight id.
+        airframe_id:
+          type: number
+          example: 123456
+          nullable: true
+        message_id:
+          type: number
+          example: 5551234567
+          nullable: true
+          description: First message that carried the fault.
+        message_ids:
+          example: *ref_85
+          description: >-
+            Every message that carried the fault, oldest first (at most 50): the live warning,
+            copies from other ground stations and the post-flight report. Open them at
+            /messages/:id.
+          type: array
+          items:
+            type: number
+        icao:
+          type: string
+          example: A0D6C2
+          nullable: true
+        tail:
+          type: string
+          example: N562UW
+          nullable: true
+        flight:
+          type: string
+          example: AAL792
+          nullable: true
+        aircraft_type:
+          type: string
+          example: A321
+          nullable: true
+        departure:
+          type: string
+          example: KCLT
+          nullable: true
+        destination:
+          type: string
+          example: KPHX
+          nullable: true
+        source:
+          type: string
+          enum: *ref_86
+          example: airbus_cfds
+        report:
+          type: string
+          enum: *ref_87
+          example: live
+          description: >-
+            live: sent when it happened. post_flight: listed in the report sent after landing (often
+            the only copy of faults that happened out of radio coverage).
+        kind:
+          type: string
+          enum: *ref_88
+          example: warning
+        code:
+          type: string
+          example: '3410'
+          nullable: true
+        ata:
+          type: string
+          example: 34-10-00
+          nullable: true
+        ata_chapter:
+          type: string
+          example: '34'
+          nullable: true
+        ata_chapter_name:
+          type: string
+          example: Navigation
+          nullable: true
+        ata_system:
+          type: string
+          example: '3410'
+          nullable: true
+        description:
+          type: string
+          example: NAV ADR 2 FAULT
+        reported_by:
+          example: *ref_89
+          type: array
+          items:
+            type: string
+        flight_phase:
+          type: number
+          example: 6
+          nullable: true
+        flight_phase_name:
+          type: string
+          example: Cruise
+          nullable: true
+        occurred_at:
+          type: string
+          example: '2026-12-07T21:14:00.000Z'
+        first_seen_at:
+          type: string
+          example: '2026-12-07T21:14:05.000Z'
+        last_seen_at:
+          type: string
+          example: '2026-12-07T23:41:12.000Z'
+        seen_count:
+          type: number
+          example: 2
+        flight_info:
+          type: object
+          nullable: true
+          description: 'The flight: id, flight, status, airports and actual times.'
+        messages:
+          description: The messages that carried the fault (the evidence).
+          type: array
+          items:
+            $ref: '#/components/schemas/FaultMessageDto'
+      required:
+        - v
+        - id
+        - flight_id
+        - message_ids
+        - source
+        - report
+        - kind
+        - description
+        - reported_by
+        - occurred_at
+        - first_seen_at
+        - last_seen_at
+        - seen_count
+        - messages
+    FlightFaultsDto:
+      type: object
+      properties:
+        flight_id:
+          type: number
+          example: 98765432
+        count:
+          type: number
+          example: 13
+        by_kind:
+          type: object
+          example:
+            warning: 9
+            failure: 4
+        faults:
+          description: Oldest first.
+          type: array
+          items:
+            $ref: '#/components/schemas/FaultDto'
+      required:
+        - flight_id
+        - count
+        - by_kind
+        - faults
+    MessageFaultsDto:
+      type: object
+      properties:
+        message_id:
+          type: number
+          example: 5551234567
+        faults:
+          type: array
+          items:
+            $ref: '#/components/schemas/FaultDto'
+      required:
+        - message_id
+        - faults
     AtcFacilityActivityDto:
       type: object
       properties:
@@ -11743,7 +12780,7 @@ components:
           example: airport:KSFO
         type:
           type: string
-          enum: &ref_81
+          enum: &ref_90
             - airport
             - artcc
             - tracon
@@ -11822,14 +12859,14 @@ components:
           allOf:
             - $ref: '#/components/schemas/AtcFacilityActivityDto'
         sources:
-          example: &ref_83
+          example: &ref_92
             - faa_nasr
           type: array
           items:
             type: string
         status:
           type: string
-          enum: &ref_84
+          enum: &ref_93
             - active
             - retired
           example: active
@@ -11890,7 +12927,7 @@ components:
           example: airport:KSFO
         type:
           type: string
-          enum: *ref_81
+          enum: *ref_90
           example: airport
         ident:
           type: string
@@ -12041,7 +13078,7 @@ components:
           example: AM
         service:
           type: string
-          enum: &ref_82
+          enum: &ref_91
             - TWR
             - APP
             - DEP
@@ -12068,7 +13105,7 @@ components:
             - CTAF
           items:
             type: string
-            enum: *ref_82
+            enum: *ref_91
         serviceRaw:
           description: Uses as published by the source (FAA FREQ_USE, OurAirports type).
           example:
@@ -12228,7 +13265,7 @@ components:
           example: airport:KSFO
         type:
           type: string
-          enum: *ref_81
+          enum: *ref_90
           example: airport
         ident:
           type: string
@@ -12299,13 +13336,13 @@ components:
           allOf:
             - $ref: '#/components/schemas/AtcFacilityActivityDto'
         sources:
-          example: *ref_83
+          example: *ref_92
           type: array
           items:
             type: string
         status:
           type: string
-          enum: *ref_84
+          enum: *ref_93
           example: active
         firstSeen:
           type: string
