@@ -1,37 +1,44 @@
 ---
 sidebar_position: 1
+title: The aggregator
+description: How Airframes receives feeds - the ingests on feed.airframes.io, the QUIC feed gateway, deduplication, stations, aircraft and flights.
 ---
 
-# Aggregator
+# The aggregator
 
-For most [Airframes](https://airframes.io) users and feeders, the aggregation service is a black box that their data is sent to and things magically happen to that data.
+For most feeders the aggregator is a black box: messages go in at `feed.airframes.io` and show up on the website seconds later. This page opens the box.
 
-But a lot more is going on behind the scenes than you would think. The aggregator is just one of many services that are running in the backend infrastructure.
+## Where data comes in
 
-## How data flows in
+| Path | What arrives |
+|------|--------------|
+| **Per-mode ingests** on `feed.airframes.io` | One port per decoder format: acarsdec (UDP 5550), dumpvdl2 (UDP 5552, TCP 5553), vdlm2dec (UDP 5555), dumphfdl (TCP 5556), JAERO (UDP 5571 and 5561), iridium-toolkit (TCP 5590), AIS-catcher (HTTP 5599), raw AIS NMEA (UDP 5597), radiosonde_auto_rx (UDP 5573). The full list is in the [Ingest reference](/docs/feeding/ingest). |
+| **The QUIC feed gateway** (port 5580) | Every xng feed on one encrypted connection, with per-feed health. Modes with no port of their own (STD-C, SARSAT, NAVTEX, APRS, pagers, mesh) arrive only this way. |
+| **The ATC ingest** | Live airband audio from xng, on its own path (see [ATC](#atc-audio)). |
+| **The MQTT broker** | Radiosonde reports, in preview. |
+| **Open data importers** | Ships from national AIS services and balloons from [SondeHub](https://sondehub.org), stored beside what feeders send. |
 
-Feeders send decoded ACARS messages to the aggregator at `feed.airframes.io` on specific **ports**, each corresponding to a data type and protocol:
+All connections go out from the station; a feeder never opens a port on their router.
 
-| Port | Data Type | Protocol |
-|------|-----------|----------|
-| 5550 | VHF ACARS | UDP |
-| 5552 | VDL2 | UDP |
-| 5553 | VDL2 | TCP |
-| 5556 | HFDL | TCP |
+## What an ingest does
 
-## Ingests
+Each ingest reads one format and:
 
-The aggregator is composed of **ingests**, and each ingest is responsible for handling a specific type of data from a specific source in a specific format. Each ingest:
+1. **Parses** the decoder's output, and rejects what belongs on another port (it is counted, so a wrong port shows up in the station's stats).
+2. **Finds the station** by its station UUID, else by its ident, and creates it on first contact so it can be [claimed](/docs/feeding/your-station).
+3. **Drops copies.** The same message is often heard by several stations; it is stored once, with every station that heard it.
+4. **Finds the aircraft and the flight**: the airframe by registration and ICAO address, the airline, and the flight it belongs to, starting a new flight (or the next leg of a through flight) when the evidence says one has begun.
+5. **Joins multi-block messages** whose blocks arrived separately, often at different stations.
+6. **Stores** the message in the Airframes Standard Format (ASF), one shape for every mode, and announces it to the rest of the platform.
 
-1. Receives raw decoded messages from feeders
-2. Validates and deduplicates the data (the same aircraft message may be received by multiple feeders)
-3. Enriches the data with aircraft, airline, and flight information
-4. Transforms the data into a common format called the **Airframes Standard Format** (or **ASF**)
+## The Airframes Standard Format (ASF)
 
-## Airframes Standard Format (ASF)
+ASF is the shape every message takes inside Airframes, whatever decoder or link it came from. Because of it, the services after the aggregator (decoding, search, maps, streaming) don't need to know anything about acarsdec, dumpvdl2 or xng: a VDL2 message and an Iridium message look the same to them.
 
-The ASF is the internal representation used across all Airframes backend services. Once data is in ASF, any service in the infrastructure can process it without needing to understand the specifics of each decoder or transmission medium. This abstraction is what allows Airframes to support VHF ACARS, VDL2, HFDL, and SATCOM data through a unified pipeline.
+## ATC audio
+
+Airband audio takes its own path. xng sends each frequency's audio, signed in, to the ATC ingest; listeners get it from nearby edge servers on [atc.airframes.io](https://atc.airframes.io), Desktop and Mobile. Each call is also recorded (silence trimmed, empty transmissions dropped) and transcribed, which powers earlier calls, likes and highlights. See [ATC](/docs/platform/atc).
 
 ## What happens next
 
-Once in the ASF, the data is sent to the **[Notification System](/docs/backend/notifications)** that alerts other services in the infrastructure about the new data. These services handle tasks like message text decoding, flight tracking, storage, and real-time delivery to the web application.
+Once a message is stored, the [decoding and delivery](/docs/backend/notifications) services take over.

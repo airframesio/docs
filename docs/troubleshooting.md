@@ -50,9 +50,21 @@ Sessions that share an SDR must fit in one capture. xng says so and stops. Move 
 
 The radio delivers fewer samples than asked: usually too many radios on one USB bus, a weak power supply, or a slow CPU. `GET /api/radios` shows `dropped_samples` and USB `overflows` per radio and CPU per mode. Spread radios across USB buses, use a powered hub, or lower the sample rate.
 
+### xng's QUIC feed won't connect
+
+Since xng 0.35.2, xng feeds over QUIC on port 5580 and falls back to TLS over TCP on the same port, then to the per-mode ports, so ACARS, VDL2, HFDL, Aero, Iridium, AIS and sondes keep flowing. STD-C and the other QUIC-only modes wait for the connection. Check that outbound UDP and TCP 5580 are allowed, that the clock is right (TLS fails on a wrong clock), and run `xng airframes ingests` to see how each mode would be sent.
+
 ### Feeds go to the wrong station
 
 Each mode needs its own ident (`auto-suffix = true` does it). If you renamed a station on the website and its feed split, set the station's UUID in the station file (`station-uuid`); see [Feeding Airframes from xng](/docs/xng/feeding#station-uuids).
+
+### Balloons don't show up
+
+Sondes are heard only around launch times (usually 00 and 12 UTC, plus a climb of about 90 minutes) and only from sites within range. Check which types your nearest sites fly: xng 0.35.1 and newer decode the common types; older versions decode only the RS41. LMS6-1680 sondes need an L-band antenna and LNA, not a 400 MHz antenna.
+
+### My ATC frequency isn't on atc.airframes.io
+
+The feed has to be signed in (`xng atc login`) and its channels must match the Airframes ATC catalog: the xng log says `accepted as fd_...` for each frequency it matched. Unmatched frequencies are still heard locally on xng's `/airband` page. See [ATC audio](/docs/feeding/atc).
 
 ## SDR and Hardware
 
@@ -94,7 +106,7 @@ Each mode needs its own ident (`auto-suffix = true` does it). If you renamed a s
 **Solutions:**
 - **Antenna placement:** Move your antenna outdoors and as high as possible. Even a few feet of elevation makes a significant difference for VHF
 - **Gain adjustment:** Try different gain values. Too high causes overload near strong transmitters; too low misses weak signals. Start around 40 dB and adjust
-- **FM interference:** If you have strong FM broadcast towers nearby, add a [Nooelec Flamingo+ FM notch filter](/docs/hardware#filters--lnas)
+- **FM interference:** If you have strong FM broadcast towers nearby, add a [Nooelec Flamingo+ FM notch filter](/docs/hardware#filters-and-lnas)
 - **Cable quality:** Use quality coaxial cable (RG-6 or LMR-240) and keep runs as short as practical. Every 10 feet of cheap cable loses signal
 - **Check frequencies:** Make sure you're monitoring frequencies active in your region. See the frequency tables in the individual decoder guides
 
@@ -121,7 +133,7 @@ Each mode needs its own ident (`auto-suffix = true` does it). If you renamed a s
 ### Messages not appearing on Airframes
 
 **Possible causes:**
-- **Firewall:** Ensure outbound UDP (ports 5550, 5552, 5556) and TCP (ports 5553, 5556) to `feed.airframes.io` are not blocked
+- **Firewall:** Allow outbound traffic to `feed.airframes.io`: UDP and TCP 5580 for xng's QUIC feed, and the port of each decoder you run (UDP 5550, 5552, 5555, 5561, 5571, 5573, 5597; TCP 5553, 5556, 5590; HTTP 5599). ATC audio also needs `atc-ingest.airframes.io` port 4433 (UDP and TCP). The full list is in the [Ingest reference](/docs/feeding/ingest)
 - **Wrong output configuration:** Verify the `--output` or `-j` flag matches the [Airframes ingest endpoints](/docs/feeding/ingest)
 - **Station ID missing:** Some ingests require a station ID. Make sure `-i` or `--station-id` is set
 - **JSON output not enabled:** For acarsdec, make sure `-o 4` is included (enables JSON output)

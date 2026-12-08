@@ -7,12 +7,12 @@ description: xng is the Airframes decoder - one native program for ACARS, VDL2, 
 
 # xng
 
-**xng** is the Airframes decoder: one native program that decodes the whole aviation and maritime radio stack, and many other modes, from every SDR on your station, and feeds each one to Airframes. It replaces acarsdec, vdlm2dec, dumpvdl2, dumphfdl, JAERO, Scytale-C, gr-iridium, iridium-toolkit, AIS-catcher and dump1090 with decoders that share one capture, one message model, one set of outputs and one dashboard.
+**xng** is the Airframes decoder: one native program that decodes the whole aviation and maritime radio stack, and many other modes, from every SDR on your station, and feeds each one to Airframes. It replaces acarsdec, vdlm2dec, dumpvdl2, dumphfdl, JAERO, Scytale-C, gr-iridium, iridium-toolkit, AIS-catcher, radiosonde_auto_rx and dump1090 with decoders that share one capture, one message model, one set of outputs and one dashboard.
 
 It is open source (MIT or Apache-2.0), written in Rust, and runs on Linux (x86-64, arm64, armhf), macOS (Apple Silicon) and Windows. Source and releases: [github.com/airframesio/xng](https://github.com/airframesio/xng). Mode-by-mode comparisons with the established decoders: [xng.airframes.io](https://xng.airframes.io).
 
 <div className="af-cards">
-  <a className="af-card" href="/docs/xng/install"><strong>Install</strong><span>Packages for Debian, Ubuntu and Pi OS, tarballs, macOS, Windows and Docker.</span></a>
+  <a className="af-card" href="/docs/xng/install"><strong>Install</strong><span>Packages for Debian, Ubuntu and Pi OS, tarballs, macOS, Windows, Docker, and the desktop app.</span></a>
   <a className="af-card" href="/docs/xng/first-steps"><strong>First steps</strong><span>Find your radios, scan for signals, qualify a site, watch it live.</span></a>
   <a className="af-card" href="/docs/xng/station-file"><strong>Station file</strong><span>Every radio and mode in one file; several modes on one radio.</span></a>
   <a className="af-card" href="/docs/xng/feeding"><strong>Feeding Airframes</strong><span>Per-mode ingests, the QUIC feed, station names and UUIDs.</span></a>
@@ -45,7 +45,7 @@ On shared off-air benchmark captures xng **beats dumpvdl2 on VDL2** (44 frames t
 | Iridium | `iridium` | 1616–1626.5 MHz | [Fed](/docs/feeding/iridium) |
 | AIS | `ais` | 156–162 MHz | [Fed](/docs/feeding/ais) |
 | Airband voice | `airband` | 118–137 MHz (any AM/NFM voice) | [ATC network](/docs/feeding/atc) |
-| Radiosondes (RS41) | `sonde` | 400–406 MHz | [Fed](/docs/feeding/radiosondes) |
+| Radiosondes (Vaisala, Graw, Meteomodem, InterMet, Lockheed Martin, Meisei and more) | `sonde` | 400–406 MHz, 1680 MHz | [Fed](/docs/feeding/radiosondes) |
 | SARSAT 406, DSC, NAVTEX, VDES | `sarsat`, `dsc`, `navtex`, `vdes` | various | [Over QUIC](/docs/feeding/other-modes) |
 | APRS, ADS-L, POCSAG, FLEX, Meshtastic, MeshCore | `aprs`, `ads-l`, `pocsag`, `flex`, `meshtastic`, `meshcore` | various | [Over QUIC](/docs/feeding/other-modes) |
 | ATCS, EOT/HOT (rail), DME/TACAN | `atcs`, `eot`, `dme` | various | [Over QUIC](/docs/feeding/other-modes) |

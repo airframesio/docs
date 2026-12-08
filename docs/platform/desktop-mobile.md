@@ -26,8 +26,9 @@ The apps aren't in the App Store or Google Play yet. On Android the app checks f
 
 - **Live map**: up to 15,000 aircraft plus ships and weather balloons, drawn at their real size. Light, dark, streets, satellite and terrain maps. **Track** mode follows one aircraft. Map settings are remembered.
 - **Messages**: decoded ACARS, VDL2, HFDL and SATCOM with flight events, positions, loadsheets, gates and ETAs, searchable as they arrive, with the same search as the [web app](/docs/using-airframes#messages).
-- **Flights**: status and times, the event timeline, track and route ahead, legs and who heard it. Open any flight in its own window.
-- **ATC**: tower, ground and approach audio with captions from the feeder or from a speech model on your device. Scan a whole airport at once, and get alerts on guard and emergency words. See [ATC](/docs/platform/atc).
+- **Flights**: status and times, the event timeline, track and route ahead, route plans and their changes, faults, legs and who heard it. Open any flight in its own window.
+- **ATC**: tower, ground and approach audio with captions from the feeder or from a speech model on your device. Scan a whole airport at once, get alerts on guard and emergency words, and like calls to keep them (they appear under **Liked calls**, shared with the ATC site). See [ATC](/docs/platform/atc).
+- **Faults**: the fault history of every aircraft and the faults on each flight, searchable by ATA chapter, type, airport and text, with the messages that reported them. See [aircraft faults](/docs/platform/decoded-data#aircraft-faults).
 - **Airport boards and charts**: departures and arrivals for any airport, with gates and delays, plus the airport diagram and charts.
 - **Watchlist and notifications**: watch a flight number or tail and get a notification when it shows up live and when it leaves the feed. The Apple Watch app shows your watched flights with route, altitude and speed.
 - **Search everything** from the keyboard (`⌘K` on a Mac): flights, aircraft by tail or ICAO address, stations, airports, pages and actions.

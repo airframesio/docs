@@ -13,26 +13,40 @@ Releases are on [GitHub](https://github.com/airframesio/xng/releases/latest), ea
 The `.deb` packages pull in the runtime libraries (SoapySDR and its RTL-SDR module, Airspy). Pick the one for your CPU: `amd64`, `arm64` (64-bit Pi OS, Pi 3 and newer), or `armhf` (32-bit Pi OS, Pi 2 and newer).
 
 ```bash
-wget https://github.com/airframesio/xng/releases/download/v0.35.0/xng-0.35.0-arm64.deb
-sudo apt install ./xng-0.35.0-arm64.deb
+wget https://github.com/airframesio/xng/releases/download/v0.35.2/xng-0.35.2-arm64.deb
+sudo apt install ./xng-0.35.2-arm64.deb
 xng --version
 ```
 
 The Linux builds run on Ubuntu 22.04+, Debian 12+ and Pi OS Bookworm. The armhf build has no local speech-to-text for airband (use a Whisper server with `--whisper-url`).
 
-Tarballs (`xng-v0.35.0-x86_64-unknown-linux-gnu.tar.gz` and others) hold just the binary: copy it to `/usr/local/bin` and install `libsoapysdr` (plus `soapysdr-module-rtlsdr`, `libairspy`, `libairspyhf` as needed) yourself.
+Tarballs (`xng-v0.35.2-x86_64-unknown-linux-gnu.tar.gz` and others) hold just the binary: copy it to `/usr/local/bin` and install `libsoapysdr` (plus `soapysdr-module-rtlsdr`, `libairspy`, `libairspyhf` as needed) yourself.
 
 ## macOS (Apple Silicon)
 
 ```bash
 brew install soapysdr soapyrtlsdr airspy airspyhf
-tar xzf xng-v0.35.0-aarch64-apple-darwin.tar.gz
-sudo cp xng-v0.35.0-aarch64-apple-darwin/xng /usr/local/bin/
+tar xzf xng-v0.35.2-aarch64-apple-darwin.tar.gz
+sudo cp xng-v0.35.2-aarch64-apple-darwin/xng /usr/local/bin/
 ```
 
 ## Windows
 
 Unzip the `x86_64-pc-windows-msvc` release. To use a radio, install [PothosSDR](https://downloads.myriadrf.org/builds/PothosSDR/), which provides SoapySDR with RTL-SDR, Airspy, HackRF and SDRplay modules; an RTL-SDR also needs the WinUSB driver (install it with Zadig). Without PothosSDR, `xng.exe` still runs and decodes recordings.
+
+## Desktop app
+
+**XNG desktop** is xng with a window, for macOS (Apple Silicon), Windows and Linux (x86-64 and arm64): pick a radio or an IQ recording, pick a signal, and watch a live map, the message stream, a spectrum and per-channel statistics. It runs the same decoders as the command line, so it decodes exactly what `xng listen` does. Installers are on each [release](https://github.com/airframesio/xng/releases/latest):
+
+| Platform | File | Radios |
+|---|---|---|
+| macOS | `xng-desktop-<version>-aarch64-apple-darwin.dmg` | SoapySDR, Airspy and Airspy HF+ (`brew install soapysdr airspy airspyhf`) |
+| Windows | `xng-desktop-<version>-x86_64-pc-windows-msvc.exe` | Install [PothosSDR](https://downloads.myriadrf.org/builds/PothosSDR/) first; RTL-SDRs also need the WinUSB driver (Zadig) |
+| Debian, Ubuntu | `xng-desktop-<version>-x86_64-unknown-linux-gnu.deb`, `-aarch64-` for arm64 | SoapySDR, Airspy and Airspy HF+ |
+
+The Debian package is `xng-desktop`, so it installs beside the command-line `xng` package. The Windows installer isn't code-signed yet: choose **More info**, then **Run anyway**. Without a radio library the app still opens and decodes recordings.
+
+For a station that feeds Airframes around the clock, use the command line as a service ([station file](/docs/xng/station-file)), the [installer](/docs/feeding/installer) or [Airwaves OS](/docs/aros/introduction).
 
 ## Docker
 

@@ -34,7 +34,7 @@ Modes with nothing to collect stay local: VOR, ILS and time stations (`vor`, `il
 
 ## Feed them
 
-Turn on QUIC in the station file and give each session its mode:
+With xng 0.35.2 or newer the QUIC feed is on by default, so a session with the mode is all it takes:
 
 ```toml
 station-id = "XX-KSEA"
@@ -42,7 +42,7 @@ station-id = "XX-KSEA"
 [outputs.airframes]
 enabled = true
 auto-suffix = true
-transport = "quic"
+# transport = "quic" is the default since xng 0.35.2; set it on older versions
 
 [[session]]
 sdr = "driver=rtlsdr,serial=00000003"

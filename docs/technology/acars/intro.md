@@ -50,7 +50,7 @@ You don't need to monitor all frequencies. Start with 129.125 and 131.550 — th
 
 ## Receiving ACARS
 
-VHF ACARS is the easiest entry point for hobbyists. A basic [RTL-SDR dongle](/docs/hardware), a VHF antenna, and the [acarsdec](/docs/decoders/install-acarsdec) decoder are all you need to start receiving and decoding live ACARS messages in your area. Once decoded, you can [feed the data to Airframes](/docs/feeding/what) to contribute to the global network.
+VHF ACARS is the easiest entry point for hobbyists. A basic [RTL-SDR dongle](/docs/hardware), a VHF antenna, and a decoder ([xng](/docs/xng) or [acarsdec](/docs/decoders/install-acarsdec)) are all you need to start receiving and decoding live ACARS messages in your area. Once decoded, you can [feed the data to Airframes](/docs/feeding/what) to contribute to the global network.
 
 ### Quick Start
 

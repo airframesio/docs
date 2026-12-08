@@ -26,7 +26,7 @@ jsonl = "/var/log/xng/messages.jsonl"
 [outputs.airframes]
 enabled = true
 auto-suffix = true             # XX-KSEA-ACARS, XX-KSEA-VDL2, XX-KSEA-AIS, ...
-transport = "quic"             # one connection for every feed (optional)
+# transport = "ports"         # QUIC is the default; "ports" goes back to one socket per mode
 
 [[session]]
 sdr = "driver=rtlsdr,serial=00000001"

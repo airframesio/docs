@@ -1304,7 +1304,7 @@ paths:
           in: query
           description: west,south,east,north in degrees.
           schema:
-            example: -123,37,-121,38.5
+            example: '-123,37,-121,38.5'
             type: string
         - name: kind
           required: false
@@ -1488,7 +1488,7 @@ paths:
           required: true
           in: query
           schema:
-            example: -90,40,-82,46
+            example: '-90,40,-82,46'
             type: string
         - name: limit
           required: false
@@ -4893,7 +4893,7 @@ paths:
             Area as minLon,minLat,maxLon,maxLat in decimal degrees. A box crossing 180 has minLon
             greater than maxLon.
           schema:
-            example: -125,24,-66,50
+            example: '-125,24,-66,50'
         - name: hours
           required: false
           in: query
@@ -5576,7 +5576,7 @@ paths:
           in: query
           description: minLon,minLat,maxLon,maxLat.
           schema:
-            example: -123,37,-121.5,38.2
+            example: '-123,37,-121.5,38.2'
         - name: radius_nm
           required: false
           in: query
@@ -5727,7 +5727,7 @@ paths:
           in: query
           description: minLon,minLat,maxLon,maxLat.
           schema:
-            example: -123,37,-121.5,38.2
+            example: '-123,37,-121.5,38.2'
         - name: radius_nm
           required: false
           in: query
@@ -6204,6 +6204,67 @@ paths:
         '429': *ref_1
       security: *ref_64
       summary: ATC calls you liked
+      tags: *ref_65
+  /v1/atc/transmissions/highlights:
+    get:
+      description: >-
+        Stored calls of the last hours, most interesting first. A call is interesting when listeners
+        liked it, when what was said names an emergency (MAYDAY, PAN PAN, squawk 7700, ...),
+        something unusual (bird strike, laser, wind shear, engine trouble, a diversion, ...) or a
+        go-around, when someone talks on guard (121.5 / 243.0), or when staff labeled it clear with
+        good audio. Interest fades with age; at most 3 calls per frequency. Calls labeled or
+        screened as no speech, carrier or broadcast are left out unless liked. The ranking is worked
+        out once a minute. Each item adds `highlight` (`{ score, reasons }`; reasons from emergency,
+        unusual, go_around, guard, liked, clear_audio). `{ id, frequencyId, frequencyName,
+        facilityId, feedId, startedAt, audioOffsetMs, durationMs, likes, liked, kept,
+        audioExpiresAt, audioUrl, transcript }`. `audioUrl` is an Ogg Opus file, valid for an hour,
+        null once the audio expired. `liked` is null when signed out. `transcript` (`{ text,
+        callsigns, source }`) is filled for paid plans only. Here `transcript.source` may also be
+        `screening` (speech model text when no listener or feeder transcript exists).
+      operationId: highlights
+      parameters:
+        - name: reason
+          required: false
+          in: query
+          description: Only calls highlighted for this reason.
+          schema:
+            enum:
+              - emergency
+              - unusual
+              - go_around
+              - guard
+              - liked
+              - clear_audio
+            type: string
+        - name: region
+          required: false
+          in: query
+          description: Only calls in the US, Europe or the rest of the world.
+          schema:
+            enum:
+              - us
+              - eu
+              - row
+            type: string
+        - name: limit
+          required: false
+          in: query
+          description: 1 to 50. Default 20.
+          schema:
+            example: '20'
+        - name: hours
+          required: false
+          in: query
+          description: How far back, 1 to 168 hours. Default 24.
+          schema:
+            example: '24'
+      responses:
+        '200':
+          description: '`{ data: [transmission + highlight], hours }`'
+        '401': *ref_6
+        '429': *ref_1
+      security: *ref_64
+      summary: 'Highlights: the most interesting recent ATC calls'
       tags: *ref_65
   /v1/atc/transmissions/{id}:
     get:

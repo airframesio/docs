@@ -46,4 +46,4 @@ VDL2 operates on dedicated channels within the aviation VHF band. The Common Sig
 
 VDL2 reception uses the same VHF antenna and RTL-SDR hardware as POA ACARS. The recommended decoder is [dumpvdl2](/docs/decoders/install-dumpvdl2), which can decode multiple VDL2 channels simultaneously. VDL2 typically produces a higher volume of messages than POA, especially near busy airports.
 
-See the [dumpvdl2 installation guide](/docs/decoders/install-dumpvdl2) for complete setup instructions including feeding to Airframes.
+See [VDL2](/docs/feeding/vdl2) for feeding it to Airframes with xng or dumpvdl2, or the [dumpvdl2 installation guide](/docs/decoders/install-dumpvdl2) for a dumpvdl2 setup from scratch.

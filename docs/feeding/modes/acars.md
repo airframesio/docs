@@ -39,6 +39,10 @@ Every one of these is decoded on Airframes from the raw text you send, so even a
 
 One RTL-SDR covers about 2 MHz, so the channels it decodes must fit in a 2 MHz window. An Airspy covers 6 to 10 MHz and can run ACARS and VDL2 at the same time with xng.
 
+:::tip Shopping list
+[Orange SDR](https://www.amazon.com/dp/B09NJWMY56?tag=airframes05-20) or [RTL-SDR Blog V4](https://www.amazon.com/dp/B0CD745394?tag=airframes05-20), a [Tram 1411 discone](https://www.amazon.com/dp/B00QVNI1V0?tag=airframes05-20) or a homemade quarter-wave, and a [Flamingo+ FM filter](https://www.amazon.com/dp/B07XKY8YKB?tag=airframes05-20) if FM broadcast towers are near. More in [Hardware](/docs/hardware#shopping-lists-by-mode).
+:::
+
 ## Frequencies
 
 | Region | Main channels (MHz) |

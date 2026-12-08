@@ -12,11 +12,11 @@ From an empty desk to feeding Airframes in under an hour.
 
 | | Start with | Notes |
 |---|---|---|
-| **Radio** | An RTL-SDR Blog V4 (about $40) | Not a 1090 MHz ADS-B dongle: those filter out VHF. One per mode is simplest; an Airspy can carry two |
-| **Antenna** | A VHF airband antenna, or a homemade quarter-wave ground plane | Height and a clear view matter more than anything else |
-| **Computer** | Raspberry Pi 4 or 5, or any mini PC or Linux machine | A Pi 3 handles one or two radios |
+| **Radio** | An [RTL-SDR Blog V4](https://www.amazon.com/RTL-SDR-Blog-RTL2832U-Software-Defined/dp/B0CD745394?tag=airframes05-20) (about $40) or the [Orange SDR](https://www.amazon.com/ADSBexchange-com-Orange-R860-RTL2832U-TCXO/dp/B09NJWMY56?tag=airframes05-20) | Not a 1090 MHz ADS-B dongle: those filter out VHF. One per mode is simplest; an Airspy can carry two |
+| **Antenna** | A VHF antenna such as a [discone](https://www.amazon.com/Tram-1411-Discone-Scanner-Antenna/dp/B00QVNI1V0?tag=airframes05-20), or a homemade quarter-wave ground plane | Height and a clear view matter more than anything else |
+| **Computer** | [Raspberry Pi 5](https://www.amazon.com/dp/B0CK2FCG1K?tag=airframes05-20) or 4 with a [proper power supply](https://www.amazon.com/Raspberry-Pi-Official-Power-Supply/dp/B0HJPK4Z77?tag=airframes05-20), or any mini PC or Linux machine | A Pi 3 handles one or two radios |
 
-[Hardware](/docs/hardware) has more, including HF, satellite and AIS setups.
+[Hardware](/docs/hardware) has more, with a [shopping list for every mode](/docs/hardware#shopping-lists-by-mode): HF, satellite, AIS, ATC and balloons.
 
 ## 2. Pick a way to set it up
 

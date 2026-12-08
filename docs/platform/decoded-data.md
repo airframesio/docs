@@ -14,14 +14,15 @@ The same decoders are open source: [acars-decoder-typescript](https://github.com
 
 | Event | What it is | Comes from |
 |-------|------------|------------|
-| **OUT, OFF, ON, IN** | Gate departure, takeoff, landing, gate arrival | OOOI reports in dozens of airline layouts |
+| **OUT, OFF, ON, IN** | Gate departure, takeoff, landing, gate arrival, often with fuel on board, door, parking brake, engine start and APU details | OOOI reports in dozens of airline layouts |
 | **ETA, ETD, STD, STA** | Estimated and scheduled times | ETA reports, dispatch releases, delay summaries, clearances |
 | **POS** | A position, with altitude and often wind, temperature, speed, fuel and ETA | Position reports, ADS-C, weather observations |
 | **GTAS** | Gate, stand or parking position, terminal and baggage belt | Gate uplinks, pre-departure clearances, crew messages |
 | **LOADSHEET** | Weights and balance: passengers, zero-fuel, takeoff and landing weights | IATA loadsheets (final and preliminary), crew acceptances |
 | **MAINT, WRN, FLR** | Maintenance faults with ATA chapter, warnings and failures | Boeing, Airbus and Bombardier fault reports, including the Airbus post-flight report. See [aircraft faults](#aircraft-faults) |
 | **DIVERT** | The flight is heading to an airport other than its destination (a diversion, or a return to its departure airport) | Progress and ETA reports naming the new airport |
-| **ENGT, ENGX, APU, PERF** | Engine trend and exceedances, APU starts and hours, performance snapshots | Maintenance and engine reports |
+| **ENGT, ENGX, APU, PERF** | Engine trend and exceedances, APU starts and hours, engine reports, performance snapshots, takeoff data (runway, V1, VR, V2) | Maintenance and engine reports, FMS takeoff data uplinks |
+| **PWI** | Winds the airline sent to the FMS for climb, cruise and descent | ARINC 702 wind uplinks |
 | **LOGON, CPDLC_CONNECT, CLEARANCE, HANDOFF** | Datalink logons, controller clearances (level, route, speed, squawk), frequency handoffs | CPDLC over ACARS (FANS-1/A) and VDL2 ATN |
 | **DCL** | Departure clearance | FANS departure clearances and free-text PDCs |
 | **ROUTE** | A new version of the flight's route | See [route plans](#route-plans) |
@@ -87,7 +88,7 @@ Controller-pilot datalink messages are decoded into readable text: FANS-1/A CPDL
 
 ## Weather observations
 
-Many airliners report winds, temperature and sometimes humidity and turbulence as they fly: AMDAR-style ACMS reports, climb and descent reports, and weather track reports. Airframes stores each observation with its position, altitude and time (around 450,000 a day), and adds the positions to the flight's track. Feeding ACARS, VDL2, HFDL or SATCOM is enough; see [Weather observations](/docs/feeding/weather-observations).
+Many airliners report winds, temperature and sometimes humidity and turbulence as they fly: AMDAR-style Boeing and Airbus ACMS reports, climb and descent reports, and weather track reports. Airframes stores each observation with its position, altitude and time (around 450,000 a day), and adds the positions to the flight's track. Feeding ACARS, VDL2, HFDL or SATCOM is enough; see [Weather observations](/docs/feeding/weather-observations).
 
 ## Military missions
 

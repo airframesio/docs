@@ -6,9 +6,11 @@ description: How xng feeds Airframes - per-mode ingests and formats, the QUIC fe
 
 # Feeding Airframes from xng
 
-xng feeds each mode to Airframes in the format that mode's ingest reads, so Airframes treats xng exactly like the decoder it replaces. On the command line, `--feed-airframes --station-id <ident>` does it for whatever mode you run. In a [station file](/docs/xng/station-file), the `[outputs.airframes]` block does it for every session.
+xng feeds each mode to Airframes in the format that mode's ingest reads, so Airframes treats xng exactly like the decoder it replaces. Since **xng 0.35.2** every feed goes over one [QUIC connection](#one-connection-for-every-feed-quic) by default, with the per-mode ports below as the fallback. On the command line, `--feed-airframes --station-id <ident>` does it for whatever mode you run. In a [station file](/docs/xng/station-file), the `[outputs.airframes]` block does it for every session.
 
 ## Per-mode ingests
+
+These are the ports xng falls back to when the QUIC connection is down, and the only path with `transport = "ports"`.
 
 | Mode | Ingest on `feed.airframes.io` | Format |
 |---|---|---|
@@ -47,19 +49,13 @@ xng keeps one UUID per station in `station-uuids.json` (in `XNG_STATE_DIR`, else
 
 ## One connection for every feed (QUIC)
 
-```toml
-[outputs.airframes]
-enabled = true
-auto-suffix = true
-transport = "quic"
-```
-
-or `--airframes-transport quic` on the command line. Every feed then travels as its own stream on one connection to the Airframes feed gateway at `feed.airframes.io:5580`, with TLS over TCP on the same port when UDP is blocked.
+This is the default since xng 0.35.2: you don't need to set anything. Every feed travels as its own stream on one connection to the Airframes feed gateway at `feed.airframes.io:5580`, with TLS over TCP on the same port when UDP is blocked.
 
 - **Per-feed health.** The gateway sees each feed's state and last message, measures the link's round trip (and each direction when your clock is NTP-synced), and can ask xng read-only diagnostics (`status`, `clock`, `net`).
 - **Falls back when it can.** Until the gateway accepts a feed, and whenever the connection is down, modes that have a per-port ingest (ACARS, VDL2, HFDL, Aero, Iridium, AIS, sondes) go there instead. Modes that only the gateway takes, such as STD-C, wait for the connection; what they decode while it is down is not sent.
 - **Every mode.** When xng connects, the gateway lists the modes it takes. xng sends every listed mode, in its native Airframes format where one exists, else in xng's own. New modes start flowing as Airframes adds them, without an xng update. `xng airframes ingests` shows the list and how each of your modes would go.
-- **Pinning a transport.** `quic-only` and `tls` use one transport with no per-port fallback.
+- **Choosing a transport.** `transport = "ports"` (or `--airframes-transport ports`) goes back to the per-mode ports only; modes with no port of their own (STD-C, SARSAT, NAVTEX, ...) are then not sent. `quic-only` and `tls` use one transport with no per-port fallback. A mode whose `host` points at your own ingest keeps its per-port feed.
+- **Older xng.** Before 0.35.2 the default was `ports`; set `transport = "quic"` in `[outputs.airframes]` to get the QUIC feed. Airwaves OS and the installer pick up the new default when they update xng.
 
 ## Signing in
 
