@@ -104,8 +104,16 @@ Filters keep strong unwanted signals out of the SDR; LNAs (low noise amplifiers)
 
 The [Airframes Shop](https://shop.airframes.io) sells antennas and filters picked for feeding. Every purchase goes straight to development and server costs. Stock changes often, so check the shop for what's available.
 
+:::warning Vinnant antennas are on hold
+Vinnant, the Slovak antenna maker, isn't shipping Airframes orders right now because of shipping problems. If you'd like one of their antennas, please email Vinnant at [vinnant@vinnant.sk](mailto:vinnant@vinnant.sk) and ask them to re-enable Airframes orders.
+:::
+
 | Item | Frequency | Best for | Notes |
 | ---- | --------- | -------- | ----- |
+| [Vinnant ACARS/VDL/Airband outdoor antenna (on hold)](https://shop.airframes.io/products/vinnant-acars-vdl-airband-outdoor-antenna) | 118–137 MHz | ACARS, VDL2, ATC | Outdoor omni made for the airband, N female. One antenna for all three VHF aviation modes. |
+| [Vinnant AIS outdoor antenna (on hold)](https://shop.airframes.io/products/vinnant-ais-160mhz-outdoor-antenna) | 156–162 MHz | AIS | Outdoor marine VHF omni, N female. |
+| [Vinnant ADS-B 1090 MHz outdoor antenna (on hold)](https://shop.airframes.io/products/vinnant-ads-b-1090mhz-outdoor-antenna) | 1090 MHz | ADS-B (to partners) | Outdoor collinear, 10 dBi, N female. |
+| [Vinnant ADS-B 1090 MHz indoor antenna (on hold)](https://shop.airframes.io/products/vinnant-ads-b-1090mhz-indoor-antenna) | 1090 MHz | ADS-B (to partners) | For a window or attic when you can't mount outside. |
 | [Airframes 1/4-wave antenna for ADS-B](https://shop.airframes.io/products/airframes-1-2-wave-1090mhz-antenna-for-ads-b) | 1090 MHz | ADS-B (to partners) | Simple quarter-wave, 5 dBi, N male. |
 | [Airframes 1/4-wave antenna for UAT](https://shop.airframes.io/products/airframes-1-4-wave-antenna-for-uat) | 978 MHz | UAT (to partners, US only) | The same quarter-wave cut for 978 MHz. |
 | [Boris the Spider ADS-B antenna kit](https://shop.airframes.io/products/boris-the-antenna) | 1090 MHz | ADS-B (to partners) | A build-it-yourself quarter-wave kit with F connectors and RG-6. |
