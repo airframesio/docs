@@ -22,6 +22,13 @@ The computer runs the decoders around the clock. [xng](/docs/xng) needs far less
 | [Raspberry Pi 5 8GB](https://www.amazon.com/dp/B0CK2FCG1K?tag=airframes05-20) | Embedded | 1–3 SDRs | The right choice for most feeders. |
 | [Raspberry Pi 4 4GB](https://www.amazon.com/dp/B07TC2BK1X?tag=airframes05-20) | Embedded | 1–2 SDRs | Still a good station for one or two radios. |
 | [TRIGKEY Green G4 N100 + 16GB + 500G SSD](https://www.amazon.com/dp/B0CLNTGPM8?tag=airframes05-20) | Mini PC | 3+ SDRs, SATCOM, ATC transcription | Room for many decoders, wideband Iridium, several HFDL radios and on-device airband captions. Runs [Airwaves OS](/docs/aros/introduction) (x86 image) or any Linux. |
+| [Beelink Mini S12 Pro N100 + 16GB + 500GB SSD](https://www.amazon.com/dp/B0DZWX9H7M?tag=airframes05-20) | Mini PC | 3+ SDRs | A popular, quiet N100 box with four USB ports. Often cheaper than a Pi 5 with its power supply, case and SD card. |
+| [Beelink EQ14 N150 + 16GB + 500GB SSD](https://www.amazon.com/dp/B0DP22KW5H?tag=airframes05-20) | Mini PC | 3+ SDRs, SATCOM, ATC transcription | The newer N150 with a built-in power supply (no brick) and two network ports. |
+| [GMKtec G3 Plus N150 + 16GB + 256GB SSD](https://www.amazon.com/dp/B0F6CPHY48?tag=airframes05-20) | Mini PC | 3+ SDRs | A budget N150 with 2.5 Gb Ethernet. 256 GB is plenty for a station. |
+
+:::tip Pi or mini PC?
+An Intel N100 or N150 mini PC with 16 GB of memory costs about the same as a fully equipped Pi 5, is several times faster, boots from an SSD and has more USB bandwidth. Pick one for three or more radios, Iridium or on-device ATC captions. Any of these runs the [Airwaves OS](/docs/aros/introduction) x86 image.
+:::
 
 ### For a Raspberry Pi
 
@@ -42,9 +49,14 @@ The SDR receives the radio signals and hands them to the decoder.
 | [RTL-SDR Blog V4 with dipole antenna kit](https://www.amazon.com/RTL-SDR-Blog-RTL2832U-Software-Defined/dp/B0CD7558GT?tag=airframes05-20) | RTL-SDR + antenna | Getting started | The V4 with a multipurpose telescopic dipole that can be set for airband, AIS or 400 MHz sondes. A great first kit. |
 | [ADSBExchange.com Orange SDR](https://www.amazon.com/ADSBexchange-com-Orange-R860-RTL2832U-TCXO/dp/B09NJWMY56?&_encoding=UTF8&tag=airframes05-20&linkCode=ur2&linkId=b8c22b69822d02b6f223318844d22d08&camp=1789&creative=9325) | RTL-SDR | ACARS, VDL2 | The co-branded Orange SDR from ADS-B Exchange and Airframes. Unfiltered (unlike the Blue SDR), ideal for VHF ACARS or VDL2. |
 | [Nooelec NESDR SMArt v5](https://www.amazon.com/Nooelec-RTL-SDR-SDR-100kHz-1-75GHz-Enclosure/dp/B01HA642SW?tag=airframes05-20) | RTL-SDR | ACARS, VDL2, AIS, sondes | Aluminum case, 0.5 PPM TCXO, SMA input. Also sold [with three antennas](https://amazon.com/NooElec-NESDR-SMArt-Enclosure-R820T2-Based/dp/B01GDN1T4S?tag=airframes05-20). |
+| [RTL-SDR Blog V4 (USB-C)](https://www.amazon.com/RTL-SDR-Blog-RTL2832U-Software-Defined/dp/B0F6MQ5N5W?tag=airframes05-20) | RTL-SDR | ACARS, VDL2, HFDL, AIS, ATC, sondes | The same V4 with a USB-C plug, for computers with USB-C ports and short cables. |
+| [Nooelec NESDR SMArTee v2](https://www.amazon.com/NooElec-NESDR-SMArTee-SDR-R820T2-Based/dp/B079C3FHPG?tag=airframes05-20) | RTL-SDR | Sondes, Inmarsat L-band, any mode with an LNA | Like the SMArt v5 with an always-on bias tee, so it powers an LNA such as a SAWbird over the coax with no setup. Don't connect it straight to a DC-shorted antenna. |
+| [Nooelec NESDR Nano 3](https://www.amazon.com/NooElec-NESDR-Nano-Enclosure-R820T2-Based/dp/B073JZ8CC2?tag=airframes05-20) | RTL-SDR | ACARS, VDL2, AIS | Tiny, with a 0.5 PPM TCXO and a heatsink case. Fits beside other radios on a crowded hub. Comes with an MCX-to-SMA adapter. |
+| [Nooelec NESDR SMArTee XTR](https://www.amazon.com/NooElec-NESDR-SMArTee-XTR-SDR/dp/B06Y1D7P48?tag=airframes05-20) | RTL-SDR | Inmarsat L-band | E4000 tuner that reaches 2.3 GHz, with a bias tee. Good for L-band; no HF, and a gap around 1.1–1.25 GHz. |
 | [RTL-SDR Blog V3](https://www.amazon.com/RTL-SDR-Blog-RTL2832U-Software-Defined/dp/B0BMKZCKTF?tag=airframes05-20) | RTL-SDR | ACARS, VDL2 | Previous generation with the R820T2 tuner. Still solid; HF needs direct sampling or an upconverter. |
 | [Nooelec HackRF One Complete Bundle](https://www.amazon.com/NooElec-HackRF-Complete-Bundle-Enclosure/dp/B0BKJGKCDP?tag=airframes05-20) | Wideband SDR | Iridium | 1 MHz–6 GHz with 20 MHz of bandwidth, metal case, 0.5 PPM TCXO. Holds the whole Iridium band in one capture. |
 | [ADSBExchange.com Blue SDR](https://www.amazon.com/ADSBexchange-com-RTL2832U-Antenna-Software-Industrial/dp/B09F2ND4R6?&_encoding=UTF8&tag=airframes05-20&linkCode=ur2&linkId=3f770a9f2aa2cb592f7cd490064b55f7&camp=1789&creative=9325) | RTL-SDR | ADS-B (to partners) | Filtered for 1090 MHz, for feeding [ADS-B partner networks](/docs/feeding/adsb). **Not for ACARS or VDL2**: the filter blocks VHF. |
+| [FlightAware Pro Stick Plus](https://www.amazon.com/FlightAware-Stick-Receiver-Built-Filter/dp/B01M7REJJW?tag=airframes05-20) | RTL-SDR | ADS-B (to partners) | Amplified and filtered for 1090 MHz, for [ADS-B partner networks](/docs/feeding/adsb). Like the Blue SDR, not for VHF modes. |
 
 **Airspy and SDRplay.** An [Airspy R2](https://airspy.com/airspy-r2/) captures 10 MHz at once, enough for ACARS and VDL2 together on one radio, or the whole Iridium band; an Airspy Mini captures 6 MHz. The [Airspy HF+ Discovery](https://airspy.com/airspy-hf-discovery/) and [SDRplay RSP](https://www.sdrplay.com/) receivers are excellent for HFDL. Buy them from the makers or their listed dealers: many marketplace listings for these are copies.
 
