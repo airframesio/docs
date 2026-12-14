@@ -27,10 +27,11 @@ Iridium is a constellation of 66 low-orbit satellites that covers the whole plan
 
 - An Iridium antenna with an LNA (passive patches need one; active antennas include it), with an open view of the sky.
 - **RTL-SDR**: covers 2 MHz of the 10.5 MHz band. Center it near the top of the band (1626 MHz) where the simplex channels are.
-- **Airspy R2**: 10 MS/s covers the whole downlink in one capture and catches far more traffic. It needs a fast multi-core CPU (a Pi 5 or a mini PC).
+- **Airspy R2**: 10 MS/s covers the whole downlink in one capture and catches far more traffic. It needs a fast multi-core CPU: a Pi 5 copes on a quiet band, and an [8-core mini PC](/docs/hardware#computer-tiers) keeps up everywhere. xng 0.38 and later decode a busy band about 13 times faster than before, and shed work instead of falling behind.
+- **HackRF One or Pro**: also covers the whole band. Since xng 0.40.0 it runs at 10 MS/s with gains set for L-band (amplifier 14 dB, LNA 40, VGA 20; the amplifier stays off when `bias=1` powers an active antenna), which catches many more frames than earlier versions. Give it a USB port of its own.
 
 :::tip Shopping list
-[HackRF One](https://www.amazon.com/dp/B0BKJGKCDP?tag=airframes05-20) or an Airspy R2 for the whole band, an L-band patch facing up, and a [Nooelec SAWbird+ IR](https://www.amazon.com/dp/B07K1LW983?tag=airframes05-20) LNA. More in [Hardware](/docs/hardware#shopping-lists-by-mode).
+[HackRF One](https://www.amazon.com/dp/B0BKJGKCDP?tag=airframes05-20) or an Airspy R2 for the whole band, and the [Nooelec active Iridium bundle](https://www.amazon.com/dp/B08FD2YPQT?tag=airframes05-20) (patch, filtered LNA, DC block and cables) or a patch with a [SAWbird+ IR](https://www.amazon.com/dp/B07K1LW983?tag=airframes05-20). More in [Hardware](/docs/hardware#shopping-lists-by-mode).
 :::
 
 ## Feed it

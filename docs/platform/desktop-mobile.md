@@ -32,9 +32,15 @@ The apps aren't in the App Store or Google Play yet. On Android the app checks f
 - **Airport boards and charts**: departures and arrivals for any airport, with gates and delays, plus the airport diagram and charts.
 - **Watchlist and notifications**: watch a flight number or tail and get a notification when it shows up live and when it leaves the feed. The Apple Watch app shows your watched flights with route, altitude and speed.
 - **Search everything** from the keyboard (`⌘K` on a Mac): flights, aircraft by tail or ICAO address, stations, airports, pages and actions.
-- **Military activity**, **space**, **ships** and **balloons**, each with their own pages.
-- **Your stations**: status and message counts, alerts when one goes quiet, stats, leaderboards and patches.
+- **Military activity**: mission reports, orbits flown by tankers and surveillance aircraft, airlift surges, base watch pages, forces, naval vessels and military space, the same views as the [web app](/docs/using-airframes#military-activity).
+- **Space**, **ships** and **balloons**, each with their own pages.
+- **Your stations**: status and message counts, alerts when one goes quiet, 90 days of activity charts (messages by feed, hours on the air, farthest reception, new aircraft, airlines and frequencies), leaderboards and patches.
+- **Send to TV**: show a flight, aircraft, airport or station on a TV signed in to your account.
 - **Menu bar or tray quick view**, keyboard shortcuts, and light and dark themes.
+
+## On your TV
+
+A lean-back version for TVs shows the live map, your stations, flights and boards, and is controlled with the remote. On Google TV it is part of the Android app; Apple TV and Samsung TV versions are in testing. Sign in by scanning a QR code with your phone, and the TV appears under **Devices** on your dashboard, where you can remove it.
 
 ## Your own receivers
 

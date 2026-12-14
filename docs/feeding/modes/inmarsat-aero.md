@@ -50,7 +50,7 @@ The LNA on the patch needs power. `bias=1` turns on the bias tee for an Airspy; 
 
 xng finds which satellite and beam it is hearing on its own, decodes the P-channel control units (logons, channel assignments, system tables), and sends JAERO-format JSON over its QUIC feed, or to UDP 5571 (L-band) or 5561 (`--mode aero-c`).
 
-**Why xng here:** one decoder for many carriers at once from a single capture, instead of one JAERO window per carrier. Be aware that JAERO is still ahead on weak signals for Aero today: if your antenna is marginal, compare both.
+**Why xng here:** one decoder for many carriers at once from a single capture, instead of one JAERO window per carrier. Since xng 0.36 it is also ahead of JAERO at every noise level on JAERO's own sample recordings (36 frames to 30 at 600 bps, 372 to 366 at 10.5 kbps).
 
 </TabItem>
 <TabItem value="jaero" label="JAERO">

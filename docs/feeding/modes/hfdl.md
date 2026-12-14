@@ -54,7 +54,7 @@ xng listen --sdr driver=airspyhf --mode hfdl -r 768000 -c 10060.000k \
 
 xng sends dumphfdl-format JSON (ACARS and performance data), over TCP 5556 or its QUIC feed. HFDL positions also appear on xng's own map, merged with ADS-B and ACARS by aircraft.
 
-**Why xng here:** it decodes 97% of dumphfdl's haul on the off-air benchmark with identical fields, keeps the system table between runs, and one process can run HFDL on the HF radio and ACARS or VDL2 on others.
+**Why xng here:** it decodes slightly more than dumphfdl on two off-air benchmark captures (38 frames to 37, and 19 to 18) with the same fields at about half the CPU, keeps the system table between runs, can send dumphfdl's exact JSON to tools built for it (`--hfdl-output`, for HFDL Observer or ACARS Hub), and one process can run HFDL on the HF radio and ACARS or VDL2 on others.
 
 </TabItem>
 <TabItem value="dumphfdl" label="dumphfdl">

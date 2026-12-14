@@ -114,11 +114,17 @@ Its tabs:
 
 ## Stations and the community
 
-- [Stations](https://app.airframes.io/stations): every feeder station, with what it hears, its modes and its uptime. Also [by country](https://app.airframes.io/stations/by-country).
+- [Stations](https://app.airframes.io/stations): every feeder station, with what it hears, its modes and its uptime. Also [by country](https://app.airframes.io/stations/by-country). Each station page has an **Activity** section covering up to 90 days: messages per day by feed, the last 24 hours by hour, hours on the air, farthest reception (VHF and HFDL), aircraft heard for the first time, and the airlines, aircraft types, airports by country and frequencies it hears most. The same data is at [`GET /v1/stations/{id}/activity`](/api).
 - [Leaderboard](https://app.airframes.io/leaderboard): top stations and feeders, with streaks and rank changes. Signed in, your own rows are highlighted and you can jump to them.
-- [Patches](https://app.airframes.io/patches): badges stations and feeders earn, shown on station pages and public profiles.
+- [Patches](https://app.airframes.io/patches): badges that stations and feeders earn for what they receive and how long they keep at it, shown on station pages and public profiles. See [Patches](#patches) below.
 - [Ingest stats](https://app.airframes.io/ingest-stats): what the network is receiving right now, by mode and ingest.
 - [Community](https://app.airframes.io/community): members, direct messages and community tools.
+
+## Patches
+
+Patches are earned, never bought, and never taken away. Each one has a family (its outline), a tier (its border: bronze, silver, gold, then aurora for the rarest) and a signal (its color). Most are worked out every night from the day's data: how much a station hears and how far, how many aircraft, airlines, airports, countries and ships, how many days in a row it stayed on the air, and some rare catches. A few unusual ones are checked by a person before they are awarded. Nothing rewards switching a station off, and there are no negative patches.
+
+Each patch page shows how rare it is: the share of active stations (or feeders with an active public station) that hold it. When you earn a patch, or the next tier of one, you get an email; choose daily or a weekly roundup under [Email preferences](https://app.airframes.io/user/settings/email-preferences#patch-emails).
 
 ## Your account
 
