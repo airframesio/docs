@@ -64,6 +64,7 @@ xng restarts with the new settings when you save. Settings stay with the radio's
 - **Overview**: system health, radios, apps and message rates.
 - **Live messages** and the **map**: what your station decodes right now, aircraft, ships, balloons and mesh nodes.
 - **SDR diagnostics**: per radio, the USB bus load, dropped samples, decoder CPU, noise floor and signals heard, marked over, OK, under or unused, with suggestions. It tells a USB bottleneck from decoders that fall behind on CPU, which need a faster computer rather than another USB port.
+- **Radiosondes** (with radiosonde_auto_rx installed): each balloon auto_rx tracks, with its latest telemetry, its track and the predicted burst and landing points.
 - **Military**: the military aircraft (public military address ranges, the decoder's aircraft database, military callsigns and your own watch list) and naval vessels (AIS type 35) your device has heard. The map shows aircraft tracks for the last 90 minutes and vessel tracks for up to six hours, outlines orbits and racetracks with their laps, size, direction and altitude, and the list keeps everything heard in the last day. Add aircraft that fly on civil addresses to the watch list. It all stays on the device and starts over when the system manager restarts.
 
 ## Apps
@@ -72,7 +73,7 @@ The **App catalog** holds:
 
 | Kind | Apps |
 |---|---|
-| Decoders | xng, acarsdec, dumpvdl2, dumphfdl, AIS-catcher, readsb, ADS-B Ultrafeeder, dump978, rtl_airband, rtl_433, SatDump |
+| Decoders | xng, acarsdec, dumpvdl2, dumphfdl, AIS-catcher, readsb, ADS-B Ultrafeeder, dump978, rtl_airband, rtl_433, SatDump, radiosonde_auto_rx |
 | Feeders and routing | Plane.Watch feeder, Ship Feeder, ACARS Router |
 | Viewers | ACARS Hub, tar1090 |
 
@@ -80,6 +81,7 @@ Each installs as a container with its own settings and, where it has one, its ow
 
 - **App sites.** Apps that serve their own web page (xng's dashboard and airband page, tar1090, AIS-catcher, ACARS Hub) appear under **App sites** in the sidebar while they are installed, and open at `http://<device>:<port>`.
 - **Apps that need another app.** A feeder that forwards another app's data says what it needs, and installing it is refused with the reason when nothing can provide it. **Plane.Watch** is the first: pick its ADS-B source (xng is recommended; readsb, Ultrafeeder or a receiver elsewhere on your network also work), paste your Plane.Watch API key, which is checked before install, and confirm the location MLAT needs. A **Plane.Watch** page then shows whether Plane.Watch is receiving your ADS-B and MLAT data. Whenever one of its radios is on ADS-B, xng serves Beast data to the other apps on the device.
+- **radiosonde_auto_rx** (1.0.69 and later) scans 400-406 MHz for weather balloons with one to three RTL-SDRs of its own. Its guided setup covers the radios, scan range, callsign, SondeHub uploads (off by default), APRS-IS, ChaseMapper/OziMux output, e-mail alerts, a rotator and web control; the passwords stay in its config file, out of the container's environment. Its sondes appear on the map with tracks and predicted paths (SondeHub's prediction when uploads are on, otherwise one made on the device) and its frames on Live messages. A balloon xng also hears is shown once. auto_rx's own web page opens from **App sites**. To feed Airframes from it too, see [Radiosondes](/docs/feeding/radiosondes).
 - **Updates.** When an app's version changes, the Updates page lists what changed in every version between yours and the new one.
 
 ## Your Airframes account
