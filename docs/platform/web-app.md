@@ -96,7 +96,7 @@ A summary shows the most common systems and the aircraft with the most faults. E
 Its tabs:
 
 - **Orbits:** racetracks and circles flown by tankers, surveillance and patrol aircraft, found in their tracks. Each shows its size, place, laps, time on station and altitude. Holding patterns near airports are marked.
-- **Airlift and surges:** mission departures and arrivals by airport and route, compared with the four windows before. A surge is twice the usual traffic or more.
+- **Airlift and surges:** mission departures and arrivals by airport and route, compared with the four windows before. A surge is at least twice the usual traffic and at least five mission legs.
 - **Base watch:** a page for each airport, for example [ETAR](https://app.airframes.io/military/bases/ETAR). It shows daily missions, connected airports, aircraft types, forces and military flights inbound now.
 - **Forces:** military aircraft in the air now by country, category and type, and the forces sending mission reports.
 - **Naval:** warships and naval auxiliaries on AIS, typed as military or carrying a navy prefix in their name.

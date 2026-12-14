@@ -4480,7 +4480,7 @@ paths:
         Base watch: military mission departures and arrivals at an airport per day for the last
         `days` days, its trend against the four windows before, aircraft types, operators, mission
         prefixes, connected airports and the military aircraft in flight bound for it. Recent
-        missions: /military/missions?airport=ICAO&group=mission. Cached for 5 minutes.
+        missions: /v1/military/missions?airport=ICAO&group=mission. Cached for 5 minutes.
       operationId: getBase
       parameters:
         - name: icao
@@ -4557,7 +4557,7 @@ paths:
         Military satellites in orbit (CelesTrak military group) by owner, and military launches of
         the next 60 and last 30 days: the provider is a military organization, the mission type is
         Government/Top Secret, or a payload operator is military (reason). Live positions:
-        /space/positions?group=military. Credit the sources in /space/sources. Cached for 10
+        /v1/space/positions?group=military. Credit the sources in /v1/space/sources. Cached for 10
         minutes.
       operationId: getSpace
       parameters: []
