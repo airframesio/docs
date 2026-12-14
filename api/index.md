@@ -4,7 +4,7 @@ sidebar_position: 1
 
 # API Overview
 
-The Airframes REST API provides access to aggregated and processed aviation data from our global network of ACARS receivers. Our API allows authorized users to query real-time and historical aircraft communications, flight data, and station information.
+The Airframes REST API provides access to aggregated and processed aviation, maritime and weather balloon data from our global network of receivers. Our API allows authorized users to query real-time and historical aircraft communications, flight data, and station information.
 
 ## API Specification
 
@@ -32,18 +32,23 @@ See [Pricing](./pricing.md) for current access tiers.
 Our API provides access to:
 
 - **Flights** - Active, live and historical flights, with events, messages and position trails
-- **Routes** - Flown tracks and great-circle routes (`/airframes/flights/{id}/route`, `/airframes/routes`)
-- **Messages** - ACARS messages, OOOI reports, and aircraft communications
+- **Routes and route plans** - Flown tracks, great-circle routes (`/airframes/flights/{id}/route`, `/airframes/routes`) and FMS route plans with their versions (`/route-plans`)
+- **Messages** - ACARS messages, OOOI reports, and aircraft communications, with search and reassembled multi-block messages
 - **ACARS / VDL / HFDL** - Protocol-specific message and ground-station data
 - **Decode** - On-demand decoding of raw ACARS payloads
+- **Decoded data** - Aircraft faults (`/faults`), loadsheets, D-ATIS (`/atis`), departure and oceanic clearances (`/clearances`) and weather observations (`/weather-observations`)
 - **Airframes** - Aircraft registration and type details (by id, tail, ICAO, IATA)
 - **Airlines** - Airline information and ICAO/IATA codes
-- **Airports** - Airport data and location (by id, ICAO, IATA, ident, type, bounding box)
-- **Stations** - Feeder station data, coverage and statistics
-- **Leaderboard** - Station rankings, hall of fame and awards
+- **Airports** - Airport data and location (by id, ICAO, IATA, ident, type, bounding box) and airport charts
+- **Fixes and airways** - Published fixes, navaids and airways (`/fixes`, `/airways`)
+- **Military** - Mission reports, aircraft active now, orbits, airlift flows, base watch, forces, naval vessels and military space (`/military/*`)
+- **Space** - Launches, spaceports, organizations, vehicles, satellites with positions, orbits and ground tracks (`/space/*`)
+- **ATC** - Facilities, frequencies, transmissions with transcripts, highlights and likes (`/atc/*`)
+- **Stations** - Feeder station data, coverage, statistics and 90 days of activity (`/stations/{id}/activity`)
+- **Leaderboard and patches** - Station rankings, hall of fame, awards and patches
 - **Stats** - Platform, ACARS and frequency-usage statistics
 - **Marine** - AIS vessel and voyage tracking
-- **Sonde** - Radiosonde (weather balloon) flights and positions
+- **Sonde** - Radiosonde (weather balloon) flights, positions, profiles and launch sites
 
 ## Versioning
 

@@ -2,7 +2,7 @@
 sidebar_position: 11
 slug: /feeding/other-modes
 title: More xng modes
-description: Feed SARSAT, NAVTEX, DSC, VDES, APRS, ADS-L, rail, pager and mesh decodes to Airframes from xng over QUIC.
+description: Feed SARSAT, NAVTEX, DSC, VDES, APRS, ADS-L, FANET, rail, pager, mesh and drone decodes to Airframes from xng over QUIC.
 ---
 
 xng decodes far more than aviation datalinks. Every mode that has no older Airframes port can still reach Airframes: over xng's [QUIC feed](/docs/xng/feeding#one-connection-for-every-feed-quic), each mode is its own stream on one connection, sent in xng's own message format.
@@ -23,7 +23,9 @@ xng decodes far more than aviation datalinks. Every mode that has no older Airfr
 | VDES | `vdes` | The data channels of AIS's successor |
 | APRS / AX.25 | `aprs` | Amateur radio positions, weather stations and messages, including the ISS |
 | ADS-L | `ads-l` | EASA's conspicuity standard for gliders, drones and light aircraft |
+| FANET | `fanet` | Paragliders, hang gliders, UAVs and weather stations on 868 and 920 MHz LoRa |
 | ATCS, EOT/HOT | `atcs`, `eot` | North American rail signalling and end-of-train telemetry |
+| ITC | `itc` | The 220 MHz radio of US rail positive train control: wayside signal and switch status, base station beacons, time |
 | POCSAG, FLEX | `pocsag`, `flex` | Paging networks |
 | Meshtastic, MeshCore | `meshtastic`, `meshcore` | LoRa mesh text and position (default public channels only) |
 | DME / TACAN | `dme` | Navaid ranging pulses and Morse idents |
@@ -32,9 +34,23 @@ Each message is stored once with its mode and subtype (beacon class, packet type
 
 Modes with nothing to collect stay local: VOR, ILS and time stations (`vor`, `ils`, `time`) are decoded and shown on xng's own dashboard but never sent. ADS-B, UAT and airband are never sent this way either; see [ADS-B and UAT](/docs/feeding/adsb) and [ATC audio](/docs/feeding/atc).
 
+## Drones
+
+xng finds drones several ways, each on a HackRF (or another radio that captures 20 MHz or more at 2.4 or 5.8 GHz) of its own:
+
+| Mode | What it finds |
+|---|---|
+| `rid-wifi`, `rid-bt` | Drone Remote ID broadcasts (ASTM F3411, EN 4709-002, the French beacon) over Wi-Fi and Bluetooth: the drone's serial, position, altitude, speed and the pilot's position |
+| `dji-droneid` | DJI DroneID on OcuSync links: drone and pilot positions |
+| `drone-link` | Drone control and video links without decoding them (OcuSync-type OFDM, ExpressLRS, Crossfire, FrSky, FlySky, Spektrum); Wi-Fi and Bluetooth traffic is handed to the Remote ID decoders |
+| `drone-rf` | Names the drone or controller (37 devices, 45 profiles) from how it transmits, even on encrypted links |
+| `fpv`, `analog-video` | Analog FPV video transmitters on 5.8 and 1.2/1.3 GHz, with the picture live on the xng dashboard |
+
+Drones show up in the Drones list of xng's dashboard. xng shares drone detections with Airframes only when you allow it (`drones = true` under `[outputs.airframes]`, off by default in the station file, or the drones switch on the Airwaves OS **Feed Airframes** page), and only once the feed gateway lists them, so they start flowing by themselves when Airframes takes them.
+
 ## Feed them
 
-With xng 0.35.2 or newer the QUIC feed is on by default, so a session with the mode is all it takes:
+With xng 0.35.2 or newer (0.40.0 is current) the QUIC feed is on by default, so a session with the mode is all it takes:
 
 ```toml
 station-id = "XX-KSEA"

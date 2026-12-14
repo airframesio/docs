@@ -41,19 +41,46 @@ Your location (from the browser, from your internet address, or typed in) decide
 
 **Feed Airframes** sets up xng for every mode you chose, with one station per mode, your position, and airband channels picked from the Airframes ATC catalog near you. Sign in on that page (or under **Settings → Airframes**) to put the stations and the device on your Airframes account; your feeds then show up as yours straight away. Radiosondes have their own section there: band scanning (xng finds every sonde in the part of the band the radio holds, and the page shows what it is tracking), frequencies to lock out, and optional SondeHub and APRS uploads.
 
-Keep the xng app up to date from **My apps**: newer versions bring new modes and decoders, and since xng 0.35.2 every feed goes to Airframes over one QUIC connection.
+The page also shows xng's connection to Airframes: whether it is connected, the account it is linked to, and each feed with the health of its radio. Switches there turn xng's own web interface (port 8090) on or off and decide whether xng shares the drones it finds.
+
+Keep the xng app up to date from **My apps**: newer versions bring new modes and decoders, and since xng 0.35.2 every feed goes to Airframes over one QUIC connection. A mode the installed xng doesn't have yet is refused with the version it needs.
 
 Already feeding another aggregator? Its app keeps running; xng only takes the radios you give it.
+
+## Radios and their settings
+
+**Radios** lists every SDR with its model, serial number and job. Open a radio's **Settings** to change what that model offers:
+
+- **Bias tee**: powers an LNA or active antenna over the coax (RTL-SDR Blog, Airspy, HackRF, SDRplay). Leave it off for a plain antenna that is a DC short.
+- **Gain**: the radio's own gain stages (the HackRF's amplifier, LNA and VGA; an RTL-SDR or Airspy gain), or automatic gain on SDRplay radios.
+- **Filter, antenna port, notches**: the IF filter width, the RSP2 and RSPdx antenna inputs, and the FM and DAB notch filters.
+
+xng restarts with the new settings when you save. Settings stay with the radio's serial number, so they follow it to another USB port.
+
+**SDRplay radios** (RSP1, RSP1A, RSP1B, RSP2, RSPduo, RSPdx, RSPdx-R2) need SDRplay's own software, which can't be shipped with Airwaves OS. Accept SDRplay's license on the Radios page and xng downloads it from sdrplay.com on the device. They need xng 0.40.0 or newer. Images from 1.0.68 on also give access to the RSP1B, RSPdx and RSPdx-R2 and keep the kernel's TV driver off the RSP1: on a device flashed with an older image, flash a new one if one of these radios isn't found.
 
 ## Watch it work
 
 - **Overview**: system health, radios, apps and message rates.
 - **Live messages** and the **map**: what your station decodes right now, aircraft, ships, balloons and mesh nodes.
-- **SDR diagnostics**: per radio, the USB bus load, dropped samples, decoder CPU, noise floor and signals heard, marked over, OK, under or unused, with suggestions.
+- **SDR diagnostics**: per radio, the USB bus load, dropped samples, decoder CPU, noise floor and signals heard, marked over, OK, under or unused, with suggestions. It tells a USB bottleneck from decoders that fall behind on CPU, which need a faster computer rather than another USB port.
+- **Military**: the military aircraft (public military address ranges, the decoder's aircraft database, military callsigns and your own watch list) and naval vessels (AIS type 35) your device has heard. The map shows aircraft tracks for the last 90 minutes and vessel tracks for up to six hours, outlines orbits and racetracks with their laps, size, direction and altitude, and the list keeps everything heard in the last day. Add aircraft that fly on civil addresses to the watch list. It all stays on the device and starts over when the system manager restarts.
 
 ## Apps
 
-The **App catalog** holds xng, acarsdec, dumpvdl2, dumphfdl, AIS-catcher, ADS-B Ultrafeeder, ACARS Hub, RTL Airband, rtl_433 and more. Each installs as a container with its own settings and, where it has one, its own screen in the control app. Only one app can use a given radio at a time.
+The **App catalog** holds:
+
+| Kind | Apps |
+|---|---|
+| Decoders | xng, acarsdec, dumpvdl2, dumphfdl, AIS-catcher, readsb, ADS-B Ultrafeeder, dump978, rtl_airband, rtl_433, SatDump |
+| Feeders and routing | Plane.Watch feeder, Ship Feeder, ACARS Router |
+| Viewers | ACARS Hub, tar1090 |
+
+Each installs as a container with its own settings and, where it has one, its own screen in the control app. Only one app can use a given radio at a time.
+
+- **App sites.** Apps that serve their own web page (xng's dashboard and airband page, tar1090, AIS-catcher, ACARS Hub) appear under **App sites** in the sidebar while they are installed, and open at `http://<device>:<port>`.
+- **Apps that need another app.** A feeder that forwards another app's data says what it needs, and installing it is refused with the reason when nothing can provide it. **Plane.Watch** is the first: pick its ADS-B source (xng is recommended; readsb, Ultrafeeder or a receiver elsewhere on your network also work), paste your Plane.Watch API key, which is checked before install, and confirm the location MLAT needs. A **Plane.Watch** page then shows whether Plane.Watch is receiving your ADS-B and MLAT data. Whenever one of its radios is on ADS-B, xng serves Beast data to the other apps on the device.
+- **Updates.** When an app's version changes, the Updates page lists what changed in every version between yours and the new one.
 
 ## Your Airframes account
 

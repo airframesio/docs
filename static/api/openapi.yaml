@@ -3218,6 +3218,40 @@ paths:
       security: *ref_36
       summary: Get live feed status for a station
       tags: *ref_37
+  /v1/stations/{id}/activity:
+    get:
+      description: >-
+        Charts data for a station's public page: messages, hours on the air, feed types and farthest
+        reception for each of the last 90 UTC days (from the nightly rollup, so today fills in after
+        00:50 UTC tomorrow), new aircraft per day, the hours of the day the station is usually
+        heard, aircraft heard in 30 days by airline and type, airports heard by country, and the
+        last 24 hours by hour and feed type. Sections that could not be computed are empty and named
+        in `unavailable`. Cached for 10 minutes.
+      operationId: getStationActivity
+      parameters:
+        - name: id
+          required: true
+          in: path
+          description: Numeric station ID (positive integer).
+          schema:
+            example: 1234
+            type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StationActivityResponse'
+        '400':
+          description: The station ID is malformed.
+        '401': *ref_6
+        '404':
+          description: Station not found.
+        '429': *ref_1
+      security: *ref_36
+      summary: Get long-term activity for a station
+      tags: *ref_37
   /v1/stations/counts_24_hours:
     get:
       description: >-
@@ -5928,7 +5962,8 @@ paths:
         within radius_km, or 2.5 times the service’s typical range when larger (center frequencies
         are heard far away). Distance is to the nearest transmitter site when the frequency has
         sites. score = exp(-distance / service range) x (1 - 0.5 x frequency offset / tolerance), x
-        0.25 for retired frequencies; confidence = score / sum of scores. Service ranges (km):
+        0.25 for retired frequencies, x 0.5 for unverified rows (service OTHER from OurAirports
+        alone, with no transmitter site); confidence = score / sum of scores. Service ranges (km):
         GND/CLD 25, RAMP 15, OPS 40, TWR/CTAF/UNICOM/AFIS/AWOS 50, ATIS 80, APP/DEP 120,
         FSS/EMERG/MIL 150, CTR 250, other 60. The same ranking is available in SQL as
         atc_match_frequency(hz, lat, lon, radius_km, limit).
@@ -10008,8 +10043,9 @@ components:
           example: live
           description: >-
             live (a message in the last 5 minutes), quiet (connected, no recent message), degraded
-            (the feeder reports a radio problem), starting, or closed (ended in the last 15
-            minutes).
+            (the feeder reports a radio problem), deaf (the radio works but hears nothing at all:
+            antenna, cable, gain or frequency), starting, closed (ended in the last 15 minutes), or
+            offline (the feeder's connection dropped and has not come back).
         label:
           type: string
           example: VDL2 136.975
@@ -10097,6 +10133,15 @@ components:
         at:
           type: string
           description: When the newest status was written.
+        feeders:
+          type: number
+          example: 1
+          description: Feeders (decoder installations) with an open feed for this station now.
+        multipleFeeders:
+          type: boolean
+          description: >-
+            True when more than one feeder feeds this station at once. The owner sees each one at
+            GET /user/stations/:id/feeders.
         feeds:
           type: array
           items:
@@ -10104,7 +10149,247 @@ components:
       required:
         - stationId
         - connected
+        - feeders
+        - multipleFeeders
         - feeds
+    StationActivityTotals:
+      type: object
+      properties:
+        lifetimeMessages:
+          type: number
+          example: 1582940
+          nullable: true
+        messages90d:
+          type: number
+          example: 2120344
+        messages30d:
+          type: number
+          example: 702133
+        activeDays90:
+          type: number
+          example: 88
+        activeDays30:
+          type: number
+          example: 30
+        uptime30d:
+          type: number
+          example: 97.2
+          description: Share of the hours of the last 30 days with messages, %.
+        streakDays:
+          type: number
+          example: 21
+          description: Consecutive active days, today or yesterday back.
+        aircraft:
+          type: number
+          example: 6120
+          description: Aircraft ever heard.
+        aircraft30d:
+          type: number
+          example: 1840
+          description: Aircraft heard in the last 30 days.
+        airports:
+          type: number
+          example: 412
+          description: Airports named by flights heard.
+        maxKm90d:
+          type: number
+          example: 4120.2
+          nullable: true
+          description: Farthest position in 90 days, km.
+        firstDay:
+          type: string
+          example: '2024-03-02'
+          nullable: true
+          description: First day in the rollup.
+      required:
+        - messages90d
+        - messages30d
+        - activeDays90
+        - activeDays30
+        - uptime30d
+        - streakDays
+        - aircraft
+        - aircraft30d
+        - airports
+    StationActivityDay:
+      type: object
+      properties:
+        date:
+          type: string
+          example: '2026-12-12'
+          description: UTC day.
+        messages:
+          type: number
+          example: 48210
+          description: Messages received that day.
+        hoursMask:
+          type: number
+          example: 16777215
+          description: Bit h set = at least one message in UTC hour h (0 when unknown).
+        hours:
+          type: number
+          example: 24
+          description: Hours with messages (0-24).
+        signals:
+          example:
+            - acars
+            - vdl2
+          description: Feed types heard that day.
+          type: array
+          items:
+            type: string
+        maxVhfKm:
+          type: number
+          example: 318.4
+          nullable: true
+          description: Farthest ACARS/VDL2 position, km.
+        maxHfdlKm:
+          type: number
+          example: 4120.2
+          nullable: true
+          description: Farthest HFDL position, km.
+        maxKm:
+          type: number
+          example: 4120.2
+          nullable: true
+          description: Farthest position of any kind, km.
+        newAircraft:
+          type: number
+          example: 12
+          description: Aircraft this station heard for the first time that day.
+        seeded:
+          type: boolean
+          example: false
+          description: 'Seeded from older daily counts: messages only, no hours, signals or range.'
+      required:
+        - date
+        - messages
+        - hoursMask
+        - hours
+        - signals
+        - newAircraft
+        - seeded
+    StationActivityRanked:
+      type: object
+      properties:
+        key:
+          type: string
+          example: UAL
+        name:
+          type: string
+          example: United Airlines
+          nullable: true
+        count:
+          type: number
+          example: 214
+      required:
+        - key
+        - count
+    StationActivityHour:
+      type: object
+      properties:
+        start:
+          type: string
+          example: '2026-12-13T17:00:00.000Z'
+        total:
+          type: number
+          example: 2140
+        modes:
+          type: object
+          example:
+            acars: 1200
+            vdl2: 940
+          description: Messages by feed type.
+      required:
+        - start
+        - total
+        - modes
+    StationActivityLast24h:
+      type: object
+      properties:
+        hourly:
+          type: array
+          items:
+            $ref: '#/components/schemas/StationActivityHour'
+        modes:
+          type: array
+          items:
+            $ref: '#/components/schemas/StationActivityRanked'
+        frequencies:
+          description: MHz.
+          type: array
+          items:
+            $ref: '#/components/schemas/StationActivityRanked'
+        messages:
+          type: number
+          example: 51022
+      required:
+        - hourly
+        - modes
+        - frequencies
+        - messages
+    StationActivityResponse:
+      type: object
+      properties:
+        stationId:
+          type: number
+          example: 1234
+        generatedAt:
+          type: string
+          example: '2026-12-13T18:40:00.000Z'
+        days:
+          type: number
+          example: 90
+        totals:
+          $ref: '#/components/schemas/StationActivityTotals'
+        daily:
+          description: Oldest first, one per UTC day, ending today.
+          type: array
+          items:
+            $ref: '#/components/schemas/StationActivityDay'
+        hourProfile:
+          description: Days of the last 30 with messages in each UTC hour (24 values).
+          type: array
+          items:
+            type: number
+        airlines:
+          description: Aircraft heard in 30 days by airline (ICAO code).
+          type: array
+          items:
+            $ref: '#/components/schemas/StationActivityRanked'
+        aircraftTypes:
+          description: >-
+            Aircraft heard in 30 days by ICAO type. No name: stored airframe model names are too
+            unreliable.
+          type: array
+          items:
+            $ref: '#/components/schemas/StationActivityRanked'
+        airportCountries:
+          description: 'Airports heard by country (ISO 3166 code). No name: apps name the country themselves.'
+          type: array
+          items:
+            $ref: '#/components/schemas/StationActivityRanked'
+        last24h:
+          nullable: true
+          type: object
+          allOf:
+            - $ref: '#/components/schemas/StationActivityLast24h'
+        unavailable:
+          description: Sections that could not be computed this time (left empty).
+          type: array
+          items:
+            type: string
+      required:
+        - stationId
+        - generatedAt
+        - days
+        - totals
+        - daily
+        - hourProfile
+        - airlines
+        - aircraftTypes
+        - airportCountries
+        - unavailable
     AcarsLabelDto:
       type: object
       properties:

@@ -13,21 +13,21 @@ Releases are on [GitHub](https://github.com/airframesio/xng/releases/latest), ea
 The `.deb` packages pull in the runtime libraries (SoapySDR and its RTL-SDR module, Airspy). Pick the one for your CPU: `amd64`, `arm64` (64-bit Pi OS, Pi 3 and newer), or `armhf` (32-bit Pi OS, Pi 2 and newer).
 
 ```bash
-wget https://github.com/airframesio/xng/releases/download/v0.35.2/xng-0.35.2-arm64.deb
-sudo apt install ./xng-0.35.2-arm64.deb
+wget https://github.com/airframesio/xng/releases/download/v0.40.0/xng-0.40.0-arm64.deb
+sudo apt install ./xng-0.40.0-arm64.deb
 xng --version
 ```
 
 The Linux builds run on Ubuntu 22.04+, Debian 12+ and Pi OS Bookworm. The armhf build has no local speech-to-text for airband (use a Whisper server with `--whisper-url`).
 
-Tarballs (`xng-v0.35.2-x86_64-unknown-linux-gnu.tar.gz` and others) hold just the binary: copy it to `/usr/local/bin` and install `libsoapysdr` (plus `soapysdr-module-rtlsdr`, `libairspy`, `libairspyhf` as needed) yourself.
+Tarballs (`xng-v0.40.0-x86_64-unknown-linux-gnu.tar.gz` and others) hold just the binary: copy it to `/usr/local/bin` and install `libsoapysdr` (plus `soapysdr-module-rtlsdr`, `libairspy`, `libairspyhf` as needed) yourself.
 
 ## macOS (Apple Silicon)
 
 ```bash
 brew install soapysdr soapyrtlsdr airspy airspyhf
-tar xzf xng-v0.35.2-aarch64-apple-darwin.tar.gz
-sudo cp xng-v0.35.2-aarch64-apple-darwin/xng /usr/local/bin/
+tar xzf xng-v0.40.0-aarch64-apple-darwin.tar.gz
+sudo cp xng-v0.40.0-aarch64-apple-darwin/xng /usr/local/bin/
 ```
 
 ## Windows
@@ -57,6 +57,20 @@ docker run --rm ghcr.io/airframesio/xng:latest --version
 ```
 
 Pass the USB bus to the container for radios (`--device /dev/bus/usb`) and mount your station file. The amd64 and arm64 images include local airband transcription; keep downloaded models with `-v xng-models:/var/cache/xng`.
+
+## SDRplay radios
+
+SDRplay's API is proprietary, so xng can't ship it. Everywhere except Docker, install the API for your system from [sdrplay.com/api](https://www.sdrplay.com/api/) (it includes the service the radios need), then the [SoapySDRPlay3](https://github.com/pothosware/SoapySDRPlay3) module (build it from source on Linux and macOS; PothosSDR includes it on Windows). xng then opens RSPs as `driver=sdrplay`.
+
+The Docker image (xng 0.40.0 and later) has the SoapySDR module built in but not the API. Read SDRplay's license, then start the container with `XNG_SDRPLAY_LICENSE=accept`: it downloads the API from sdrplay.com once into `/var/cache/xng` and starts SDRplay's service itself.
+
+```bash
+docker run -d --name xng --device /dev/bus/usb \
+  -e XNG_SDRPLAY_LICENSE=accept -v xng-models:/var/cache/xng \
+  -v /etc/xng:/etc/xng ghcr.io/airframesio/xng:latest station /etc/xng/station.toml
+```
+
+[Airwaves OS](/docs/aros/setup#radios-and-their-settings) asks you to accept the license on its Radios page and does this for you.
 
 ## Check it
 

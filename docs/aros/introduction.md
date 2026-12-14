@@ -8,18 +8,21 @@ description: Airwaves OS is an operating system for radio receivers - flash it, 
 
 **Airwaves OS** is an operating system for radio receivers. Flash it to a Raspberry Pi, a mini PC or a virtual machine, open its web page, and it finds your radios, works out what you can receive where you live, and runs the decoders for you. Tagline: radio software that just works.
 
-It is built on Armbian, keeps the host minimal, and runs every decoder as a container from an app catalog. [xng](/docs/xng) is its default decoder and the easiest way to feed Airframes, and the familiar decoders (acarsdec, dumpvdl2, dumphfdl, AIS-catcher, ADS-B Ultrafeeder, ACARS Hub, rtl_433 and others) are in the catalog too. It isn't tied to Airframes: feed any aggregator, or none.
+It is built on Armbian, keeps the host minimal, and runs every decoder as a container from an app catalog. [xng](/docs/xng) is its default decoder and the easiest way to feed Airframes, and the familiar decoders and feeders (acarsdec, dumpvdl2, dumphfdl, AIS-catcher, readsb, ADS-B Ultrafeeder, tar1090, dump978, ACARS Hub, ACARS Router, rtl_airband, rtl_433, SatDump, Ship Feeder and the Plane.Watch feeder) are in the catalog too. It isn't tied to Airframes: feed any aggregator, or none.
+
+The current release is **1.0.68** (December 2026), with xng 0.40.0. Each version's changes are on the device's **Updates** page.
 
 Website: [airwavesos.com](https://airwavesos.com). Source: [github.com/airframesio/airwaves-os](https://github.com/airframesio/airwaves-os).
 
 ## What it does
 
 - **Guided setup.** Checks the device and its radios, asks what you want to receive (aircraft datalinks, ATC voice, ships, balloons, ADS-B for partners), and proposes a plan that fits your radios, which you can adjust before applying.
-- **Radios.** Identifies each SDR model (including telling an Airspy R2 from a Mini), assigns radios by serial number, checks the antenna by listening for real signals, and diagnoses USB bandwidth, dropped samples and decoder load per radio.
+- **Radios.** Identifies each SDR model (including telling an Airspy R2 from a Mini, and a HackRF Pro from a HackRF One), assigns radios by serial number, checks the antenna by listening for real signals, and diagnoses USB bandwidth, dropped samples and decoder load per radio. Each radio has its own settings: bias tee power for LNAs and active antennas, gain stages or automatic gain, the IF filter, the antenna port and notch filters, as that model offers them.
 - **Feed Airframes.** One page sets up xng for every mode, with your station names, position and airband channels from the Airframes ATC catalog near you.
 - **Live views.** A dashboard with live messages, a map of aircraft, ships, balloons and mesh nodes, and per-app status.
-- **App catalog.** Install, configure, update and remove decoder and feeder apps, each with its own settings page.
-- **Updates.** The OS and its apps update from the web page, on the stable, beta or dev channel, with release notes for every version.
+- **Military.** A page of the military aircraft and naval vessels your own radios hear, with their tracks, their roles and the orbits tankers and surveillance aircraft fly. It is built on the device from what it receives and nothing is fetched from the internet.
+- **App catalog.** Install, configure, update and remove decoder and feeder apps, each with its own settings page. Apps that need another app's data (Plane.Watch needs an ADS-B source) say so and set themselves up from it, and apps with their own web interface (xng, tar1090, AIS-catcher, ACARS Hub) are listed under **App sites** in the sidebar.
+- **Updates.** The OS and its apps update from the web page, on the stable, beta or dev channel, with release notes for every version and every change in an app since the version you run.
 - **Your Airframes account (optional).** Sign in to put your stations and device on your account, keep cloud backups, see device analytics and, on plans that include it, manage the device remotely from Airframes. Everything else works without an account. Feeds you turn on send to Airframes whether or not you sign in; signing in puts those stations on your account.
 - **Fleet.** Several Airwaves OS devices can be paired and watched from one.
 

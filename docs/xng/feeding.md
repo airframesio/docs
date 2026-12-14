@@ -35,6 +35,17 @@ auto-suffix = true
 enabled = false        # decode HFDL locally, don't feed it
 ```
 
+## Several destinations per mode
+
+A mode block can send to several places at once with `targets` (xng 0.36 and later), for example VDL2 to Airframes and to an ACARS Hub on your network. Every message goes to every target, and `targets` replaces `host` and `port`:
+
+```toml
+[outputs.airframes.vdl2]
+targets = ["feed.airframes.io:5552", "192.168.1.20:5555"]
+```
+
+Each entry is `host:port`, optionally with `udp://` or `tcp://` (AIS: `http://`) in front; without one, the mode's usual transport is used.
+
 ## Station idents
 
 - `auto-suffix = true` derives one station per mode from the base ident: `XX-KSEA-ACARS`, `-VDL2`, `-HFDL`, `-AIS`, `-IMSL` (Inmarsat), `-IRDM` (Iridium), `-SONDE`. This is the usual setup: each mode gets its own stats.

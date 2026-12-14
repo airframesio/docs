@@ -11,10 +11,10 @@ description: The xng web dashboard, its APIs (readsb-compatible aircraft.json, e
 Add `--http 0.0.0.0:8080` to any command (or `http =` in the station file) and open `http://<your-machine>:8080`:
 
 - **A live map** of aircraft (ADS-B, UAT, HFDL and ACARS positions merged by ICAO address, with type silhouettes colored by altitude), ships (AIS), balloons and beacons, with trails.
-- **An entity table**, tabbed by type (aircraft, ships, beacons, trains, pagers, satellites). An aircraft row expands to show which modes its track comes from.
+- **An entity table**, tabbed by type (aircraft, ships, beacons, trains, pagers, satellites, drones). An aircraft row expands to show which modes its track comes from.
 - **A message stream** with per-mode filters and live rates, text search, and the full decoded JSON of any message.
 - **A radio panel**: per SDR, its mode, tuning, channels and whether messages are still arriving.
-- **Mode pages**: `/airband` to listen to airband channels in the browser, `/sondes` for the [radiosonde station](/docs/xng/sonde-station). For Iridium, the map adds satellites, spot beams and the beam pattern.
+- **Mode pages**: `/airband` to listen to airband channels in the browser, `/sondes` for the [radiosonde station](/docs/xng/sonde-station), `/video` for analog FPV video, and a rail tab for ATCS and ITC. For Iridium, the map adds satellites, spot beams and the beam pattern.
 
 The basemap is [OpenFreeMap](https://openfreemap.org) (OpenStreetMap data, no key). Choose a style under `[outputs.map]` (`dark`, `positron`, `bright`, `liberty`, `fiord`), point `style-url` at your own, or set `format = "raster"`.
 
@@ -35,7 +35,8 @@ Every mode and every command shares the same outputs:
 
 ```bash
 --feed-airframes --station-id XX-KSEA-ACARS1   # Airframes
---udp host:5550                                # acarsdec-compatible JSON (ACARS Hub, acars_router, Desktop)
+--udp host:5550                                # acarsdec-compatible JSON (ACARS Hub, acars_router, Desktop); dumphfdl-compatible for HFDL
+--hfdl-output udp://host:5542                  # HFDL exactly as dumphfdl sends it (HFDL Observer, ACARS Hub)
 --json                                         # JSON to stdout
 --jsonl messages.jsonl                         # JSON lines file
 --mqtt mqtt://user:pass@broker:1883            # MQTT, JSON to <prefix>/<mode>
@@ -49,6 +50,8 @@ Every mode and every command shares the same outputs:
 --asf2-grpc http://ingest:6001                 # asf-2.0 over gRPC
 --asf2-quic ingest:6011                        # asf-2.0 over QUIC
 ```
+
+**In place of dumphfdl.** `--hfdl-output` (xng 0.39 and later) takes dumphfdl's own `--output` values (`decoded:json:udp:address=127.0.0.1,port=5542`, `decoded:json:file:path=hfdl.log,rotate=daily`, `decoded:text:...`) or the short `udp://host:port` form, and can be given more than once. Programs built around dumphfdl, such as [HFDL Observer](https://codeberg.org/hfdl-observer/hfdlobserver), can run xng instead and get the same JSON. In a station file it is `hfdl-output = ["udp://127.0.0.1:5542"]` under `[outputs]`.
 
 ACARS can be filtered by label before any output: `--filter-labels H1,Q0` keeps only those, `--exclude-labels SQ` drops them.
 
