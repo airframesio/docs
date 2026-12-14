@@ -45,7 +45,7 @@ See [Feeding Airframes from xng](/docs/xng/feeding).
 | What | Where | Notes |
 |---|---|---|
 | ATC audio | `atc-ingest.airframes.io:4433`, QUIC (TLS over TCP fallback), ALPN `airframes-atc/1` | xng only, signed in. See [ATC audio](/docs/feeding/atc) |
-| Radiosondes over MQTT (preview) | `mqtts://mqtt.airframes.io:8883` (TLS), topic `ingest/sonde/<station>/<serial>` | SondeHub telemetry (radiosonde_auto_rx 1.9.1+ MQTT client) or the payload summary UDP 5573 takes. An API key as username and password publishes for your own stations; anonymous publishing is allowed. Received and kept, not added to the map yet. See [Radiosondes](/docs/feeding/radiosondes#over-mqtt-preview) |
+| Radiosondes over MQTT | `mqtts://mqtt.airframes.io:8883` (TLS), topic `ingest/sonde/<station>/<serial>` | SondeHub telemetry (radiosonde_auto_rx 1.9.1+ MQTT client) or the payload summary UDP 5573 takes. An API key as username and password publishes for your own stations; anonymous publishing is allowed. See [Radiosondes](/docs/feeding/radiosondes#over-mqtt) |
 
 ## How your station is named
 

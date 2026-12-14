@@ -80,13 +80,11 @@ auto_rx sends payload summaries to one host only. If you also use Chasemapper on
 </TabItem>
 </Tabs>
 
-## Over MQTT (preview)
+## Over MQTT
 
-Airframes runs an MQTT broker for balloon reports. radiosonde_auto_rx **1.9.1 and later** can publish to it directly with its built-in MQTT client, and any other software can publish there too.
+Airframes runs an MQTT broker for balloon reports. They go on the map like reports over UDP or QUIC, and you can keep those feeds on too: Airframes stores each balloon once, whichever copy arrives first.
 
-:::caution Preview
-Reports sent over MQTT are received and kept, but not added to the map yet. Until this note goes away, keep UDP 5573 (above) or xng's QUIC feed on as well; Airframes stores each balloon once, whichever copy arrives first.
-:::
+radiosonde_auto_rx **1.9.1 and later** can publish to it directly with its built-in MQTT client, and any other software can publish there too.
 
 | | |
 |---|---|
