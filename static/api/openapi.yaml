@@ -4422,6 +4422,153 @@ paths:
       security: *ref_48
       summary: Military aircraft in flight
       tags: *ref_49
+  /v1/military/orbits:
+    get:
+      description: >-
+        Tanker tracks, ISR and patrol racetracks and holding patterns flown by military aircraft in
+        the trailing window, found in their tracks: a lap is a full 360 degree turn in one direction
+        within 90 minutes, and laps that follow each other near the same place are one orbit. Each
+        orbit has its laps, turn direction, shape (racetrack or circle), center, major axis
+        length/width/bearing, altitude and speed, nearest airport, the orbit part of the track
+        (path, at most 200 points) and whether it is still being flown (active). Cached for 60
+        seconds.
+      operationId: getOrbits
+      parameters:
+        - name: hours
+          required: false
+          in: query
+          description: 1 to 24. Default 6.
+          schema:
+            example: '6'
+            type: string
+      responses:
+        '200':
+          description: '{ hours, generatedAt, orbits }'
+        '401': *ref_6
+        '429': *ref_1
+      security: *ref_48
+      summary: Military aircraft flying orbits
+      tags: *ref_49
+  /v1/military/flows:
+    get:
+      description: >-
+        Mission legs (mission code, departure, arrival) of the last `days` days by airport and
+        route, each compared with the four windows of the same length before it (baseline = their
+        average). trend is new (no baseline, 3 or more), surge (2x the baseline and 5 or more), up
+        (1.25x), down (0.6x or less) or steady. Airports carry coordinates and a per-day series;
+        surges lists the airports and routes marked surge or new. Cached for 5 minutes.
+      operationId: getFlows
+      parameters:
+        - name: days
+          required: false
+          in: query
+          description: 1 to 30. Default 7.
+          schema:
+            example: '7'
+            type: string
+      responses:
+        '200':
+          description: '{ days, baselineDays, generatedAt, airports, routes, surges }'
+        '401': *ref_6
+        '429': *ref_1
+      security: *ref_48
+      summary: Military airlift flows and surges
+      tags: *ref_49
+  /v1/military/airports/{icao}:
+    get:
+      description: >-
+        Base watch: military mission departures and arrivals at an airport per day for the last
+        `days` days, its trend against the four windows before, aircraft types, operators, mission
+        prefixes, connected airports and the military aircraft in flight bound for it. Recent
+        missions: /military/missions?airport=ICAO&group=mission. Cached for 5 minutes.
+      operationId: getBase
+      parameters:
+        - name: icao
+          required: true
+          in: path
+          schema:
+            example: ETAR
+            type: string
+        - name: days
+          required: false
+          in: query
+          description: 1 to 90. Default 30.
+          schema:
+            example: '30'
+            type: string
+      responses:
+        '200':
+          description: Base activity.
+        '401': *ref_6
+        '429': *ref_1
+      security: *ref_48
+      summary: Military activity at one airfield
+      tags: *ref_49
+  /v1/military/forces:
+    get:
+      description: >-
+        Military aircraft in flight now by country, operator, category and type; mission codes and
+        aircraft heard in the last `days` days by country and operator; and the size of the military
+        reference fleet by country. Cached for 60 seconds.
+      operationId: getForces
+      parameters:
+        - name: days
+          required: false
+          in: query
+          description: 1 to 30. Default 7.
+          schema:
+            example: '7'
+            type: string
+      responses:
+        '200':
+          description: '{ generatedAt, days, inFlight, missions, fleet }'
+        '401': *ref_6
+        '429': *ref_1
+      security: *ref_48
+      summary: Military activity by country and operator
+      tags: *ref_49
+  /v1/military/naval:
+    get:
+      description: >-
+        Vessels of AIS ship type 35 (military operations), or named like a warship (USS, HMS, HMCS,
+        ...; match: name), heard in the trailing window, with their latest position, heading,
+        destination and, when heard in the last 30 minutes, speed and course. Counts by flag. Cached
+        for 60 seconds.
+      operationId: getNaval
+      parameters:
+        - name: hours
+          required: false
+          in: query
+          description: 1 to 48. Default 6.
+          schema:
+            example: '6'
+            type: string
+      responses:
+        '200':
+          description: '{ generatedAt, hours, vessels, byFlag }'
+        '401': *ref_6
+        '429': *ref_1
+      security: *ref_48
+      summary: Naval vessels heard on AIS
+      tags: *ref_49
+  /v1/military/space:
+    get:
+      description: >-
+        Military satellites in orbit (CelesTrak military group) by owner, and military launches of
+        the next 60 and last 30 days: the provider is a military organization, the mission type is
+        Government/Top Secret, or a payload operator is military (reason). Live positions:
+        /space/positions?group=military. Credit the sources in /space/sources. Cached for 10
+        minutes.
+      operationId: getSpace
+      parameters: []
+      responses:
+        '200':
+          description: '{ generatedAt, satellites, launches }'
+        '401': *ref_6
+        '429': *ref_1
+      security: *ref_48
+      summary: Military space activity
+      tags: *ref_49
   /v1/military/aircraft/{icao}:
     get:
       description: >-
