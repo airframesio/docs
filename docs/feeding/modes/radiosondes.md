@@ -2,7 +2,7 @@
 sidebar_position: 9
 slug: /feeding/radiosondes
 title: Radiosondes (weather balloons)
-description: Feed weather balloon (radiosonde) reports to Airframes with xng or radiosonde_auto_rx, over UDP or QUIC.
+description: Feed weather balloon (radiosonde) reports to Airframes with xng or radiosonde_auto_rx, over UDP, QUIC or MQTT.
 ---
 
 import Tabs from '@theme/Tabs';
@@ -80,9 +80,62 @@ auto_rx sends payload summaries to one host only. If you also use Chasemapper on
 </TabItem>
 </Tabs>
 
-:::note MQTT ingest (preview)
-Airframes also runs an MQTT broker (`mqtts://mqtt.airframes.io:8883`, TLS only) that takes the same payload summaries, one per message, on `ingest/sonde/<station>/<serial>`. Sign in with an [API key](https://app.airframes.io/user/settings/api-keys) as both username and password to publish for your own stations; without one, publishing is anonymous. Reports sent there are received and kept but not added to the map yet, so use QUIC or UDP 5573 for now.
-:::
+## Over MQTT
+
+Airframes runs an MQTT broker for balloon reports. They go on the map like reports over UDP or QUIC, and you can keep those feeds on too: Airframes stores each balloon once, whichever copy arrives first.
+
+radiosonde_auto_rx **1.9.1 and later** can publish to it directly with its built-in MQTT client, and any other software can publish there too.
+
+| | |
+|---|---|
+| Broker | `mqtt.airframes.io`, port **8883**, TLS only (Let's Encrypt certificate; plain 1883 is not open) |
+| Topic | `ingest/sonde/<station>/<serial>`: exactly two levels under `ingest/sonde/`, your station ident, then the sonde serial |
+| Payload | one JSON object per message: SondeHub v2 telemetry (what auto_rx's MQTT client sends) or an auto_rx payload summary (what UDP 5573 takes) |
+| QoS | 0 or 1, not retained. Messages up to 256 KB |
+| Sign-in | an Airframes [API key](https://app.airframes.io/user/settings/api-keys) as **both** username and password, or no username at all (anonymous) |
+
+**With an API key** you may publish only under stations on your account: the `<station>` level must be the ident of one of your own stations, and any other station is refused. The station has to exist and be claimed first: feed it once over UDP 5573 (or anonymously over MQTT) so Airframes creates it, then [claim it](/docs/feeding/your-station). Make a key just for this receiver, so you can revoke it on its own; a revoked key stops working within a minute.
+
+**Without a username** publishing is anonymous, like UDP 5573: anyone can publish under any station ident, so reports are credited to the ident in the topic but the station isn't proven to be yours. Anonymous clients can publish to `ingest/sonde/+/+` only and cannot subscribe.
+
+The station in the topic is the one credited, whatever the message body names.
+
+### radiosonde_auto_rx
+
+In `station.cfg` (auto_rx 1.9.1 or later), fill in the `[mqtt]` section:
+
+```ini
+[mqtt]
+mqtt_enabled = True
+mqtt_hostname = mqtt.airframes.io
+mqtt_port = 8883
+mqtt_use_ssl = True
+
+# Your Airframes API key, as both username and password.
+# For anonymous publishing, set mqtt_username = none instead.
+mqtt_username = YOUR_API_KEY
+mqtt_password = YOUR_API_KEY
+
+# auto_rx publishes to <prefix><serial>. Put your station ident in the prefix,
+# with the slashes at both ends.
+mqtt_topic_prefix = ingest/sonde/XX-KSEA-SONDE/
+```
+
+Restart auto_rx. Its log shows `MQTT Client - Connected to mqtt.airframes.io:8883`; `Broker rejected connection: Not authorized` means the key is wrong. A key that is right but a station that isn't yours connects fine and then has its messages dropped by the broker, so check the station ident in the prefix against the stations on [your dashboard](https://app.airframes.io/user/dashboard).
+
+auto_rx's web interface hides the MQTT settings, so the key stays in `station.cfg` on your receiver. MQTT runs alongside the payload summary output and SondeHub uploads; you can keep all three.
+
+### Other software
+
+Publish one JSON object per message to `ingest/sonde/<station>/<serial>`. For example, with Mosquitto's client:
+
+```bash
+mosquitto_pub -h mqtt.airframes.io -p 8883 --capath /etc/ssl/certs \
+  -u "$AIRFRAMES_API_KEY" -P "$AIRFRAMES_API_KEY" \
+  -t ingest/sonde/XX-KSEA-SONDE/W1234567 -f frame.json
+```
+
+A frame needs at least the sonde's serial, a UTC time and a position: `serial`, `datetime`, `lat`, `lon` (SondeHub layout) or `callsign`, `datetime` (or `time`), `latitude`, `longitude` (payload summary). Frames without a position, encrypted frames and frames more than a day from the current time are dropped. Each station may send up to 20 messages a second.
 
 ## Your station
 
