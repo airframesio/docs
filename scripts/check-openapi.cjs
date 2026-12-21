@@ -61,14 +61,13 @@ for (const file of ['changes.md', 'examples.md', 'authentication.md']) {
       const route = line.match(/(?:https:\/\/api\.airframes\.io\/v1|\$api)(\/[^'"\s?]*)/);
       assert.ok(route, file + ' contains a curl example with an unrecognized URL');
       const verb = /\s(?:-d|--data|--json)\s/.test(line) ? 'POST' : 'GET';
-      const name = verb + ' /v1' + route[1];
-      const segments = name.split('/');
-      const found = [...operations].some(op => {
-        const parts = op.split('/');
-        return parts.length === segments.length && parts.every((part, i) =>
-          part === segments[i] || (/^\{[^}]+\}$/.test(part) && segments[i].length > 0));
-      });
-      assert.ok(found, file + ' uses unknown operation ' + name);
+      // Only the explicit example inputs are placeholders. A static route
+      // such as /flights/live must never fall through to /flights/{id}.
+      const endpoint = route[1]
+        .replace(/^\/flights\/\$flight_id(?=\/|$)/, '/flights/{id}')
+        .replace(/^\/airports\/KSFO\/fbo-directory$/, '/airports/{ident}/fbo-directory');
+      const name = verb + ' /v1' + endpoint;
+      assert.ok(operations.has(name), file + ' uses unknown operation ' + name);
     }
   }
 }
