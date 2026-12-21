@@ -10,7 +10,7 @@ description: Airwaves OS is an operating system for radio receivers - flash it, 
 
 It is built on Armbian, keeps the host minimal, and runs every decoder as a container from an app catalog. [xng](/docs/xng) is its default decoder and the easiest way to feed Airframes, and the familiar decoders and feeders (acarsdec, dumpvdl2, dumphfdl, AIS-catcher, readsb, ADS-B Ultrafeeder, tar1090, dump978, ACARS Hub, ACARS Router, rtl_airband, rtl_433, SatDump, radiosonde_auto_rx, Ship Feeder and the Plane.Watch feeder) are in the catalog too. It isn't tied to Airframes: feed any aggregator, or none.
 
-The current release is **1.0.69** (December 2026), with xng 0.40.0 and radiosonde_auto_rx 1.9.0. Each version's changes are on the device's **Updates** page.
+Start with [Airwaves Flasher](https://flasher.airwavesos.com/) or follow the [manual installation guide](/docs/aros/download). If you already run Airwaves OS, use **Updates** in the device dashboard to read release notes and update in place. You don’t need to flash the card again.
 
 Website: [airwavesos.com](https://airwavesos.com). Source: [github.com/airframesio/airwaves-os](https://github.com/airframesio/airwaves-os).
 

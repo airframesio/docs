@@ -8,11 +8,13 @@ description: Boards, SDRs and system requirements for Airwaves OS.
 
 ## Boards
 
+Check [Airwaves Flasher](https://flasher.airwavesos.com/) or the [image list](/docs/aros/download) for your exact model. Some boards only have images on older or development releases.
+
 | Board | Image | Notes |
 |---|---|---|
-| Raspberry Pi 5 | `raspberrypi-3-4-5` | Best Pi for several radios or SATCOM |
-| Raspberry Pi 4 | `raspberrypi-3-4-5` | The all-round choice for one to three radios |
-| Raspberry Pi 3 | `raspberrypi-3-4-5` | One or two radios on the lighter modes |
+| Raspberry Pi 5 | `Rpi4b` | Best Pi for several radios or SATCOM |
+| Raspberry Pi 4 | `Rpi4b` | The all-round choice for one to three radios |
+| Raspberry Pi 3 | `Rpi4b` | One or two radios on the lighter modes |
 | Rock 5B | `rock-5b` | Fast; good for wideband Iridium and many radios |
 | Orange Pi 5 | `orangepi5` | Fast and inexpensive |
 | Mini PCs, servers (x86-64, UEFI) | `uefi-x86` | Intel N100/N150 mini PCs handle most stations; 8-core Ryzen mini PCs for wideband HFDL, Iridium and many radios. Also runs in Proxmox and VMware |
