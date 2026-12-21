@@ -122,6 +122,7 @@ const config = {
               {label: 'Feeding by mode', to: '/docs/feeding/modes'},
               {label: 'xng', to: '/docs/xng'},
               {label: 'Airwaves OS', to: '/docs/aros/introduction'},
+              {label: 'Airwaves Flasher', href: 'https://flasher.airwavesos.com/'},
             ],
           },
           {
