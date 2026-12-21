@@ -20,7 +20,9 @@ Start with the migration table if you already have a client. Every path on this 
 
 ### Flight and aircraft fields
 
-Live flight data can include `blocked`, `airlineIata`, `paintLabel` and `paintRuns`. Allow missing values. Use the paint changes only on the track returned in the same response.
+Live flight data can include `blocked`, `airlineIata`, `paintLabel` and `paintRuns`. Allow missing values. When `blocked` is true, suppress aircraft-specific paint. Use `paintLabel` for the current position only.
+
+Use `paintRuns` with the track in the same response. The live `trail` can carry up to 64 changes, while stored flight `positions` can carry up to 2,048. Both omit the timeline above 2,048 samples.
 
 Flight detail can include `appearance` based on the actual departure time. Lookups at `/airframes/{id}`, `/airframes/tail/{tail}` and `/airframes/icao/{icao}` use the current date. A missing assignment means the paint is unknown. An assignment with `artwork: "unavailable"` still has a label.
 
@@ -61,7 +63,7 @@ curl -fsS 'https://api.airframes.io/v1/hangars?sort=popular&limit=3'
 | Operation | Use |
 | --- | --- |
 | `GET /hangars` | Browse public hangars. Sort by `recent` (default), `popular` or `largest`. Filter by `q` and page using `limit` (default 24, maximum 60) and `offset`. Read `hangars` and `total`. |
-| `GET /hangars/{username}` | Use `owner.username` from a list result. Public and unlisted hangars can be opened directly. Private ones are owner-only. Opening someone else's hangar counts a view. |
+| `GET /hangars/{username}` | Use `owner.username` from a list result. Public and unlisted hangars can be opened directly. Private ones are owner-only. Opening someone else's hangar counts a view. An item with `fictional: true` is a custom aircraft. |
 | `PUT /hangars/{username}/like` | Like someone else's hangar. No body required. |
 | `DELETE /hangars/{username}/like` | Remove your like. Both actions return `liked` and `likes`. |
 
@@ -77,8 +79,8 @@ curl -fsS 'https://api.airframes.io/v1/moments?sort=new&limit=5'
 
 | Read operation | Use |
 | --- | --- |
-| `GET /moments` | Read `moments` and `next`. Apply `next.before` as `before` for `sort=new` or `next.page` as `page` for `top` and `trending`. Stop on `null`. Keep filters unchanged. |
-| `GET /moments/tags` | Find tags with `prefix` and `limit`. Each entry has a tag and a moment count. |
+| `GET /moments` | Read `moments` and `next`. Apply `next.before` as `before` for `sort=new` or `next.page` as `page` for `top` and `trending`. Stop on `null`. Keep filters unchanged. For page-based results, stop at page 50 even if `next` suggests another page. Higher values clamp to 50. |
+| `GET /moments/tags` | Find tags with `prefix` and `limit`. The default is 20 and the maximum is 50. Each entry has a tag and a moment count. |
 | `GET /moments/lookup` | Pass up to 100 comma-separated `subjects` such as `message:123,flight:456`. Results are keyed by subject. A flight can have a count and a top moment. |
 | `GET /moments/{id}` | Read the subject, track, calls, events and messages within 15 minutes either side. This counts a view. Check `transcripts_available`. Hidden or unknown moments can return `404` and removed ones `410`. |
 | `GET /moments/{id}/preview` | Retrieve lightweight JSON for a link without counting a view. |

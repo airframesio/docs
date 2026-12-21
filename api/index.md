@@ -4,7 +4,7 @@ sidebar_position: 1
 
 # API overview
 
-Start with a public request. This one gets up to three recent ACARS messages with the label `H1`. No account or API key is required.
+Start with a public request. This one gets up to three recent messages with the label `H1`. No account or API key is required.
 
 ```bash
 curl -fsS 'https://api.airframes.io/v1/messages?labels=H1&limit=3'

@@ -29,7 +29,7 @@ curl -i -H "X-API-Key: $AIRFRAMES_API_KEY" \
 
 ### Choosing a scope
 
-**Full access** permits changes on your account. Keep a separate key for clients that need it. A scoped key generally needs full access for `POST`, `PUT`, `PATCH` and `DELETE` unless the operation declares another scope. This includes the two `POST /messages/search` operations (search and stats), even though they only read data. For a public search within visitor limits, omit credentials.
+**Full access** permits changes on your account. Keep a separate key for clients that need it. A scoped key generally needs full access for `POST`, `PUT`, `PATCH` and `DELETE` unless the operation declares another scope. This includes `POST /messages/search` and `POST /messages/search/stats`, even though they only read data. For a public search within visitor limits, omit credentials.
 
 If a key is exposed, revoke it in [API Keys](https://app.airframes.io/user/settings/api-keys), create a replacement and update the client.
 
