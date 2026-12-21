@@ -5,7 +5,9 @@ sidebar_label: API changes
 
 # API changes
 
-This update covers the public REST API through server release **0.134.5**. Compared with the previous downloadable reference, it adds **22 operations on 16 paths**, updates four existing operations and removes none. The server still uses **`/v1`**.
+ATC Highlights now supports an optional [staff tag filter](./examples.md#find-reviewed-atc-calls). The server still uses **`/v1`**.
+
+The earlier reference update through release **0.134.5** added **22 operations on 16 paths**, updated four existing operations and removed none.
 
 Start with the migration table if you already have a client. Every path on this page is relative to `https://api.airframes.io/v1`.
 
@@ -13,6 +15,7 @@ Start with the migration table if you already have a client. Every path on this 
 
 | Operation | Change to check |
 | --- | --- |
+| `GET /atc/transmissions/highlights` | Use `tag` to filter by reviewed content. Read `highlight.tags` separately from `highlight.reasons`. Either array can be empty. [ATC example](./examples.md#find-reviewed-atc-calls) |
 | `GET /flights/{id}/positions` | Without `hours`, recently heard flights use the last 48 hours. Older flights use their own lifetime. A supplied `hours` counts back from now. In a regenerated SDK, pass a positive integer such as `6` in place of the string `"6"`. The URL stays `?hours=6`. [Track example](./examples.md#draw-a-flight-track) |
 | `GET /flights/{id}` | Add `include=positions` for an inline trail or `include=positions,paint` for optional changes in paint along that trail. The default response omits positions. |
 | `GET /messages` | Use archive time, preserve the upper bound and page by descending ingestion ID with `before_id`. Check for `403` when the interval exceeds plan history. [Paging example](./examples.md#read-the-next-page) |

@@ -7446,21 +7446,44 @@ paths:
   /v1/atc/transmissions/highlights:
     get:
       description: >-
-        Stored calls of the last hours, most interesting first. A call is interesting when listeners
-        liked it, when what was said names an emergency (MAYDAY, PAN PAN, squawk 7700, ...),
-        something unusual (bird strike, laser, wind shear, engine trouble, a diversion, ...) or a
-        go-around, when someone talks on guard (121.5 / 243.0), or when staff labeled it clear with
-        good audio. Interest fades with age; at most 3 calls per frequency. Calls labeled or
-        screened as no speech, carrier or broadcast are left out unless liked. The ranking is worked
-        out once a minute. Each item adds `highlight` (`{ score, reasons }`; reasons from emergency,
-        unusual, go_around, guard, liked, clear_audio). `{ id, frequencyId, frequencyName,
-        facilityId, feedId, startedAt, audioOffsetMs, durationMs, likes, liked, kept,
-        audioExpiresAt, audioUrl, transcript }`. `audioUrl` is an Ogg Opus file, valid for an hour,
-        null once the audio expired. `liked` is null when signed out. `transcript` (`{ text,
-        callsigns, source }`) is filled for paid plans only. Here `transcript.source` may also be
-        `screening` (speech model text when no listener or feeder transcript exists).
+        Recent calls ranked by likes, notable events (emergencies, unusual events and go-arounds),
+        speech on guard (121.5 or 243.0), clear audio and staff-confirmed content tags. Interest
+        fades with age. The ranking refreshes once a minute with up to 3 calls per frequency after
+        filtering. Disputed, silent, carrier and broadcast calls appear only for likes. Each item
+        adds `highlight` (`{ score, reasons, tags }`). Reasons (emergency, unusual, go_around,
+        guard, liked, clear_audio) can include automatic transcript matches. Tags (clearance, taxi,
+        hold_short, takeoff, climb, descent, vectors, approach, landing, handoff, traffic, weather,
+        go_around, emergency, unusual) are reviewed by staff. A tagged call can have no other
+        reasons. `{ id, frequencyId, frequencyName, facilityId, feedId, startedAt, audioOffsetMs,
+        durationMs, likes, liked, kept, audioExpiresAt, audioUrl, transcript }`. `audioUrl` is an
+        Ogg Opus file, valid for an hour, null once the audio expired. `liked` is null when signed
+        out. `transcript` (`{ text, callsigns, source }`) is filled for paid plans only. Here
+        `transcript.source` may also be `screening` (speech model text when no listener or feeder
+        transcript exists).
       operationId: highlights
       parameters:
+        - name: tag
+          required: false
+          in: query
+          description: Only calls with this staff-confirmed tag. Can be combined with region and reason.
+          schema:
+            enum:
+              - clearance
+              - taxi
+              - hold_short
+              - takeoff
+              - climb
+              - descent
+              - vectors
+              - approach
+              - landing
+              - handoff
+              - traffic
+              - weather
+              - go_around
+              - emergency
+              - unusual
+            type: string
         - name: reason
           required: false
           in: query
