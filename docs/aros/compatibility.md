@@ -12,7 +12,7 @@ Check [Airwaves Flasher](https://flasher.airwavesos.com/) or the [image list](/d
 
 | Board | Image | Notes |
 |---|---|---|
-| Raspberry Pi 5 | `Rpi4b` | Best Pi for several radios or SATCOM |
+| Raspberry Pi 5, 500 or CM5 | No compatible image | The current Pi image does not support these models |
 | Raspberry Pi 4 | `Rpi4b` | The all-round choice for one to three radios |
 | Raspberry Pi 3 | `Rpi4b` | One or two radios on the lighter modes |
 | Rock 5B | `rock-5b` | Fast; good for wideband Iridium and many radios |

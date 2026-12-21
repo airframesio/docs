@@ -25,7 +25,7 @@ Open [Airwaves OS releases](https://github.com/airframesio/airwaves-os/releases)
 
 | Receiver | Look for this board name in the filename |
 |---|---|
-| Raspberry Pi 3, 4 or 5 | `_Rpi4b_` (one image for all three) |
+| Raspberry Pi 3 (64-bit) or 4 | `_Rpi4b_` (incompatible with Pi 5, 500 and CM5) |
 | Mini PC, server or VM with x86-64 UEFI | `_Uefi-x86_` (the separate `LiveUSB` image is for the live installer) |
 | Radxa ROCK 5B | `_Rock-5b_` |
 | Orange Pi 5 | `_Orangepi5_` |
