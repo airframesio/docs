@@ -26,7 +26,9 @@ Ships are part of the same picture: the coast, ports and the sea lanes aircraft 
 - An RTL-SDR (both AIS channels fit in one capture) or a dAISy hardware receiver.
 - A marine VHF antenna, as high as you can. AIS is line of sight; height is range.
 
-:::tip Shopping list
+:::tip Hardware options
+As an Amazon Associate, Airframes earns from qualifying purchases.
+
 [RTL-SDR Blog V4](https://www.amazon.com/dp/B0CD745394?tag=airframes05-20) or [Nooelec NESDR SMArt v5](https://www.amazon.com/dp/B01HA642SW?tag=airframes05-20) and a [Shakespeare 5215-AIS](https://www.amazon.com/dp/B007SW9M3Y?tag=airframes05-20) marine antenna, mounted high with a view of the water. More in [Hardware](/docs/hardware#shopping-lists-by-mode).
 :::
 

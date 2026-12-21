@@ -6,7 +6,7 @@ description: How xng feeds Airframes - per-mode ingests and formats, the QUIC fe
 
 # Feeding Airframes from xng
 
-xng feeds each mode to Airframes in the format that mode's ingest reads, so Airframes treats xng exactly like the decoder it replaces. Since **xng 0.35.2** every feed goes over one [QUIC connection](#one-connection-for-every-feed-quic) by default, with the per-mode ports below as the fallback. On the command line, `--feed-airframes --station-id <ident>` does it for whatever mode you run. In a [station file](/docs/xng/station-file), the `[outputs.airframes]` block does it for every session.
+xng selects a format for each supported feed. Since **xng 0.35.2** every feed goes over one [QUIC connection](#one-connection-for-every-feed-quic) by default, with the per-mode ports below as the fallback. On the command line, `--feed-airframes --station-id <ident>` enables supported data feeds. [ATC voice](/docs/feeding/atc) and [ADS-B partners](/docs/feeding/adsb) use separate paths. In a [station file](/docs/xng/station-file), the `[outputs.airframes]` block does it for every session.
 
 ## Per-mode ingests
 
@@ -21,7 +21,9 @@ These are the ports xng falls back to when the QUIC connection is down, and the 
 | Aero L-band / C-band | UDP 5571 / 5561 | JAERO JSONdump |
 | Iridium | TCP 5590 | iridium-toolkit ACARS JSON |
 | Radiosondes | UDP 5573 | auto_rx payload summary (one per frame with a GPS fix) |
-| STD-C and the other modes | QUIC 5580 only | xng's own message format |
+| STD-C and other gateway-only feeds | Gateway 5580 | xng's own message format |
+
+**Iridium has two streams.** The gateway can accept [channel metadata separately from ACARS](/docs/feeding/iridium#streams). The direct TCP fallback carries ACARS only.
 
 Each mode can be tuned under its own block (`[outputs.airframes.acars]`, `.vdl2`, `.hfdl`, `.ais`, `.aero`, `.iridium`, `.sonde`) with `enabled`, `station-id`, `station-uuid`, `host` and `port`:
 
@@ -41,8 +43,10 @@ A mode block can send to several places at once with `targets` (xng 0.36 and lat
 
 ```toml
 [outputs.airframes.vdl2]
-targets = ["feed.airframes.io:5552", "192.168.1.20:5555"]
+targets = ["feed.airframes.io:5552", "udp://192.168.1.20:15555"]
 ```
+
+15555 is an example dumpvdl2 listener on your LAN. If that router already forwards to Airframes, remove the public target. See [a complete local-only VDL2 station](/docs/xng/migrate#router).
 
 Each entry is `host:port`, optionally with `udp://` or `tcp://` (AIS: `http://`) in front; without one, the mode's usual transport is used.
 
@@ -64,7 +68,7 @@ This is the default since xng 0.35.2: you don't need to set anything. Every feed
 
 - **Per-feed health.** The gateway sees each feed's state and last message, measures the link's round trip (and each direction when your clock is NTP-synced), and can ask xng read-only diagnostics (`status`, `clock`, `net`).
 - **Falls back when it can.** Until the gateway accepts a feed, and whenever the connection is down, modes that have a per-port ingest (ACARS, VDL2, HFDL, Aero, Iridium, AIS, sondes) go there instead. Modes that only the gateway takes, such as STD-C, wait for the connection; what they decode while it is down is not sent.
-- **Every mode.** When xng connects, the gateway lists the modes it takes. xng sends every listed mode, in its native Airframes format where one exists, else in xng's own. New modes start flowing as Airframes adds them, without an xng update. `xng airframes ingests` shows the list and how each of your modes would go.
+- **Supported modes.** When xng connects, the gateway lists the modes it takes. xng sends every listed mode, in its native Airframes format where one exists, else in xng's own. New modes start flowing as Airframes adds them, without an xng update. `xng airframes ingests` shows the list and how each of your modes would go.
 - **Choosing a transport.** `transport = "ports"` (or `--airframes-transport ports`) goes back to the per-mode ports only; modes with no port of their own (STD-C, SARSAT, NAVTEX, ...) are then not sent. `quic-only` and `tls` use one transport with no per-port fallback. A mode whose `host` points at your own ingest keeps its per-port feed.
 - **Older xng.** Before 0.35.2 the default was `ports`; set `transport = "quic"` in `[outputs.airframes]` to get the QUIC feed. Airwaves OS and the installer pick up the new default when they update xng.
 

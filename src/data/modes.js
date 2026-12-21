@@ -53,7 +53,7 @@ export const MODES = [
     icon: 'satellite',
     feed: 'yes',
     tools: ['xng', 'gr-iridium + iridium-toolkit'],
-    blurb: 'ACARS over Iridium SBD, including polar routes no other link reaches.',
+    blurb: 'ACARS over SBD and a separate stream of satellite and channel information.',
     link: '/docs/feeding/iridium',
   },
   {
@@ -113,7 +113,7 @@ export const MODES = [
     icon: 'antenna',
     feed: 'stored',
     tools: ['xng'],
-    blurb: 'Every other mode xng decodes can go to Airframes over one QUIC connection.',
+    blurb: 'Check which additional modes the feed gateway accepts from your receiver.',
     link: '/docs/feeding/other-modes',
   },
   {

@@ -6,6 +6,8 @@ description: Find your radios, scan for signals, qualify a site with a survey, a
 
 # First steps
 
+For one copyable command and a way to check it, see [Common tasks](/docs/xng/examples). Already running a decoder? [Convert its command](/docs/xng/migrate). Run one radio command at a time and press Ctrl-C to free the SDR.
+
 ## 1. See your radios
 
 ```bash
@@ -44,7 +46,7 @@ xng tui --sdr driver=airspy --mode vdl2
 
 The terminal UI shows a live message browser (press `v` to flip between a readable rendering and raw JSON), per-channel statistics, a spectrum with channel markers, and a waterfall. With no tuning given it takes the mode's built-in plan: as many channels as fit the radio.
 
-Or open the [web dashboard](/docs/xng/dashboard) with `--http 0.0.0.0:8080` on any command.
+Or open the [web dashboard](/docs/xng/dashboard) by adding `--http 127.0.0.1:8080` to `xng listen` and opening `http://127.0.0.1:8080` on the same machine.
 
 ## 5. Feed Airframes
 
@@ -60,10 +62,10 @@ For anything permanent, move to a [station file](/docs/xng/station-file).
 
 ## Recordings
 
-xng decodes IQ recordings the same way as live radio, with no SDR libraries needed:
+xng decodes IQ recordings the same way as live radio, using the sample rate, format and center of the original recording. Keep live feeding off for replays.
 
 ```bash
-xng iq-info capture.cf32 -r 2000000 -c 131500000      # duration, power, spectral peaks
+xng iq-info capture.cf32 -r 2400000 -c 131500000      # duration, power, spectral peaks
 xng decode capture.cf32 -r 2400000 -c 131.500M --channels 131.550,131.425
 xng decode vdl2.cf32 --mode vdl2 -r 50000 -c 136.975M --channels 136.975 --json
 ```

@@ -6,28 +6,28 @@ description: Install xng on Debian, Ubuntu, Raspberry Pi OS, macOS, Windows or D
 
 # Install xng
 
-Releases are on [GitHub](https://github.com/airframesio/xng/releases/latest), each with a `SHA256SUMS` file to check downloads against.
+The examples use [xng 0.43.2](https://github.com/airframesio/xng/releases/tag/v0.43.2). Check `xng --version` before following them. Newer releases are on [GitHub](https://github.com/airframesio/xng/releases/latest), each with a `SHA256SUMS` file to check downloads against.
 
 ## Debian, Ubuntu, Raspberry Pi OS
 
 The `.deb` packages pull in the runtime libraries (SoapySDR and its RTL-SDR module, Airspy). Pick the one for your CPU: `amd64`, `arm64` (64-bit Pi OS, Pi 3 and newer), or `armhf` (32-bit Pi OS, Pi 2 and newer).
 
 ```bash
-wget https://github.com/airframesio/xng/releases/download/v0.40.0/xng-0.40.0-arm64.deb
-sudo apt install ./xng-0.40.0-arm64.deb
+wget https://github.com/airframesio/xng/releases/download/v0.43.2/xng-0.43.2-arm64.deb
+sudo apt install ./xng-0.43.2-arm64.deb
 xng --version
 ```
 
 The Linux builds run on Ubuntu 22.04+, Debian 12+ and Pi OS Bookworm. The armhf build has no local speech-to-text for airband (use a Whisper server with `--whisper-url`).
 
-Tarballs (`xng-v0.40.0-x86_64-unknown-linux-gnu.tar.gz` and others) hold just the binary: copy it to `/usr/local/bin` and install `libsoapysdr` (plus `soapysdr-module-rtlsdr`, `libairspy`, `libairspyhf` as needed) yourself.
+Tarballs (`xng-v0.43.2-x86_64-unknown-linux-gnu.tar.gz` and others) hold just the binary: copy it to `/usr/local/bin` and install `libsoapysdr` (plus `soapysdr-module-rtlsdr`, `libairspy`, `libairspyhf` as needed) yourself.
 
 ## macOS (Apple Silicon)
 
 ```bash
 brew install soapysdr soapyrtlsdr airspy airspyhf
-tar xzf xng-v0.40.0-aarch64-apple-darwin.tar.gz
-sudo cp xng-v0.40.0-aarch64-apple-darwin/xng /usr/local/bin/
+tar xzf xng-v0.43.2-aarch64-apple-darwin.tar.gz
+sudo cp xng-v0.43.2-aarch64-apple-darwin/xng /usr/local/bin/
 ```
 
 ## Windows

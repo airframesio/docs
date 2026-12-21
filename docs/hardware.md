@@ -8,6 +8,8 @@ description: What to buy to feed Airframes - computers matched to the modes you 
 
 To feed Airframes (or ADS-B partner networks) you need three things: a radio (an SDR), an antenna, and a small computer that runs all day. This page explains [how much computer each mode needs](#choosing-a-computer), lists the hardware we use in our own stations or that experienced feeders rely on, then gives a [shopping list for each mode](#shopping-lists-by-mode).
 
+As an Amazon Associate, Airframes earns from qualifying purchases.
+
 :::tip Not sure where to start?
 One **[RTL-SDR Blog V4](https://www.amazon.com/RTL-SDR-Blog-RTL2832U-Software-Defined/dp/B0CD745394?tag=airframes05-20)**, a VHF antenna and a Raspberry Pi gets you VHF ACARS or VDL2 in an afternoon. Add radios one mode at a time.
 :::

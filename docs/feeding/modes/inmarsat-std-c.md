@@ -28,7 +28,7 @@ xng listen --sdr driver=rtlsdr --mode std-c -r 2400000 -c 1537.500M \
   --feed-airframes --station-id XX-KSEA-STDC
 ```
 
-The LNA on the patch needs power. `bias=1` turns on the bias tee for an Airspy; for an RTL-SDR Blog dongle run `rtl_biast -b 1` (from the RTL-SDR Blog drivers) before starting xng, or use an external bias tee.
+Check the patch and amplifier power requirements. Use `bias=1` only with a compatible radio, driver and antenna chain. An external bias tee is another option.
 
 The NCS channel for your ocean region is the busiest; the scanner finds it (`xng scan --modes std-c`).
 
@@ -37,3 +37,7 @@ The NCS channel for your ocean region is the busiest; the scanner finds it (`xng
 :::info Other decoders
 Scytale-C and stdcdec decode STD-C but have no Airframes output. Run xng for this mode.
 :::
+
+## Multiple carriers
+
+As of xng 0.43.1, multiple STD-C carriers can share a receiver when they fit one capture. Check each carrier separately, then watch the radio loss counters as you add channels. See [shared radios](/docs/xng/station-file#several-modes-on-one-radio).

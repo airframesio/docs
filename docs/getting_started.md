@@ -6,13 +6,17 @@ description: Go from nothing to feeding Airframes - what to buy, which way to se
 
 # Getting started
 
-From an empty desk to feeding Airframes in under an hour.
+**Have a radio already?** [Try a local example](/docs/xng/examples) or [convert your decoder command](/docs/xng/migrate). If a working decoder already feeds a router, [check its destination](/docs/feeding/ingest) before adding another sender.
+
+For a first station, start with VHF ACARS or VDL2. Use a computer and antenna you already own if they cover the band.
 
 ## 1. Get the hardware
 
+As an Amazon Associate, Airframes earns from qualifying purchases.
+
 | | Start with | Notes |
 |---|---|---|
-| **Radio** | An [RTL-SDR Blog V4](https://www.amazon.com/RTL-SDR-Blog-RTL2832U-Software-Defined/dp/B0CD745394?tag=airframes05-20) (about $40) or the [Orange SDR](https://www.amazon.com/ADSBexchange-com-Orange-R860-RTL2832U-TCXO/dp/B09NJWMY56?tag=airframes05-20) | Not a 1090 MHz ADS-B dongle: those filter out VHF. One per mode is simplest; an Airspy can carry two |
+| **Radio** | An [RTL-SDR Blog V4](https://www.amazon.com/RTL-SDR-Blog-RTL2832U-Software-Defined/dp/B0CD745394?tag=airframes05-20) or the [Orange SDR](https://www.amazon.com/ADSBexchange-com-Orange-R860-RTL2832U-TCXO/dp/B09NJWMY56?tag=airframes05-20) | Not a 1090 MHz ADS-B dongle: those filter out VHF. One per mode is simplest; an Airspy can carry two |
 | **Antenna** | A VHF antenna such as a [discone](https://www.amazon.com/Tram-1411-Discone-Scanner-Antenna/dp/B00QVNI1V0?tag=airframes05-20), or a homemade quarter-wave ground plane | Height and a clear view matter more than anything else |
 | **Computer** | [Raspberry Pi 5](https://www.amazon.com/dp/B0CK2FCG1K?tag=airframes05-20) or 4 with a [proper power supply](https://www.amazon.com/Raspberry-Pi-Official-Power-Supply/dp/B0HJPK4Z77?tag=airframes05-20), or any mini PC or Linux machine | A Pi 3 handles one or two radios |
 
