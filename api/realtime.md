@@ -1,5 +1,5 @@
 ---
-sidebar_position: 4
+sidebar_position: 6
 ---
 
 # Realtime / Streaming
@@ -17,7 +17,7 @@ over WebSocket or MQTT, see [Streaming Subscriptions](./streaming.md).
 
 ## Authenticating
 
-Pass your credentials in the Socket.IO handshake (either `auth` or `query`):
+[Create an API key](./authentication.md) and use the Socket.IO handshake’s `auth` object. Keep credentials out of query strings and logs.
 
 ```js
 import { io } from 'socket.io-client';

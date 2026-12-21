@@ -1,5 +1,5 @@
 ---
-sidebar_position: 5
+sidebar_position: 8
 ---
 
 # Data Licensing & Attribution
@@ -20,8 +20,7 @@ A link back to `https://airframes.io` is appreciated.
 ## Acceptable use
 
 - The API is subject to the Terms of Service. [Contact the API team](./contact.md) for the current terms.
-- Respect the rate limits for your access tier (see [Pricing](./pricing.md)) —
-  the `X-RateLimit-*` headers tell you where you stand.
+- Respect the [plan limits](./pricing.md). Check the [rate limit headers](./authentication.md#rate-limit-headers) to pace your client.
 - Don't attempt to re-identify or de-anonymize individuals from station or
   message data.
 
