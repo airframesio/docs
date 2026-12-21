@@ -52,8 +52,8 @@ yarn build
 ```
 
 The offline build checks that the two copies match and verifies operation IDs,
-path parameters, success responses, local references and operations cited in
-the guides. Review changes to schemas, authorization and query parameters
+path parameters, success responses, local references and routes in the method tables and Bash curl
+examples in the changes, examples and authentication guides. Review changes to schemas, authorization and query parameters
 as well as new paths. Update `api/changes.md` and runnable examples together.
 
 ## Deployment

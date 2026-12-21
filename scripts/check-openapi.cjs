@@ -53,5 +53,23 @@ for (const file of ['changes.md', 'examples.md', 'authentication.md']) {
     const name = verb + ' /v1' + endpoint.replace(/^\/v1\//, '/');
     assert.ok(operations.has(name), file + ' references unknown operation ' + name);
   }
+  // The Bash examples use a literal production URL or $api and a numeric
+  // $flight_id. Check the route without running commands from the guide.
+  for (const [, block] of guide.matchAll(/```bash\n([\s\S]*?)\n```/g)) {
+    for (const line of block.replace(/\\\r?\n/g, ' ').split('\n')) {
+      if (!/\bcurl\s/.test(line)) continue;
+      const route = line.match(/(?:https:\/\/api\.airframes\.io\/v1|\$api)(\/[^'"\s?]*)/);
+      assert.ok(route, file + ' contains a curl example with an unrecognized URL');
+      const verb = /\s(?:-d|--data|--json)\s/.test(line) ? 'POST' : 'GET';
+      const name = verb + ' /v1' + route[1];
+      const segments = name.split('/');
+      const found = [...operations].some(op => {
+        const parts = op.split('/');
+        return parts.length === segments.length && parts.every((part, i) =>
+          part === segments[i] || (/^\{[^}]+\}$/.test(part) && segments[i].length > 0));
+      });
+      assert.ok(found, file + ' uses unknown operation ' + name);
+    }
+  }
 }
 console.log('OpenAPI verified ' + operations.size + ' operations on ' + Object.keys(spec.paths).length + ' paths.');

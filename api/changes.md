@@ -13,7 +13,7 @@ Start with the migration table if you already have a client. Every path on this 
 
 | Operation | Change to check |
 | --- | --- |
-| `GET /flights/{id}/positions` | Without `hours`, recently heard flights use the last 48 hours. Older flights use their own lifetime. A supplied `hours` counts back from now. [Track example](./examples.md#draw-a-flight-track) |
+| `GET /flights/{id}/positions` | Without `hours`, recently heard flights use the last 48 hours. Older flights use their own lifetime. A supplied `hours` counts back from now. In a regenerated SDK, pass a positive integer such as `6` in place of the string `"6"`. The URL stays `?hours=6`. [Track example](./examples.md#draw-a-flight-track) |
 | `GET /flights/{id}` | Add `include=positions` for an inline trail or `include=positions,paint` for optional changes in paint along that trail. The default response omits positions. |
 | `GET /messages` | Use archive time, preserve the upper bound and page by descending ingestion ID with `before_id`. Check for `403` when the interval exceeds plan history. [Paging example](./examples.md#read-the-next-page) |
 | `POST /messages/search` | Check the history window before searching. Send `next_before_id` back as `before_id`. [Search and counts](./examples.md#search-the-archive) |

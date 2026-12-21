@@ -87,7 +87,7 @@ fi
 
 The first request inside the block returns a position array. Without `hours`, a flight heard within the last 48 hours uses that window. Older flights use their own lifetime. Add `?hours=6` for the last six hours ending now. For a historical track, leave `hours` off.
 
-An empty array can also mean the query degraded. If the exact cutoff matters, filter position timestamps on the client. The five-second position cache is shared across time windows for a flight.
+An empty array can also mean the query degraded. The five-second position cache is shared across time windows for a flight. A wider cached response can be trimmed by timestamp. If an earlier, narrower request left out positions you need, wait for the cache to expire and retry the wider request.
 
 The second request returns flight details with inline `positions`. Use that **same array** for any `paintRuns`. Starting at each zero-based `index`, apply its `paint` until the next change. A null paint clears it. Missing runs mean unknown history. Avoid carrying the aircraft's current paint backward over old positions.
 

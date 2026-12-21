@@ -3,6 +3,8 @@ import Layout from '@theme/Layout';
 import SwaggerUI from 'swagger-ui-react';
 import 'swagger-ui-react/swagger-ui.css';
 
+const plugins = [() => ({ components: { onlineValidatorBadge: () => null } })];
+
 export default function ApiReference() {
   return (
     <Layout
@@ -28,7 +30,7 @@ export default function ApiReference() {
           defaultModelsExpandDepth={-1}
           defaultModelExpandDepth={2}
           tryItOutEnabled={false}
-          validatorUrl={null}
+          plugins={plugins}
           deepLinking={true}
           displayRequestDuration={true}
           filter={true}
