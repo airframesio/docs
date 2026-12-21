@@ -38,7 +38,9 @@ For more clients and format limits, use the [decoder comparison](https://xng.air
 
 ## Keep ACARS Hub or acars_router {#router}
 
-Check which component sends to Airframes. If the router forwards VDL2, the following single-session file sends **only to that router**. Change the example ID and port, save it as `station.toml` and run `xng station station.toml`.
+Check which component sends to Airframes. If the router forwards VDL2, this file sends **VDL2 packets only to that router**. Change the example ID and port and save it as `station.toml`. Run `xng station station.toml`.
+
+A signed-in receiver can still synchronize its station name with Airframes. To skip that during a local test, set `XNG_STATION_SYNC=off` in the environment. On Linux or macOS, run `XNG_STATION_SYNC=off xng station station.toml`.
 
 ```toml
 station-id = "MY-VDL2"
