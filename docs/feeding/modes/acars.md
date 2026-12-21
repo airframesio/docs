@@ -39,7 +39,9 @@ Every one of these is decoded on Airframes from the raw text you send, so even a
 
 One RTL-SDR covers about 2 MHz, so the channels it decodes must fit in a 2 MHz window. An Airspy covers 6 to 10 MHz and can run ACARS and VDL2 at the same time with xng.
 
-:::tip Shopping list
+:::tip Hardware options
+As an Amazon Associate, Airframes earns from qualifying purchases.
+
 [Orange SDR](https://www.amazon.com/dp/B09NJWMY56?tag=airframes05-20) or [RTL-SDR Blog V4](https://www.amazon.com/dp/B0CD745394?tag=airframes05-20), a [Tram 1411 discone](https://www.amazon.com/dp/B00QVNI1V0?tag=airframes05-20) or a homemade quarter-wave, and a [Flamingo+ FM filter](https://www.amazon.com/dp/B07XKY8YKB?tag=airframes05-20) if FM broadcast towers are near. More in [Hardware](/docs/hardware#shopping-lists-by-mode).
 :::
 
@@ -77,7 +79,7 @@ xng listen --sdr driver=rtlsdr -r 2400000 -c 130.500M \
 
 For a permanent setup, put it in a [station file](/docs/xng/station-file) and run `xng station`, or let the [installer](/docs/feeding/installer) or [Airwaves OS](/docs/aros/introduction) write it for you.
 
-**Why xng here:** it reads the same off-air frames as acarsdec (16 against acarsdec's 17 on the benchmark capture), and its output is acarsdec-compatible, so nothing downstream changes. What it adds: many channels from one capture, ACARS and VDL2 on one Airspy, a live web dashboard, and one process for every other mode you add later.
+**Why xng here:** it matched 18 acarsdec frames on the reference recording. Use `--udp` for compatible JSON and check custom text consumers separately. What it adds: many channels from one capture, ACARS and VDL2 on one Airspy, a live web dashboard, and one process for every other mode you add later.
 
 </TabItem>
 <TabItem value="acarsdec" label="acarsdec">

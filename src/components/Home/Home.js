@@ -62,7 +62,7 @@ export function Hero() {
               <span className={styles.accent}>KSMF-WEST</span>
               {'\n'}
               <span className={styles.ok}>✓</span>
-              {' xng 0.35 running, feeding Airframes'}
+              {' xng running, feeding Airframes'}
             </code>
           </pre>
         </div>
@@ -107,7 +107,8 @@ export function Paths() {
     <section className={styles.section}>
       <div className={styles.sectionHead}>
         <h2>Four ways to start feeding</h2>
-        <p>Pick the one that fits the hardware you have. They all end at the same place: your station on Airframes.</p>
+        <p>New to xng? <Link to="/docs/xng/examples">Try a local example</Link>. Already running a decoder?{' '}
+          <Link to="/docs/xng/migrate">Convert a command or keep your existing feed</Link>.</p>
       </div>
       <div className={styles.pathGrid}>
         {PATHS.map((p) => (

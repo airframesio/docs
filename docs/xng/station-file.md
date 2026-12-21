@@ -46,15 +46,17 @@ mode = "ais"
 ```
 
 - A session without `sample-rate`, `center` or `channels` takes them from the mode's built-in plan: as many channels as fit the radio.
-- `receiver-pos = "47.62,-122.35"` on a session (or at the top) gives the station's position, which ADS-B surface positions, ATC matching and the sonde station need.
+- `receiver-pos = "47.62,-122.35"` inside the relevant `[[session]]` block gives the station's position, which ADS-B surface positions, ATC matching and the sonde station need.
 - `feed = false` on a session decodes it locally without feeding it; `airframes-station-id` gives one session its own ident.
 - Sessions can replay recordings: `file = "night.cf32"` instead of `sdr =`.
 
 `[outputs] feed-airframes = true` on its own (the older form) feeds **ACARS only**, with the station id as written. Use the `[outputs.airframes]` block to feed every mode.
 
+A failed session now causes a nonzero station exit status. If your service restarts repeatedly, check the first radio error. During a normal stop, xng drains queued samples from shared radios before exiting.
+
 ## Several modes on one radio
 
-Sessions that name the same `sdr` share it: xng opens the radio once, at a rate and center that hold every session's channels, and hands each decoder the same samples.
+Use matching gains and verify that all channels fit the radio. Multiple Aero P-channels or multiple STD-C carriers can share a front end as of 0.43.1. Sessions that name the same `sdr` share it: xng opens the radio once, at a rate and center that hold every session's channels, and hands each decoder the same samples.
 
 ```toml
 [[session]]

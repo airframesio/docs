@@ -8,11 +8,13 @@ Decoder clients are the software that receives raw radio signals from your SDR a
 
 ## xng
 
+[Switch a receiver to xng](/docs/xng/migrate) or [convert a command](https://xng.airframes.io/docs/migrate/#converter). Keep the old service definition and test your local apps before moving a live feed.
+
 [xng](/docs/xng) is the Airframes decoder: one program for VHF ACARS, VDL2, HFDL, Inmarsat Aero and STD-C, Iridium, AIS, airband voice, radiosondes and more, on every SDR at once, with Airframes feeding built in. It is what [Airwaves OS](/docs/aros/introduction) and the [installer](/docs/feeding/installer) set up. The decoders below are the established, single-mode alternatives; each [mode guide](/docs/feeding/modes) compares them with xng.
 
 ## acarsdec
 
-[acarsdec](https://github.com/TLeconte/acarsdec) is a multi-channel VHF ACARS decoder with built-in support for RTL-SDR, Airspy, SDRplay, and SoapySDR devices. It can decode up to 8 channels simultaneously within a 2 MHz band and output messages in JSON format for feeding to aggregation services.
+[acarsdec](https://github.com/f00b4r0/acarsdec) is a multi-channel VHF ACARS decoder with built-in support for RTL-SDR, Airspy, SDRplay, and SoapySDR devices. It can decode up to 8 channels simultaneously within a 2 MHz band and output messages in JSON format for feeding to aggregation services.
 
 - [How to Install and Configure](install-acarsdec)
 

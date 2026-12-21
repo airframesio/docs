@@ -9,7 +9,7 @@ description: xng as a complete radiosonde station - band scan, flight history, l
 A `sonde` session in xng is a full balloon receiving station, not just a decoder.
 
 - **Band scan.** It watches the part of 400–406 MHz its capture holds and opens a decoder on every sonde it finds, about a second after the first burst, without retuning, so it can share a radio with other modes. Frequencies that never decode are skipped for 10 minutes; encrypted (RS41-SGM) sondes for 3 hours. `lockout` keeps it off frequencies you name.
-- **Every common type.** RS41, DFM, M10, M20, iMet-1/4/54, LMS6 (403 and 1680 MHz), MRZ, MTS01, iMS-100 and RS-11G, all at once, on the same channels. See [Sonde types](#sonde-types).
+- **Sonde families.** RS41, RS92, DFM, M10, M20, iMet-1/4/54, LMS6 (403 and 1680 MHz), MRZ, MTS01, iMS-100 and RS-11G, all at once, on the same channels. See [Sonde types](#sonde-types).
 - **Calibrated weather.** For Vaisala RS41 it collects the calibration data the sonde sends and reports real temperature, humidity, pressure and dew point, plus firmware and subtype. Other types report the weather values they send.
 - **Weak signals.** Soft-decision RS41 decoding reaches about 2.7 dB weaker signals than the usual hard-decision decoders, and the other types have narrow filters and soft decoding of their own.
 - **Every flight kept**: track, launch, burst, landing (or where the signal was lost), distance, bearing and elevation from your station, stored for 365 days by default.
@@ -20,11 +20,13 @@ The dashboard's `/sondes` page shows it all, and `/api/sondes` serves it (list, 
 ## Configure
 
 ```toml
+station-id = "MY-SONDE"
+
 [[session]]
 sdr = "driver=rtlsdr,serial=00000403"
 mode = "sonde"
 center = "403.0M"
-receiver-pos = "47.6,-122.3,120"
+receiver-pos = "47.6,-122.3"
 
 [session.sonde]
 scan = true                              # default
@@ -37,6 +39,8 @@ antenna = "1/4 wave ground plane"
 ```
 
 ## Uploads
+
+Each upload block below enables a separate network. Replace the sample callsigns, coordinates and email first. SondeHub shares station position by default. During a move from auto_rx, enable just one uploader at a time.
 
 Feeding Airframes is described in [Radiosondes](/docs/feeding/radiosondes). xng can also upload to the community networks; both are off until you configure them:
 
@@ -54,7 +58,7 @@ On the command line: `--sondehub CALLSIGN` and `--aprs CALLSIGN`. SondeHub data 
 
 | Maker | Types | Band |
 |---|---|---|
-| Vaisala | RS41-SG, RS41-SGP, RS41-SGM (encrypted, position not decoded) | 400–406 MHz |
+| Vaisala | RS41-SG, RS41-SGP, RS41-SGM (encrypted, position not decoded), RS92 | 400–406 MHz |
 | Graw | DFM-06, DFM-09, DFM-09P, DFM-17, PS-15 | 400–406 MHz |
 | Meteomodem | M10, M20 | 400–406 MHz |
 | InterMet | iMet-1-RS, iMet-4, iMet-54, iMet-50 | 400–406 MHz |
@@ -63,4 +67,6 @@ On the command line: `--sondehub CALLSIGN` and `--aprs CALLSIGN`. SondeHub data 
 | Meteosis | MTS01 | 400–406 MHz |
 | Meisei | iMS-100, RS-11G | 400–406 MHz |
 
-All types were added in xng 0.35.1. Not decoded yet: Vaisala RS92 and a few rare types; for those, run [radiosonde_auto_rx](https://github.com/projecthorus/radiosonde_auto_rx) alongside.
+**RS92** position fixes require GPS orbit data from a file or a download. Its auxiliary readings are raw. Check which fields your downstream tools require.
+
+**RS41** on 0.43.2 uses GPS time from GPS-INFO or UTC from POSDATETIME for SondeHub. A missing or invalid timestamp can leave a visible local frame without an upload. POSDATETIME does not supply a satellite count. For **DFM-17**, identification uses polarity and serial number, so receiver inversion can affect the selected temperature calibration.

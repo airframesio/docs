@@ -36,13 +36,13 @@ There are four ways to feed Airframes. They differ in how much you set up yourse
 |---|---|---|
 | Programs | One for every mode | One per mode, each with its own options and output |
 | Radios | Many channels per capture; several modes can share one radio | One decoder per radio |
-| Feeding Airframes | Built in, every mode, over one QUIC connection with per-feed health (per-port fallback) | A per-decoder output option, where the decoder has one |
+| Feeding Airframes | Built in for supported modes, over one QUIC connection with per-feed health (per-port fallback) | A per-decoder output option, where the decoder has one |
 | Decoding on your station | ACARS application layer included: CPDLC, ADS-C, OOOI, positions, weather, loadsheets | Varies (libacars for some) |
 | Dashboard | Built-in live map, message browser, SDR health, ATC listening, balloon station | Separate tools (ACARS Hub, tar1090, auto_rx web UI) |
 | ATC audio, STD-C, other modes | Yes | No Airframes output |
 | Maturity | Newer; measured against each established decoder on real captures | Years of field use |
 
-Where an established decoder is still ahead (for example JAERO on weak Aero signals, AIS-catcher on weak AIS, auto_rx on RS92 and the rarer sonde types), the mode's guide says so. The [xng site](https://xng.airframes.io/docs/compare) keeps a full mode-by-mode comparison.
+Where an established decoder is still ahead (for example JAERO on weak Aero signals, AIS-catcher on weak AIS, auto_rx for established tracking workflows), the mode's guide says so. The [xng site](https://xng.airframes.io/docs/compare) keeps a full mode-by-mode comparison.
 
 ## Every mode, both ways
 

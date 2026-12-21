@@ -31,11 +31,11 @@ Each mode has its own port. A message sent to another mode's port is rejected (a
 
 ### The QUIC feed gateway (port 5580)
 
-Since **xng 0.35.2** this is how xng feeds by default: every feed is its own stream on one encrypted connection to the Airframes feed gateway (ALPN `airframes-feed/1`), with TLS over TCP on the same port where UDP is blocked. Allow outbound UDP and TCP 5580. Compared with one socket per mode:
+Since **xng 0.35.2** this is how xng feeds by default: every feed is its own stream on one encrypted connection to the Airframes feed gateway (ALPN `airframes-feed/1`), with TLS over TCP on the same port where UDP is blocked. Allow outbound UDP and TCP 5580. For Iridium, the gateway can accept [two independent streams](/docs/feeding/iridium#streams). TCP 5590 carries only ACARS.
 
 - **Health per feed.** The gateway knows each feed's state and last message, and your station page can show it.
 - **Link quality.** It measures the round trip (and each direction, when your clock is synced).
-- **Every mode.** Modes with no port above (STD-C, SARSAT, NAVTEX, APRS, pagers, mesh and more) go to Airframes only this way. The gateway tells xng which modes it accepts when it connects.
+- **Additional modes.** Modes with no port above (STD-C, SARSAT, NAVTEX, APRS, pagers, mesh and more) go to Airframes only this way. The gateway tells xng which modes it accepts when it connects.
 - **Falls back when it can.** Until the gateway accepts a feed, and whenever the connection is down, modes that have a per-port ingest (ACARS, VDL2, HFDL, Aero, Iridium, AIS, sondes) go there instead. Modes that only the gateway takes, such as STD-C, wait for the connection; what they decode while it is down is not sent.
 
 See [Feeding Airframes from xng](/docs/xng/feeding).

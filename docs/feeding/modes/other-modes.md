@@ -5,7 +5,7 @@ title: More xng modes
 description: Feed SARSAT, NAVTEX, DSC, VDES, APRS, ADS-L, FANET, rail, pager, mesh and drone decodes to Airframes from xng over QUIC.
 ---
 
-xng decodes far more than aviation datalinks. Every mode that has no older Airframes port can still reach Airframes: over xng's [QUIC feed](/docs/xng/feeding#one-connection-for-every-feed-quic), each mode is its own stream on one connection, sent in xng's own message format.
+xng decodes far more than aviation datalinks. For supported modes without an older Airframes port, use xng's [QUIC feed](/docs/xng/feeding#one-connection-for-every-feed-quic). Each mode uses a separate stream.
 
 <dl className="af-facts">
   <div className="af-fact"><dt>Decoder</dt><dd>xng only</dd></div>
@@ -14,6 +14,8 @@ xng decodes far more than aviation datalinks. Every mode that has no older Airfr
 </dl>
 
 ## Which modes
+
+Run `xng airframes ingests` on the receiver. Only enable feeds you intend to share. A decoder can work locally even when there is no matching gateway ingest. Check ITC and FANET in particular before expecting station counts. The same applies to the FT8, FT4 and WSPR modes introduced in 0.42.
 
 | Mode | `--mode` | What it is |
 |---|---|---|
@@ -30,7 +32,7 @@ xng decodes far more than aviation datalinks. Every mode that has no older Airfr
 | Meshtastic, MeshCore | `meshtastic`, `meshcore` | LoRa mesh text and position (default public channels only) |
 | DME / TACAN | `dme` | Navaid ranging pulses and Morse idents |
 
-Each message is stored once with its mode and subtype (beacon class, packet type, pager message type and so on) and counted on your station. Some of these modes are newer in xng and validated only on synthetic signals so far; real-world reception reports help.
+For accepted feeds, each message is stored once with its mode and subtype (beacon class, packet type, pager message type and so on) and counted on your station. Some of these modes are newer in xng and validated only on synthetic signals so far; real-world reception reports help.
 
 Modes with nothing to collect stay local: VOR, ILS and time stations (`vor`, `ils`, `time`) are decoded and shown on xng's own dashboard but never sent. ADS-B, UAT and airband are never sent this way either; see [ADS-B and UAT](/docs/feeding/adsb) and [ATC audio](/docs/feeding/atc).
 
@@ -50,7 +52,7 @@ Drones show up in the Drones list of xng's dashboard. xng shares drone detection
 
 ## Feed them
 
-With xng 0.35.2 or newer (0.40.0 is current) the QUIC feed is on by default, so a session with the mode is all it takes:
+With xng 0.35.2 or newer the QUIC feed is on by default, so a session with the mode is all it takes:
 
 ```toml
 station-id = "XX-KSEA"

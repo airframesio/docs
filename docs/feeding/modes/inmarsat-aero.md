@@ -31,7 +31,9 @@ Inmarsat Classic Aero is satellite ACARS. Aircraft anywhere under a satellite's 
 
 C-band (the ground side) needs a satellite dish and a C-band LNB. It is a bigger project; [thebaldgeek's guides](https://thebaldgeek.github.io/) cover it in depth.
 
-:::tip Shopping list
+:::tip Hardware options
+As an Amazon Associate, Airframes earns from qualifying purchases.
+
 [RTL-SDR Blog V4](https://www.amazon.com/dp/B0CD745394?tag=airframes05-20), an L-band patch antenna and a [Nooelec SAWbird+ iO](https://www.amazon.com/clp/B07K1NMC23?tag=airframes05-20) LNA. More in [Hardware](/docs/hardware#shopping-lists-by-mode).
 :::
 
@@ -46,7 +48,7 @@ xng listen --sdr driver=rtlsdr --mode aero -r 2400000 -c 1546.000M \
   --feed-airframes --station-id XX-KSEA-AERO
 ```
 
-The LNA on the patch needs power. `bias=1` turns on the bias tee for an Airspy; for an RTL-SDR Blog dongle run `rtl_biast -b 1` (from the RTL-SDR Blog drivers) before starting xng, or use an external bias tee.
+Check the patch and amplifier power requirements. Use `bias=1` only with a compatible radio, driver and antenna chain. An external bias tee is another option.
 
 xng finds which satellite and beam it is hearing on its own, decodes the P-channel control units (logons, channel assignments, system tables), and sends JAERO-format JSON over its QUIC feed, or to UDP 5571 (L-band) or 5561 (`--mode aero-c`).
 
@@ -75,3 +77,7 @@ Some C-band stations also produce ADS-C positions as SBS text. SBS lines carry n
 ## Check it works
 
 SATCOM traffic appears on your station page and in the messages search with the SATCOM source. ADS-C positions show on the flight's map track.
+
+## Multiple carriers
+
+As of xng 0.43.1, multiple Aero P-channels can share a front end. Once a rate locks, xng pauses work on other rates and resumes searching when the channel goes quiet. Version 0.43.2 waits for a full sync word after a pause. See [shared radios](/docs/xng/station-file#several-modes-on-one-radio).

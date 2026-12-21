@@ -38,6 +38,10 @@ help find persisted messages. For custom clients, see the
 
 ## xng
 
+### Local messages but no feed
+
+Check the station name, UUID and latest timestamp on [your station](/docs/feeding/your-station). For multiple modes use `[outputs.airframes]` with `enabled = true`. The older `feed-airframes = true` in `[outputs]` is ACARS-only. Review [router destinations](/docs/xng/migrate#router) and [Iridium metadata versus ACARS](/docs/feeding/iridium#streams) before changing gain.
+
 ### xng can't open an RTL-SDR
 
 Another program holds it (an old decoder, or the TV tuner driver). Stop the old decoder, then blacklist the driver: `echo blacklist dvb_usb_rtl28xxu | sudo tee /etc/modprobe.d/blacklist-rtl.conf` and replug the dongle. If two dongles share a serial, give one a new serial with `rtl_eeprom -s 00000002`.

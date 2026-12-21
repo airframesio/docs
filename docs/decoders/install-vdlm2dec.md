@@ -44,7 +44,7 @@ sudo make install
 ## Basic Usage
 
 ```bash
-vdlm2dec -j feed.airframes.io:5555 -i MY-STATION-VDL2 -r 0 -g 40 136975000
+vdlm2dec -j feed.airframes.io:5555 -i MY-STATION-VDL2 -g 400 -r 0 136.975
 ```
 
 ### Key options
@@ -52,16 +52,16 @@ vdlm2dec -j feed.airframes.io:5555 -i MY-STATION-VDL2 -r 0 -g 40 136975000
 | Option | Description |
 |--------|-------------|
 | `-r <device>` | RTL-SDR device number |
-| `-g <gain>` | Tuner gain in dB |
+| `-g <gain>` | RTL gain in tenths of a dB in the upstream build (400 means 40 dB) |
 | `-j <host:port>` | Send JSON via UDP |
 | `-i <station_id>` | Station identifier |
 | `-v` | Verbose output |
 
-Frequencies are specified as trailing arguments in Hz.
+Use MHz for trailing channels with [upstream vdlm2dec](https://github.com/TLeconte/vdlm2dec). Check your build’s help for gain units. [Convert the command to xng](/docs/xng/migrate).
 
 ## Migrating to dumpvdl2
 
-dumpvdl2 is a drop-in improvement over vdlm2dec. The equivalent command would be:
+Change both the message format and destination. For the same tuning with dumpvdl2 use:
 
 ```bash
 dumpvdl2 --rtlsdr 0 --gain 40 \

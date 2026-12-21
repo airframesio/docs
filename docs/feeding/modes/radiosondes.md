@@ -34,7 +34,9 @@ Balloon data is uncalibrated hobby reception. Use it for tracking and interest, 
 - Check what your nearest launch sites fly. Most fly 400–406 MHz sondes. Many US National Weather Service sites launch LMS6-1680 sondes near 1680 MHz instead, which need an L-band antenna and LNA; xng decodes those too (a 192 kS/s capture is enough).
 - Your station's position, so landing distance and bearing are right.
 
-:::tip Shopping list
+:::tip Hardware options
+As an Amazon Associate, Airframes earns from qualifying purchases.
+
 [RTL-SDR Blog V4](https://www.amazon.com/dp/B0CD745394?tag=airframes05-20), a 400 MHz quarter-wave (18 cm elements) or a [Tram 1411 discone](https://www.amazon.com/dp/B00QVNI1V0?tag=airframes05-20), and a [RTL-SDR Blog wideband LNA](https://www.amazon.com/dp/B07G14Q6XX?tag=airframes05-20) at the antenna if the cable is long. More in [Hardware](/docs/hardware#shopping-lists-by-mode).
 :::
 
@@ -47,7 +49,7 @@ xng watches the part of the 400–406 MHz band its capture holds and starts a de
 
 ```bash
 xng listen --sdr driver=rtlsdr --mode sonde -r 2400000 -c 403.0M \
-  --receiver-pos 47.6,-122.3,120 \
+  --receiver-pos 47.6,-122.3 \
   --feed-airframes --station-id XX-KSEA-SONDE
 ```
 
@@ -55,7 +57,7 @@ Each frame with a GPS fix goes to Airframes as an auto_rx payload summary, with 
 
 xng is also a complete balloon station on its own: it keeps every flight's history, predicts the landing without internet access, draws a Skew-T, and can upload to SondeHub and APRS-IS when you turn them on. See [Radiosonde station](/docs/xng/sonde-station).
 
-**Why xng, and when not:** since xng 0.35.1 it decodes the sondes flown at nearly every launch site: Vaisala RS41, Graw DFM (06, 09, 17, PS-15), Meteomodem M10 and M20, InterMet iMet-1, iMet-4 and iMet-54, Lockheed Martin LMS6 at 403 and 1680 MHz, Meteo-Radiy MRZ, Meteosis MTS01, and Meisei iMS-100 and RS-11G. Soft-decision decoding holds on to weak signals longer than hard-decision decoders, which matters most for the last part of the descent. It shares one radio with your other modes. **radiosonde_auto_rx** is still the choice for the RS92 and the rarer types xng doesn't decode yet, and it is the most proven; run it alongside if a site near you flies those (on [Airwaves OS](/docs/aros/setup#apps) 1.0.69 and later it installs from the app catalog).
+**Switching from auto_rx?** Check the [sonde types and upload behavior](/docs/xng/sonde-station). xng supports RS92 with GPS orbit data. For RS41, a frame with no valid sonde time can appear locally but skip SondeHub upload in 0.43.2. Compare a live launch before moving uploads and keep just one SondeHub uploader per receiver.
 
 </TabItem>
 <TabItem value="autorx" label="radiosonde_auto_rx">

@@ -12,7 +12,7 @@ The [Airframes installer](https://install.airframes.sh) is the quickest way to f
 curl -sSL https://install.airframes.sh/installer | bash
 ```
 
-Installer 4.0 opens a full-screen interface: tick what you want, fill in one settings page and watch the install log live. Prefer plain questions, one at a time? Add `--plain`:
+Installer 4.1.1 opens a full-screen interface: tick what you want, fill in one settings page and watch the install log live. Prefer plain questions, one at a time? Add `--plain`:
 
 ```bash
 curl -sSL https://install.airframes.sh/installer | bash -s -- --plain
@@ -63,11 +63,13 @@ Set an app's options with `--set APP.KEY=VALUE`, for example `--set ais-catcher.
 
 ## Switching from acarsdec, dumpvdl2, dumphfdl or AIS-catcher
 
+[Check your listener formats and try a local command first](/docs/xng/migrate). Save any custom outputs, router settings and station UUIDs before switching.
+
 Already feeding with separate decoders? The installer finds acarsdec, dumpvdl2, dumphfdl, vdlm2dec and AIS-catcher set up as systemd services (including the `airframes-acarsdec`-style services from earlier versions of this installer), as Docker containers (such as the SDR Enthusiasts images), or as the `docker-compose.yml` files the earlier installer wrote to `/opt/airframes/config`. It lists them and offers to switch them to xng:
 
 - each SDR keeps its job: the dongle that ran acarsdec decodes ACARS in xng, and so on
 - each feed keeps its station name (`MY-STATION-ACARS1` stays `MY-STATION-ACARS1`), so your stats and history on Airframes carry on
-- gain and frequencies carry over
+- review detected gain and frequencies, especially when the old decoder uses tenths of a dB
 - the old decoders are stopped and kept from starting at boot, but not removed
 
 Changed your mind? This stops xng and starts the old decoders again, as they were:
@@ -153,7 +155,7 @@ Everything after `bash -s --` is passed to the installer. Useful options:
 | `--plain` | Ask plain questions instead of the full-screen interface (`--no-tui` works too) |
 | `--app-method native` | Community apps: `native`, `docker` or `auto` |
 | `--set APP.KEY=VALUE` | One setting of a community app |
-| `--xng-version 0.40.0` | xng: a particular release (default: the latest) |
+| `--xng-version 0.43.2` | xng: a particular release (default: the latest) |
 | `--report` / `--no-report` | Send the anonymous install report without asking (also with `-y`), or don't ask |
 | `--help` | All options |
 

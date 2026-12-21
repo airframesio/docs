@@ -28,7 +28,9 @@ VDL Mode 2 is the digital successor to VHF ACARS: 31.5 kbps D8PSK on a few chann
 
 The same as ACARS: an RTL-SDR and an airband antenna. VDL2 is weaker and more bursty than ACARS, so a good antenna and a low-noise site matter more. Keep the gain moderate: strong ADS-B or FM nearby swamps a dongle turned all the way up.
 
-:::tip Shopping list
+:::tip Hardware options
+As an Amazon Associate, Airframes earns from qualifying purchases.
+
 [Orange SDR](https://www.amazon.com/dp/B09NJWMY56?tag=airframes05-20) or [RTL-SDR Blog V4](https://www.amazon.com/dp/B0CD745394?tag=airframes05-20) and a [Tram 1411 discone](https://www.amazon.com/dp/B00QVNI1V0?tag=airframes05-20). An Airspy R2 holds ACARS and VDL2 together on one radio. More in [Hardware](/docs/hardware#shopping-lists-by-mode).
 :::
 
@@ -54,7 +56,7 @@ xng listen --sdr driver=rtlsdr --mode vdl2 -r 2400000 -c 136.800M \
   --feed-airframes --station-id XX-KSEA-VDL2
 ```
 
-xng sends dumpvdl2-format JSON to UDP 5552, so Airframes treats it like any dumpvdl2 feed. On an Airspy, one radio can run ACARS and VDL2 side by side (see [Station file](/docs/xng/station-file#several-modes-on-one-radio)).
+xng sends dumpvdl2-format JSON over the gateway by default and uses UDP 5552 as its fallback, so Airframes treats it like any dumpvdl2 feed. On an Airspy, one radio can run ACARS and VDL2 side by side (see [Station file](/docs/xng/station-file#several-modes-on-one-radio)).
 
 **Why xng here:** on the shared off-air benchmark it decodes 44 VDL2 frames to dumpvdl2's 41. It also decodes the whole ATN stack (X.25, CLNP, COTP, protected CPDLC with all its elements and arguments, CM logons) into readable text, which is what Airframes turns into CPDLC events.
 
@@ -77,7 +79,7 @@ Use **either** UDP 5552 **or** TCP 5553 (`decoded:json:tcp:address=feed.airframe
 [vdlm2dec](https://github.com/TLeconte/vdlm2dec) is lighter than dumpvdl2 and has its own JSON format and port:
 
 ```bash
-vdlm2dec -j feed.airframes.io:5555 -i XX-KSEA-VDL2 -r 0 -g 40 \
+vdlm2dec -j feed.airframes.io:5555 -i XX-KSEA-VDL2 -g 400 -r 0 \
   136.650 136.700 136.800 136.975
 ```
 

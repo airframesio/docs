@@ -31,7 +31,9 @@ Audio goes out only while someone is talking (the squelch closes between calls),
 
 xng is the only feeder for Airframes ATC. RTLSDR-Airband and similar tools play and record airband well, but they don't speak the ATC ingest protocol.
 
-:::tip Shopping list
+:::tip Hardware options
+As an Amazon Associate, Airframes earns from qualifying purchases.
+
 [RTL-SDR Blog V4](https://www.amazon.com/dp/B0CD745394?tag=airframes05-20) and a [Tram 1411 discone](https://www.amazon.com/dp/B00QVNI1V0?tag=airframes05-20). A [mini PC](https://www.amazon.com/dp/B0CLNTGPM8?tag=airframes05-20) has room for captions made on your own station. More in [Hardware](/docs/hardware#shopping-lists-by-mode).
 :::
 
@@ -89,9 +91,7 @@ xng listen --sdr driver=rtlsdr --mode airband -r 2400000 -c 121.15 \
 
 ### 3. Add transcripts (optional)
 
-```bash
-xng listen ... --atc-feed --transcribe
-```
+Add `--transcribe` to the working `xng listen` command above.
 
 Release builds include an ATC-tuned speech model (about 137 MB, downloaded once on first use). Transcripts are sent with each call and appear as captions for everyone, and calls where the model heard no speech (static, carrier only) are hidden. On a 32-bit Pi, use a Whisper server instead with `--whisper-url http://host:port`. Listeners without a feeder transcript get captions made in their own browser.
 

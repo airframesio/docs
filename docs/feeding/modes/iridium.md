@@ -2,7 +2,7 @@
 sidebar_position: 5
 slug: /feeding/iridium
 title: Iridium
-description: Feed ACARS over Iridium to Airframes with xng or gr-iridium and iridium-toolkit.
+description: Feed Iridium channel metadata and ACARS to Airframes with xng or gr-iridium and iridium-toolkit.
 ---
 
 import Tabs from '@theme/Tabs';
@@ -12,10 +12,19 @@ Iridium is a constellation of 66 low-orbit satellites that covers the whole plan
 
 <dl className="af-facts">
   <div className="af-fact"><dt>Band</dt><dd>1616–1626.5 MHz (satellite downlink)</dd></div>
-  <div className="af-fact"><dt>Hardware</dt><dd>Iridium patch or active antenna with LNA; RTL-SDR for part of the band, Airspy R2 for all of it</dd></div>
+  <div className="af-fact"><dt>Hardware</dt><dd>Iridium patch or active antenna with LNA; RTL-SDR for part of the band, Airspy R2 for a wider capture</dd></div>
   <div className="af-fact"><dt>Feed to</dt><dd>TCP 5590 (iridium-toolkit ACARS JSON), or QUIC 5580 from xng</dd></div>
   <div className="af-fact"><dt>Shows up as</dt><dd>SATCOM ACARS, including polar and transoceanic flights</dd></div>
 </dl>
+
+## Check both Iridium streams {#streams}
+
+With xng 0.43 or later, run `xng airframes ingests` and look under **The gateway takes**.
+
+- `iridium iridium-toolkit` carries reassembled ACARS. The direct TCP 5590 fallback carries only this stream.
+- `iridium xng` accepts additional metadata such as satellite positions, beam state, timing, channel types and reception quality. It uses the same station ID but reports availability independently.
+
+A local ring alert can contribute metadata without producing an ACARS message. Check the station and the ACARS search separately. Keep the default gateway transport for both streams. Raw frames, subscriber IDs, pager contents, terminal positions, voice and IP payloads stay local.
 
 ## Why feed it
 
@@ -27,11 +36,13 @@ Iridium is a constellation of 66 low-orbit satellites that covers the whole plan
 
 - An Iridium antenna with an LNA (passive patches need one; active antennas include it), with an open view of the sky.
 - **RTL-SDR**: covers 2 MHz of the 10.5 MHz band. Center it near the top of the band (1626 MHz) where the simplex channels are.
-- **Airspy R2**: 10 MS/s covers the whole downlink in one capture and catches far more traffic. It needs a fast multi-core CPU: a Pi 5 copes on a quiet band, and an [8-core mini PC](/docs/hardware#computer-tiers) keeps up everywhere. xng 0.38 and later decode a busy band about 13 times faster than before, and shed work instead of falling behind.
-- **HackRF One or Pro**: also covers the whole band. Since xng 0.40.0 it runs at 10 MS/s with gains set for L-band (amplifier 14 dB, LNA 40, VGA 20; the amplifier stays off when `bias=1` powers an active antenna), which catches many more frames than earlier versions. Give it a USB port of its own.
+- **Airspy R2**: 10 MS/s covers most of the downlink in one capture and catches far more traffic. Check for dropped samples on a busy band before choosing a [faster computer](/docs/hardware#computer-tiers). xng 0.38 and later decode a busy band about 13 times faster than before, and shed work instead of falling behind.
+- **HackRF One or Pro**: also supports a wide capture. Since xng 0.40.0 it runs at 10 MS/s with gains set for L-band (amplifier 14 dB, LNA 40, VGA 20; the amplifier stays off when `bias=1` powers an active antenna), which catches many more frames than earlier versions. Give it a USB port of its own.
 
-:::tip Shopping list
-[HackRF One](https://www.amazon.com/dp/B0BKJGKCDP?tag=airframes05-20) or an Airspy R2 for the whole band, and the [Nooelec active Iridium bundle](https://www.amazon.com/dp/B08FD2YPQT?tag=airframes05-20) (patch, filtered LNA, DC block and cables) or a patch with a [SAWbird+ IR](https://www.amazon.com/dp/B07K1LW983?tag=airframes05-20). More in [Hardware](/docs/hardware#shopping-lists-by-mode).
+:::tip Hardware options
+As an Amazon Associate, Airframes earns from qualifying purchases.
+
+[HackRF One](https://www.amazon.com/dp/B0BKJGKCDP?tag=airframes05-20) or an Airspy R2 for a wide capture, and the [Nooelec active Iridium bundle](https://www.amazon.com/dp/B08FD2YPQT?tag=airframes05-20) (patch, filtered LNA, DC block and cables) or a patch with a [SAWbird+ IR](https://www.amazon.com/dp/B07K1LW983?tag=airframes05-20). More in [Hardware](/docs/hardware#shopping-lists-by-mode).
 :::
 
 ## Feed it
@@ -39,7 +50,7 @@ Iridium is a constellation of 66 low-orbit satellites that covers the whole plan
 <Tabs groupId="decoder" queryString>
 <TabItem value="xng" label="xng (recommended)" default>
 
-Whole band on an Airspy R2:
+Wide capture on an Airspy R2:
 
 ```bash
 xng listen --sdr driver=airspy --mode iridium -r 10000000 -c 1622.000M \
@@ -55,7 +66,7 @@ xng listen --sdr driver=rtlsdr --mode iridium -r 2000000 -c 1626.000M \
   --feed-airframes --station-id XX-KSEA-IRIDIUM
 ```
 
-Power the antenna's LNA with `rtl_biast -b 1` (RTL-SDR Blog drivers) or an external bias tee; xng's `bias=1` only switches the bias tee on an Airspy.
+Check the antenna and LNA power requirements before enabling bias power. On supported radios and drivers, `bias=1` in the SDR string controls antenna power.
 
 Setting `--channels` equal to the center turns on wideband burst hunting across the whole capture. xng reassembles ACARS over SBD (including long multi-part messages) and sends iridium-toolkit-format ACARS JSON over its QUIC feed, or to TCP 5590. Its dashboard also draws the satellites, their spot beams and ring alerts.
 
