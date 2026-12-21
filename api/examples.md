@@ -91,6 +91,19 @@ An empty array can also mean the query degraded. The five-second position cache 
 
 The second request returns flight details with inline `positions`. Use that **same array** for any `paintRuns`. Starting at each zero-based `index`, apply its `paint` until the next change. A null paint clears it. Missing runs mean unknown history. Avoid carrying the aircraft's current paint backward over old positions.
 
+## Find reviewed ATC calls
+
+To find calls where a controller or pilot discussed holding short, filter [ATC Highlights](/docs/platform/atc#highlights) by `hold_short`. This request covers the last seven days.
+
+```bash
+curl -fsS 'https://api.airframes.io/v1/atc/transmissions/highlights?hours=168&tag=hold_short&limit=10' | \
+  jq '.data[] | {id, startedAt, frequencyId, tags: .highlight.tags, reasons: .highlight.reasons}'
+```
+
+Use `highlight.tags` for staff-reviewed content. A call can have a tag with no other ranking reason. For example, `tag=go_around` asks for reviewed go-arounds, while `reason=go_around` can also match an automatic transcript detection.
+
+Combine one tag with `region` or `reason` to narrow the results. The API applies the filters before limiting each frequency to three calls. An empty `data` array is valid. Remove a filter or widen `hours` up to 168. Check the [API reference](/api-reference) for the accepted tag values.
+
 ## Get live flights with a key
 
 ```bash
