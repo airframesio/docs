@@ -6,7 +6,7 @@ description: Download, verify and flash Airwaves OS for Raspberry Pi, Rock 5B, O
 
 # Install Airwaves OS
 
-**Back up your target drive first.** Flashing erases the entire SD card or USB drive. Use at least 16 GB, or 32 GB or more for several apps. Disconnect other removable drives to make the target easy to identify.
+**Back up your target drive first.** Flashing erases the entire SD card or USB drive. For an installed system, use at least 16 GB, or 32 GB or more for several apps. Disconnect other removable drives to make the target easy to identify.
 
 ## Guided installation
 
@@ -16,6 +16,18 @@ description: Download, verify and flash Airwaves OS for Raspberry Pi, Rock 5B, O
 2. Select the removable drive. Check its name and capacity before continuing.
 3. Optionally set the hostname, Wi-Fi, time zone, update channel and SSH public keys for first boot.
 4. Keep verification enabled. Wait for the write and read-back to finish before removing the drive. Continue to [First boot](#first-boot).
+
+Flasher 0.2 checks the official release’s signed checksum list and the exact image filename before writing. An older image without a signed manifest may be available only as a manual download. If verification fails, stop and check the version and source. With caching enabled, retrying an interrupted download can resume it when the server supports partial transfers.
+
+**Preparing more than one receiver?** Under **Saved profiles & first-boot recovery**, save common settings on your computer. Profiles can include your network name and public SSH keys. Re-enter your Wi-Fi password and choose a unique hostname for each receiver.
+
+## Try Airwaves OS on a PC
+
+On a 64-bit x86 PC with UEFI, choose **Airwaves OS releases** → **Choose x86 Live USB installer** to create a bootable USB stick. Use the direct `Uefi-x86` image for writing a system to its destination.
+
+1. Back up the USB stick and confirm its name and capacity. Keep verification enabled.
+2. After the write and verification finish, eject the stick. Insert it into the PC and select it in the UEFI boot menu.
+3. Try the live system. If you decide to install, back up the internal disk and carefully check the installer’s target. Installing can erase that disk.
 
 ## Custom and offline images
 
@@ -68,6 +80,19 @@ In **balenaEtcher**, select the compressed `.img.xz` file, confirm the target dr
 
 ## First boot
 
-Plug in Ethernet (recommended the first time) and your SDRs, then power on. The first boot takes a few minutes: it expands the file system, names the device `airwaves-XXXXXX` (from its network address), loads the containers and starts advertising itself on the network.
+Plug in Ethernet (recommended the first time) and your SDRs, then power on. On first boot the receiver expands the file system, loads containers and advertises its hostname. Allow a few minutes. It uses the hostname you chose, or `airwaves-XXXXXX` based on its network address by default.
+
+In Flasher, choose **Find receivers on this network**. Confirm the hostname before opening the dashboard. For example, if you chose `roof-radio`, open `http://roof-radio.local`. If local network discovery is blocked, find the IP address in your router’s client list.
 
 Continue to [Set up and feed](/docs/aros/setup).
+
+## Recover first-boot settings
+
+If a receiver loses Wi-Fi access, first try Ethernet and open its dashboard to update network settings. For an internal-disk installation, use Ethernet or the local console and NetworkManager. The following offline steps are for receivers that boot from a removable card or USB drive.
+
+1. In the Airwaves OS customization step, enter the corrected settings. Open **Saved profiles & first-boot recovery** and choose **Export recovery ZIP**. Including a Wi-Fi password stores it in plain text. Keep the ZIP private.
+2. Power off the receiver, connect its boot drive to your computer and back up the **AWCFG** volume. Decline any prompt to format other partitions.
+3. Extract `airwaves-install.json` and `apply.conf` to the root of **AWCFG**. Eject the drive, put it back in the receiver and boot. Airwaves OS applies the settings once and consumes `apply.conf`.
+4. Confirm access. The extracted `airwaves-install.json` and any backups can still contain a plain-text password. After successful setup, power off, remove the sensitive JSON from AWCFG or clear its password, then eject the drive. Delete unneeded recovery ZIPs and backups.
+
+After a failed flash, use **Diagnostics & export** on the result screen to review and save a report. The report omits raw logs, file paths, drive identifiers and first-boot settings. Never attach a recovery ZIP to a support request.

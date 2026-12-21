@@ -8,7 +8,9 @@ description: Find your Airwaves OS device, run guided setup, feed Airframes with
 
 ## Find the device
 
-Open **`http://airwaves-XXXXXX.local`** in a browser on the same network. The last six characters come from the device's network address; if you don't know them:
+If you set a hostname in Flasher, use it in the browser and SSH commands below. For example, open `http://roof-radio.local` for a receiver named `roof-radio`.
+
+Otherwise open **`http://airwaves-XXXXXX.local`** on the same network. The last six characters come from the device’s network address. You can find them in the following ways.
 
 - macOS: `dns-sd -B _http._tcp` lists "Airwaves OS on …".
 - Linux: `avahi-browse -art | grep -i airwaves`.
