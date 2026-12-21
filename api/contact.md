@@ -1,19 +1,17 @@
 ---
-sidebar_position: 4
+sidebar_position: 9
 ---
 
-# Contact
+# API support
 
-## API Access
+You can [create your own key](./authentication.md) or [try a public request](./index.md) right away.
 
-If you are interested in early access to the API, please contact [api@airframes.io](mailto:api@airframes.io) with:
+## Report an issue
 
-- Your intended use case
-- Whether you are a current Airframes feeder (and your station ID if so)
-- Expected request volume
+Email [api@airframes.io](mailto:api@airframes.io) with the method and path, approximate UTC time, HTTP status, `X-Request-ID` and what you expected. For rate limits, include `RateLimit` and `Retry-After` if present. Remove API keys, authorization headers, cookies and private payloads before sharing.
 
-## General Support
+## Discuss access or licensing
 
-For general questions about Airframes, join the [Discord](https://discord.gg/airframes) or post on the [Community Forum](https://community.airframes.io).
+Include your use case, expected requests per minute and day, history needs, and how you plan to display or redistribute data. Include a station ID if the request concerns your own feed.
 
-For technical issues with your feeder setup, see the [Troubleshooting](/docs/troubleshooting) guide.
+For community help, join [Discord](https://discord.gg/airframes) or the [Community Forum](https://community.airframes.io). For a receiver that isn't feeding, start with [Troubleshooting](/docs/troubleshooting).

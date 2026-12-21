@@ -41,10 +41,21 @@ together:
   missing, the interactive reference 404s.
 
 To refresh after API changes, in the api-server repo run `npm run openapi:generate`,
-then copy `openapi.yaml` into both locations above and commit. See the
-api-server README ("API Documentation") for the full workflow.
+using the **deployed release** as your source. From this repository, assuming
+the repositories are siblings, refresh the two files and verify them together.
+
+```sh
+cp ../api-server/openapi.yaml api/openapi.yaml
+cp ../api-server/openapi.yaml static/api/openapi.yaml
+yarn check:api ../api-server/openapi.yaml
+yarn build
+```
+
+The offline build checks that the two copies match and verifies operation IDs,
+path parameters, success responses, local references and operations cited in
+the guides. Review changes to schemas, authorization and query parameters
+as well as new paths. Update `api/changes.md` and runnable examples together.
 
 ## Deployment
 
-Pushing to `main` triggers the GitHub Pages pipeline, which deploys to
-https://docs.airframes.io. No api-server deploy is required for the docs to update.
+Netlify builds https://docs.airframes.io from `main`. Check the deploy preview before merging.

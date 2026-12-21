@@ -2,97 +2,46 @@
 sidebar_position: 1
 ---
 
-# API Overview
+# API overview
 
-The Airframes REST API provides access to aggregated and processed aviation, maritime and weather balloon data from our global network of receivers. Our API allows authorized users to query real-time and historical aircraft communications, flight data, and station information.
+Start with a public request. This one gets up to three recent ACARS messages with the label `H1`. No account or API key is required.
 
-## API Specification
+```bash
+curl -fsS 'https://api.airframes.io/v1/messages?labels=H1&limit=3'
+```
+
+Expect a JSON array. An empty array means there were no matches in the window. Try removing `labels=H1&` to see messages of any label. To check your remaining quota, add `-i` to the command.
 
 <div className="af-cards">
-  <a className="af-card" href="/api-reference"><strong>Interactive API reference</strong><span>Every endpoint with its parameters and responses, and live requests from your browser.</span></a>
-  <a className="af-card" href="/api/openapi.yaml"><strong>OpenAPI specification</strong><span>The raw OpenAPI YAML, for code generators and API tools.</span></a>
+  <a className="af-card" href="/api/examples"><strong>Common API tasks</strong><span>Page through messages, search the archive or draw a flight track.</span></a>
+  <a className="af-card" href="/api/changes"><strong>What's changed</strong><span>Check an existing integration and explore new endpoints.</span></a>
+  <a className="af-card" href="/api-reference"><strong>Interactive reference</strong><span>Filter operations by tag and try a request.</span></a>
+  <a className="af-card" href="/api/openapi.yaml"><strong>OpenAPI specification</strong><span>Download the machine-readable reference for your tools.</span></a>
 </div>
 
 ## Authentication & Access
 
-All API requests require an API key. See the [Authentication](./authentication.md) page for details on obtaining and using API keys.
-
-There are two classifications of authorized API users:
-
-### **Feeders**
-Users who run a receiver that contributes data in real-time to Airframes with a measure of *validated data* will receive a minimal, yet useful, free API account.
-
-### **Customers**
-Paying users/subscribers will be able to access the API in relation to their subscription tier. Initially this will be a nominal fee with no feeder requirement.
-
-See [Pricing](./pricing.md) for current access tiers.
+Some reads work anonymously. Use an [API key](./authentication.md) for account limits, plan history, live flight feeds and actions such as liking a hangar. Check [limits and access](./pricing.md) before scheduling a job.
 
 ## Available Endpoints
 
-Our API provides access to:
+Use `https://api.airframes.io/v1` as the base URL. The paths below are relative to it. When using the [OpenAPI file](/api/openapi.yaml), its paths already include `/v1`.
 
-- **Flights** - Active, live and historical flights, with events, messages and position trails
-- **Routes and route plans** - Flown tracks, great-circle routes (`/airframes/flights/{id}/route`, `/airframes/routes`) and FMS route plans with their versions (`/route-plans`)
-- **Messages** - ACARS messages, OOOI reports, and aircraft communications, with search and reassembled multi-block messages
-- **ACARS / VDL / HFDL** - Protocol-specific message and ground-station data
-- **Decode** - On-demand decoding of raw ACARS payloads
-- **Decoded data** - Aircraft faults (`/faults`), loadsheets, D-ATIS (`/atis`), departure and oceanic clearances (`/clearances`) and weather observations (`/weather-observations`)
-- **Airframes** - Aircraft registration and type details (by id, tail, ICAO, IATA)
-- **Airlines** - Airline information and ICAO/IATA codes
-- **Airports** - Airport data and location (by id, ICAO, IATA, ident, type, bounding box) and airport charts
-- **Fixes and airways** - Published fixes, navaids and airways (`/fixes`, `/airways`)
-- **Military** - Mission reports, aircraft active now, orbits, airlift flows, base watch, forces, naval vessels and military space (`/military/*`)
-- **Space** - Launches, spaceports, organizations, vehicles, satellites with positions, orbits and ground tracks (`/space/*`)
-- **ATC** - Facilities, frequencies, transmissions with transcripts, highlights and likes (`/atc/*`)
-- **Stations** - Feeder station data, coverage, statistics and 90 days of activity (`/stations/{id}/activity`)
-- **Leaderboard and patches** - Station rankings, hall of fame, awards and patches
-- **Stats** - Platform, ACARS and frequency-usage statistics
-- **Marine** - AIS vessel and voyage tracking
-- **Sonde** - Radiosonde (weather balloon) flights, positions, profiles and launch sites
-
-## Versioning
-
-All endpoints are served under the **`/v1`** prefix (for example
-`https://api.airframes.io/v1/flights`). For backward compatibility the same
-endpoints also respond without the prefix, but **`/v1` is the documented, stable
-path** and should be preferred for new integrations.
+| I want to… | Start here |
+| --- | --- |
+| Read recent messages or search the archive | [Message list and search](./examples.md#search-the-archive), `/messages/search/fields` |
+| Plot an aircraft's track or paint scheme | [Flight detail and positions](./examples.md#draw-a-flight-track), `/airframes`, `/airlines` |
+| Look up airports, navigation and ground services | `/airports`, [FBO directory](./changes.md#find-ground-services), `/fixes`, `/airways`, `/route-plans` |
+| Find a radio channel or a transmission | [ATC channel metadata](./changes.md#resolve-atc-channels), `/atc/facilities`, `/atc/transmissions` |
+| Show community content | [Hangars, moments and link previews](./changes.md#browse-hangars) |
+| Follow stations and network activity | `/stations`, `/stations/{id}/activity`, `/stats`, leaderboards and patches |
+| Work with decoded reports | `/faults`, `/atis`, `/clearances`, `/weather-observations` |
+| Explore other domains | Filter the [reference](/api-reference) for Marine, Sonde, Military or Space |
+| Receive updates without polling | [Station feeds](./realtime.md) or [streaming subscriptions](./streaming.md) |
 
 ## Conventions
 
-- **Authentication is optional on public data endpoints** — they work
-  anonymously, but sending your API key (`Authorization: Bearer …` or
-  `X-API-KEY`) applies your tier's higher rate limits and attributes usage to
-  your account.
-- **Pagination** — list endpoints accept `limit`/`offset` (or `page`/`limit`, or
-  cursor `before_id`) and return `X-Total-Count` / `X-Result-Count` /
-  `X-Page` / `X-Per-Page` / `X-Total-Pages` headers.
-- **Time ranges** — time-filtered endpoints accept `since` / `until` (ISO-8601).
-- **Rate limits** — `RateLimit-Policy` / `RateLimit` (IETF draft) report every
-  window (minute, hour, day); `X-RateLimit-Limit` / `X-RateLimit-Remaining` /
-  `X-RateLimit-Reset` describe the daily quota, and `429` adds `Retry-After`.
-  See [Rate limit headers](./authentication.md#rate-limit-headers). Every
-  response includes an `X-Request-ID`.
-- **Conditional requests** — responses carry an `ETag`; send it back as
-  `If-None-Match` to get a `304 Not Modified` and save bandwidth.
-- **Errors** use a consistent shape: `{ statusCode, message, error, timestamp }`.
-
-## Tooling
-
-The [OpenAPI specification](./openapi.yaml) can be imported directly into
-**Postman**, **Insomnia**, or any OpenAPI 3 client to generate a ready-to-use
-request collection, or fed to an OpenAPI code generator to produce a client SDK
-in your language.
-
-## Getting Started
-
-1. Browse the [Interactive API Reference](/api-reference) or the [OpenAPI specification](./openapi.yaml) for detailed endpoint documentation
-2. Contact us for API access and authentication credentials
-3. Start making requests to the REST endpoints under `/v1`
-4. For live data, see [Realtime / Streaming](./realtime.md)
-
-## Base URLs
-
-- **Production**: `https://api.airframes.io/v1`
-- **Staging**: `https://staging.airframes.io/v1`
-
-For more information about API access, please see our [contact page](./contact.md).
+- Use ISO 8601 timestamps with a timezone, such as UTC (`Z`). For message searches the archive clock determines which records match.
+- Follow each operation's pagination rules. A message list uses `before_id`, a hangar list uses `offset` and moments return a `next` object.
+- Check the status before parsing. Most responses use JSON. Card endpoints return PNG images, and a conditional request with `If-None-Match` can return `304` with no body when an ETag is available.
+- Keep the `X-Request-ID` response header for [support](./contact.md). See [handling errors and rate limits](./authentication.md#rate-limit-headers) for retry guidance.

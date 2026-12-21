@@ -1,107 +1,85 @@
 ---
-sidebar_position: 2
+sidebar_position: 4
 ---
 
 # Authentication
 
-:::caution Under Development
-The Airframes API is under active development. Authentication details on this page reflect the planned approach and may change before general availability. [Contact us](./contact.md) for early access.
-:::
-
-## API Keys
-
-All API requests require an API key passed via the `Authorization` header:
-
-```
-Authorization: Bearer YOUR_API_KEY
-```
-
-API keys are tied to your Airframes account and determine your access tier and rate limits.
+Try [a public message request](./index.md) without signing in. For account-specific limits, longer archive access or protected endpoints such as `GET /v1/flights/live`, use an Airframes API key.
 
 ## Obtaining an API Key
 
-### Feeders
+1. Sign in and open [Settings → API Keys](https://app.airframes.io/user/settings/api-keys).
+2. Choose **New Key**, name the integration and select **Read-only** for ordinary GET requests.
+3. Select **Generate Key**. Copy the value now. It appears only once.
+4. Store it in your server's secrets or a local environment variable named `AIRFRAMES_API_KEY`. Keep it out of URLs, public code, browser bundles and support requests.
 
-If you operate an active feeder station that consistently contributes data to Airframes, you are eligible for a free API key. To request one:
+### Example request
 
-1. Ensure your station is visible on [app.airframes.io/stations](https://app.airframes.io/stations) and has been feeding for at least 7 days
-2. Contact [api@airframes.io](mailto:api@airframes.io) with your station ID
+Send one of the following headers over HTTPS. The two commands are alternatives. Both request one live flight, which also gives you a way to test whether the key is accepted. A successful public request alone cannot confirm this.
 
-### Commercial / Paid Access
+```bash
+curl -i -H "Authorization: Bearer $AIRFRAMES_API_KEY" \
+  'https://api.airframes.io/v1/flights/live?limit=1'
+```
 
-Paid API keys are available for higher rate limits and broader access. See the [Pricing](./pricing.md) page for details, or contact [api@airframes.io](mailto:api@airframes.io) to discuss your use case.
+```bash
+curl -i -H "X-API-Key: $AIRFRAMES_API_KEY" \
+  'https://api.airframes.io/v1/flights/live?limit=1'
+```
 
-## Rate Limits
+### Choosing a scope
 
-Rate limits depend on your access tier:
+**Full access** permits changes on your account. Keep a separate key for clients that need it. A scoped key generally needs full access for `POST`, `PUT`, `PATCH` and `DELETE` unless the operation declares another scope. This includes the two `POST /messages/search` operations (search and stats), even though they only read data. For a public search within visitor limits, omit credentials.
 
-| Tier | Rate Limit | Notes |
-|------|-----------|-------|
-| Feeder (Free) | 60 requests/minute | For personal and non-commercial use |
-| Paid | Varies by plan | Contact us for details |
+If a key is exposed, revoke it in [API Keys](https://app.airframes.io/user/settings/api-keys), create a replacement and update the client.
 
-When you exceed your rate limit, the API returns `429 Too Many Requests` with a `Retry-After` header indicating when you can resume.
+## Rate limits
+
+[See the plan table](./pricing.md) for account limits and how far back you can search. Each key on the same account draws from the same minute, hour and day allowances. Anonymous requests generally use a separate per-IP, per-endpoint limit. Some routes have their own limits.
 
 ### Rate limit headers
-
-API keys are limited per UTC minute, hour and day, and the smaller windows are usually the ones you reach first. Every response reports where you stand in each window with the `RateLimit-Policy` and `RateLimit` headers from the IETF [RateLimit header fields draft](https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/):
 
 ```http
 RateLimit-Policy: minute;q=200;w=60, hour;q=5000;w=3600, day;q=50000;w=86400
 RateLimit: minute;a=187;w=42, hour;a=4812;w=1242, day;a=38317;w=40242
 ```
 
-| Header | Parameter | Meaning |
-|--------|-----------|---------|
-| `RateLimit-Policy` | `q` | Requests allowed in the window |
-| `RateLimit-Policy` | `w` | Window length in seconds |
-| `RateLimit` | `a` | Requests still available in the current window |
-| `RateLimit` | `w` | Seconds until the current window resets |
+In this example, 187 requests remain in the current minute and it resets in 42 seconds. Check all three windows. A client can run out of daily requests while still having room in the current minute.
 
-Windows are fixed UTC minutes, hours and days, so `w` counts down to the next boundary and is the same for every key on your account. Your quota is shared across all of your account's keys.
+| Header | How to read it |
+| --- | --- |
+| `RateLimit-Policy` | `q` is the quota and `w` is the full window in seconds. |
+| `RateLimit` | `a` is the available count and `w` is seconds left until reset. |
+| `X-RateLimit-Limit` and `X-RateLimit-Remaining` | Daily quota and balance for a metered API key. Anonymous requests generally show a minute limit. |
+| `X-RateLimit-Reset` | For the API key's daily allowance, a Unix timestamp in seconds. |
+| `Retry-After` | On `429`, wait this many seconds before retrying. |
 
-The older headers are still sent and describe the **daily** quota only:
-
-| Header | Meaning |
-|--------|---------|
-| `X-RateLimit-Limit` | Requests allowed per UTC day |
-| `X-RateLimit-Remaining` | Requests left today |
-| `X-RateLimit-Reset` | Unix time (seconds) when the daily quota resets |
-
-A `429` carries the same headers. The exceeded window shows `a=0`, and `Retry-After` gives the seconds until it resets (equal to that window's `w`). The response body names the window, for example `Rate limit exceeded (per-minute)`.
-
-Requests without an API key are limited per client IP and endpoint, and report it as `minute;q=60;w=60`. Some endpoints, such as sign-in, have their own lower limits and report those. Unlimited plans don't send `RateLimit` headers.
-
-All of these headers are exposed through CORS, so browser code can read them with `response.headers.get('RateLimit')`.
-
-#### Pacing your client
-
-Read `RateLimit` after each response and slow down before a window runs out instead of waiting for a `429`. A simple approach is to spread what is left over the time left: wait about `w / a` seconds between requests for the tightest window. When you do get a `429`, wait for `Retry-After` and add a little random jitter, so many clients don't retry at the same moment.
+Some responses omit these headers. Avoid relying on a fixed delay. For a polling job, pace requests against the tightest window and add a little random delay when retrying.
 
 ```js
-function nextDelaySeconds(res) {
-  const field = res.headers.get('RateLimit');
-  if (!field) return 0;
-  let delay = 0;
-  for (const item of field.split(',')) {
-    const a = Number(/;a=(\d+)/.exec(item)?.[1]);
-    const w = Number(/;w=(\d+)/.exec(item)?.[1]);
-    if (a === 0) return w; // window used up: wait for it to reset
-    if (a > 0 && w > 0) delay = Math.max(delay, w / a);
+function nextDelaySeconds(response) {
+  const retry = Number(response.headers.get('Retry-After'));
+  let delay = response.status === 429 ? (retry || 60) : 0;
+  for (const item of (response.headers.get('RateLimit') || '').split(',')) {
+    const left = Number(/;a=(\d+)/.exec(item)?.[1]);
+    const seconds = Number(/;w=(\d+)/.exec(item)?.[1]);
+    if (left >= 0 && seconds >= 0) {
+      delay = Math.max(delay, seconds / Math.max(1, left));
+    }
   }
-  return delay;
+  return Math.ceil(delay);
 }
 ```
 
-## Example Request
+## When a request fails
 
-```bash
-curl -H "Authorization: Bearer YOUR_API_KEY" \
-  https://api.airframes.io/v1/messages?flight=UAL123
-```
+| HTTP status | What to check |
+| --- | --- |
+| `400` | Check the parameter name, ID format, window and search expression. |
+| `401` | Check the key, header and whether the endpoint requires sign-in. |
+| `403` | Check the key scope, ownership, plan and requested history. Read the error message before changing credentials. |
+| `404` | Confirm the resource is public and the feature is available. |
+| `422` on search | Narrow the time range or add a specific filter. |
+| `429` | Wait for `Retry-After`. Avoid repeated retries while the same window is exhausted. |
 
-## Security
-
-- Keep your API key private. Do not commit it to public repositories or share it in public channels.
-- If you believe your key has been compromised, contact [api@airframes.io](mailto:api@airframes.io) to have it revoked and reissued.
-- All API requests must be made over HTTPS.
+Still stuck? [Send a redacted example](./contact.md) with the response status and `X-Request-ID`.

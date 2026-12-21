@@ -1,28 +1,25 @@
 ---
-sidebar_position: 3
+sidebar_position: 5
+sidebar_label: Plans and limits
 ---
 
-# Pricing
+# Plans and limits
 
-:::caution Under Development
-Pricing tiers are being finalized. The information below reflects the current plan and may change before general availability.
-:::
+The REST API applies all three request limits to the account. The history column applies to the message list, search and search statistics. It describes how far back the window can start.
 
-## Feeder Access (Free)
+| Access | Per minute | Per hour | Per UTC day | Message history |
+| --- | ---: | ---: | ---: | ---: |
+| Free API key | 10 | 100 | 500 | 7 days |
+| Feeder Pro | 200 | 5,000 | 50,000 | 90 days |
+| Pro | 200 | 5,000 | 50,000 | 90 days |
+| Business | 500 | 25,000 | 250,000 | 365 days |
 
-Active feeders who consistently contribute data to Airframes receive free API access. This is our way of giving back to the people who make Airframes possible.
+**Visitors** can read up to 7 days of message history on public routes. The usual anonymous limit is 60 requests per minute per client IP and endpoint. Individual endpoints can differ. Check the [response headers](./authentication.md#rate-limit-headers) for the request you made.
 
-**Requirements:**
-- An active feeder station on Airframes
-- Consistent feeding over at least 7 days
+**Custom and Enterprise** accounts follow their agreements. The standard message history cutoff does not apply to those plans. Each individual [search](./examples.md#search-the-archive) still spans at most 93 days. For longer periods, split the work into smaller windows and page through each one.
 
-**Includes:**
-- 60 requests per minute
-- Access to messages, flights, aircraft, and station endpoints
-- Personal and non-commercial use
+## Choosing a plan
 
-## Commercial Access
+For occasional lookups, [create a key](./authentication.md) and check your usage. A job running once a minute makes 1,440 requests a day, which exceeds the Free daily quota. If you need a continuous flow of messages, see [streaming subscriptions](./streaming.md). Your own stations have a separate streaming allowance.
 
-Paid tiers for commercial users, researchers, and organizations with higher-volume needs are in development. Pricing will be structured to keep the service sustainable while remaining accessible.
-
-If you have a specific use case or need early access, please [contact us](./contact.md) — we're happy to discuss options.
+See [current plans and prices](https://app.airframes.io/upgrade) for account options. For higher volume or commercial use, review [licensing and attribution](./licensing.md) and [contact the API team](./contact.md).
