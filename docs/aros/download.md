@@ -12,10 +12,21 @@ description: Download, verify and flash Airwaves OS for Raspberry Pi, Rock 5B, O
 
 [Airwaves Flasher](https://flasher.airwavesos.com/) is the desktop app for preparing a card or USB drive. Check the site for installers for your computer. If yours isn’t available, use the manual steps below.
 
-1. Choose your **receiver board** and start with the **stable** channel. If you already downloaded and verified an image, choose **Use local file**.
+1. Choose **Airwaves OS releases**, then **stable** and your exact receiver board. The version selector starts on the newest flashable release for that board. To use a file you already have, follow [Custom and offline images](#custom-and-offline-images).
 2. Select the removable drive. Check its name and capacity before continuing.
 3. Optionally set the hostname, Wi-Fi, time zone, update channel and SSH public keys for first boot.
 4. Keep verification enabled. Wait for the write and read-back to finish before removing the drive. Continue to [First boot](#first-boot).
+
+## Custom and offline images
+
+Choose **Custom image** → **Choose image file** to write a local build, a downloaded release or another operating system. You can do this without connecting to the catalog. Use a whole-disk image for your hardware. Flashing a file does not make it bootable.
+
+1. Select an `.img`, `.raw` or `.iso` file. Flasher also reads XZ, gzip, Zstandard and ZIP. A ZIP needs exactly one unencrypted disk image. Extract a multi-image archive yourself and choose the right file.
+2. If the publisher supplies a SHA-256, paste its 64 hexadecimal characters into **File SHA-256**. Use the hash of the file you selected, including compression. A mismatch stops the operation before the drive is erased.
+3. Leave **This file is an Airwaves OS image** off for other operating systems. Turn it on only for an Airwaves OS build you trust if you want to set first-boot options.
+4. Back up the destination, select the drive, and review the filename, drive name and capacity. Keep **Verify after writing** on. Confirm **Erase & write** only when the target is correct.
+
+Flasher checks the expanded size and reads through compressed data before writing. This can take a few minutes. Read-back verification checks that the drive contains the same image. It cannot establish whether the publisher is trustworthy or whether the image will boot. If a write is interrupted, flash the drive again before using it.
 
 ## Manual installation
 
