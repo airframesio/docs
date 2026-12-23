@@ -10,7 +10,7 @@ A reference of terms used throughout the Airframes documentation and the ACARS c
 
 **ACARS** — Aircraft Communications Addressing and Reporting System. A digital data link system for short messages between aircraft and ground stations. See [Introduction to ACARS](/docs/technology/acars/intro).
 
-**ADS-B** — Automatic Dependent Surveillance - Broadcast. Aircraft broadcast their GPS-derived position, altitude, and speed on 1090 MHz. ADS-B is the basis for services like airplanes.live, adsb.fi, and ADSBExchange. Airframes doesn't ingest ADS-B; it collects datalink messages, which complement it, and [partners with ADS-B networks](/docs/feeding/adsb).
+**ADS-B** — Automatic Dependent Surveillance - Broadcast. Aircraft broadcast their GPS-derived position, altitude, and speed on 1090 MHz. ADS-B is the basis for services like airplanes.live, adsb.fi, and ADSBExchange; [ADSB.world](https://adsb.world/) lists them all. Airframes doesn't ingest ADS-B; it collects datalink messages, which complement it, and [partners with ADS-B networks](/docs/feeding/adsb).
 
 **ADS-C** — Automatic Dependent Surveillance - Contract. Unlike ADS-B which broadcasts openly, ADS-C sends position reports on demand to specific ground stations over ACARS data links (HFDL, SATCOM, VDL2). ADS-C is how Airframes tracks aircraft over oceans.
 

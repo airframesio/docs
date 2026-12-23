@@ -36,4 +36,4 @@ It never sends anything about you beyond what you configure, plus what every net
 
 ## Which modes
 
-Airframes takes VHF ACARS, VDL2, HFDL, Inmarsat Aero and STD-C, Iridium, AIS, radiosondes and ATC audio, plus many more modes from xng. **It does not ingest ADS-B or UAT**; send those to our [partner networks](/docs/feeding/adsb). Each mode has a guide under [Feeding by mode](/docs/feeding/modes).
+Airframes takes VHF ACARS, VDL2, HFDL, Inmarsat Aero and STD-C, Iridium, AIS, radiosondes and ATC audio, plus many more modes from xng. **It does not ingest ADS-B or UAT**; send those to our [partner networks](/docs/feeding/adsb), or compare every ADS-B network on [ADSB.world](https://adsb.world/). Each mode has a guide under [Feeding by mode](/docs/feeding/modes).

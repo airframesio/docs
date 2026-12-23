@@ -183,5 +183,6 @@ curl -sSL https://install.airframes.sh/installer | bash -s -- -y adsb --lat 38.6
 - **No ADS-B decoder yet?** It installs readsb (or ADS-B Ultrafeeder with `--method docker`) on an SDR of its own.
 - Airplanes.Live is set up with their feed client, including MLAT. For Plane Watch, create a feeder at [atc.plane.watch](https://atc.plane.watch) and pass `--planewatch-key <key>`, or install the `plane-watch` app (natively, or in Docker for MLAT).
 - `--lat`, `--lon` and `--alt` (in `m` or `ft`) give the antenna position for MLAT; it's never shown exactly. `--mlat-name` sets the name on the MLAT map. In a terminal, the installer asks for these.
+- To feed other ADS-B networks as well, [ADSB.world](https://adsb.world/) lists them with their own setup steps.
 
 ACARS, VDL2 and HFDL for Airframes need an SDR of their own (an unfiltered one, since ADS-B dongles are often filtered for 1090 MHz). On a machine that already feeds ADS-B, plug in a second SDR and pick a decoder. The installer tries to leave the ADS-B dongle alone: it reads the PiAware, dump1090 and readsb settings, and asks you which dongle to use when it can't tell (with `-y` it stops instead). Check the device it reports before you go on, and pass `--device <index|serial>` to choose one yourself. `rtl_test` lists the plugged-in RTL-SDRs with their serials.

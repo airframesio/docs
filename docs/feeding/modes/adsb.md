@@ -12,6 +12,8 @@ If you receive ADS-B, send it to a partner network:
 - [Airplanes.Live](https://airplanes.live)
 - [Plane Watch](https://plane.watch)
 
+To compare every ADS-B network, what each one does with your data and how to feed it, see [ADSB.world](https://adsb.world/).
+
 ## With the installer
 
 The [installer](/docs/feeding/installer) sets up partner feeds for you. Pick **ADS-B** in the menu, or:
