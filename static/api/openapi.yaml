@@ -15,9 +15,9 @@ paths:
               schema:
                 type: object
                 properties:
-                  status: &ref_27
+                  status: &ref_29
                     type: string
-                  websocket: &ref_26
+                  websocket: &ref_28
                     type: object
                     additionalProperties: true
                 required:
@@ -1754,6 +1754,25 @@ paths:
         - api-key: []
       summary: Get position reports for a marine voyage
       tags: *ref_19
+  /v1/marine/voyages/{id}/port-call-candidates:
+    get:
+      operationId: portCalls
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+        '401': *ref_11
+        '429': *ref_1
+      security:
+        - *ref_20
+        - *ref_21
+      summary: Infer candidate port stays from the latest 5000 voyage positions
+      tags: *ref_19
   /v1/marine/voyages/{id}/messages:
     get:
       description: >-
@@ -1921,6 +1940,96 @@ paths:
       summary: List recent AIS messages received by a station
       tags:
         - Marine
+  /v1/marine/reference/ais-aids:
+    get:
+      operationId: observedAids
+      parameters: []
+      responses:
+        '200':
+          description: ''
+        '429': *ref_1
+      security: &ref_22
+        - {}
+        - api-key: []
+        - bearer: []
+      summary: Recent reported AIS navigation aids (not charted positions or navigational advice)
+      tags: &ref_23
+        - Marine
+  /v1/marine/reference/chart-aids:
+    get:
+      operationId: chartAids
+      parameters:
+        - name: bbox
+          required: true
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+        '429': *ref_1
+      security: *ref_22
+      summary: NOAA ENC-derived chart aid reference points in a bounded map region (not for navigation)
+      tags: *ref_23
+  /v1/marine/reference/harbor-facilities:
+    get:
+      operationId: harborFacilities
+      parameters:
+        - name: bbox
+          required: true
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+        '429': *ref_1
+      security: *ref_22
+      summary: Charted harbor infrastructure in a bounded viewport; reference only
+      tags: *ref_23
+  /v1/marine/reference/weather:
+    get:
+      operationId: weather
+      parameters: []
+      responses:
+        '200':
+          description: ''
+        '429': *ref_1
+      security: *ref_22
+      summary: Latest NOAA NDBC weather observations, with measured times and units
+      tags: *ref_23
+  /v1/marine/reference/ports/locode/{code}:
+    get:
+      operationId: portLocode
+      parameters:
+        - name: code
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+        '429': *ref_1
+      security: *ref_22
+      summary: Find exact WPI-sourced LOCODE candidates without treating ambiguous codes as unique
+      tags: *ref_23
+  /v1/marine/reference/{layer}:
+    get:
+      operationId: map
+      parameters:
+        - name: layer
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+        '429': *ref_1
+      security: *ref_22
+      summary: Map-ready marine ports or environmental stations (not navigational charts)
+      tags: *ref_23
   /v1/messages:
     get:
       description: >-
@@ -1935,14 +2044,14 @@ paths:
           required: false
           in: query
           description: ISO-8601 upper time bound (messages created at or before).
-          schema: &ref_22
+          schema: &ref_24
             type: string
             format: date-time
         - name: since
           required: false
           in: query
           description: ISO-8601 lower time bound (alias for created_at_after). Defaults to 24h ago.
-          schema: *ref_22
+          schema: *ref_24
         - name: loadsheets
           required: false
           in: query
@@ -2032,7 +2141,7 @@ paths:
           required: false
           in: query
           description: Restrict results to a single flight id.
-          schema: &ref_23
+          schema: &ref_25
             type: integer
         - name: airframe_ids
           required: false
@@ -2062,14 +2171,14 @@ paths:
           description: >-
             ISO-8601 lower archive-time bound; messages created strictly after this instant are
             returned. Defaults to now minus one day. Overridden by timeframe.
-          schema: *ref_22
+          schema: *ref_24
         - name: before_id
           required: false
           in: query
           description: >-
             Cursor for keyset pagination: only return messages with id < before_id. Takes precedence
             over offset.
-          schema: *ref_23
+          schema: *ref_25
         - name: offset
           required: false
           in: query
@@ -2109,7 +2218,7 @@ paths:
         - bearer: []
         - api-key: []
       summary: List messages
-      tags: &ref_24
+      tags: &ref_26
         - Messages
   /v1/messages/{id}:
     get:
@@ -2134,7 +2243,7 @@ paths:
                 $ref: '#/components/schemas/Message'
         '429': *ref_1
       summary: Get a message by ID
-      tags: *ref_24
+      tags: *ref_26
   /v1/messages/{id}/reassembled:
     get:
       description: >-
@@ -2160,7 +2269,7 @@ paths:
             decoder result for the whole text).
         '429': *ref_1
       summary: Get the whole multi-block message a message belongs to
-      tags: *ref_24
+      tags: *ref_26
   /v1/messages/ar_uuid/{id}:
     get:
       description: >-
@@ -2184,7 +2293,7 @@ paths:
                 $ref: '#/components/schemas/Message'
         '429': *ref_1
       summary: Get a message by Airframes UUID (ar_uuid)
-      tags: *ref_24
+      tags: *ref_26
   /v1/messages/search:
     post:
       description: >-
@@ -2231,7 +2340,7 @@ paths:
                 $ref: '#/components/schemas/ApiError'
         '429': *ref_1
       summary: Search messages with a query tree
-      tags: &ref_25
+      tags: &ref_27
         - Messages
       security:
         - {}
@@ -2280,7 +2389,7 @@ paths:
                 $ref: '#/components/schemas/ApiError'
         '429': *ref_1
       summary: Count and histogram for a message search
-      tags: *ref_25
+      tags: *ref_27
       security:
         - {}
         - bearer: []
@@ -2302,18 +2411,18 @@ paths:
                 properties:
                   groups:
                     type: array
-                    items: *ref_26
+                    items: *ref_28
                   fields:
                     type: array
-                    items: *ref_26
-                  limits: *ref_26
+                    items: *ref_28
+                  limits: *ref_28
                 required:
                   - groups
                   - fields
                   - limits
         '429': *ref_1
       summary: Fields a message search can use
-      tags: *ref_25
+      tags: *ref_27
       security:
         - {}
         - bearer: []
@@ -2356,19 +2465,19 @@ paths:
               schema:
                 type: object
                 properties:
-                  q: *ref_27
-                  field: *ref_27
+                  q: *ref_29
+                  field: *ref_29
                   values:
                     type: array
-                    items: *ref_26
+                    items: *ref_28
                   suggestions:
                     type: array
-                    items: *ref_26
+                    items: *ref_28
                 required:
                   - q
         '429': *ref_1
       summary: Suggestions for a message search
-      tags: *ref_25
+      tags: *ref_27
       security:
         - {}
         - bearer: []
@@ -2402,7 +2511,7 @@ paths:
         - bearer: []
         - api-key: []
       summary: List sonde flights
-      tags: &ref_28
+      tags: &ref_30
         - Sonde
   /v1/sonde/flights/active:
     get:
@@ -2423,14 +2532,14 @@ paths:
         '401': *ref_11
         '429': *ref_1
       security:
-        - &ref_29
+        - &ref_31
           api-key: []
-        - &ref_30
+        - &ref_32
           bearer: []
         - api-key: []
         - bearer: []
       summary: List active sonde flights
-      tags: *ref_28
+      tags: *ref_30
   /v1/sonde/flights/{id}:
     get:
       description: Returns a single weather balloon flight by its unique identifier.
@@ -2456,7 +2565,7 @@ paths:
         - bearer: []
         - api-key: []
       summary: Get a sonde flight by ID
-      tags: *ref_28
+      tags: *ref_30
   /v1/sonde/flights/{id}/positions:
     get:
       description: >-
@@ -2495,7 +2604,7 @@ paths:
         - bearer: []
         - api-key: []
       summary: List position reports for a sonde flight
-      tags: *ref_28
+      tags: *ref_30
   /v1/sonde/flights/{id}/profile:
     get:
       description: >-
@@ -2537,7 +2646,7 @@ paths:
         - bearer: []
         - api-key: []
       summary: Weather profile (sounding) of a sonde flight
-      tags: *ref_28
+      tags: *ref_30
   /v1/sonde/flights/{id}/messages:
     get:
       description: >-
@@ -2574,7 +2683,7 @@ paths:
         - bearer: []
         - api-key: []
       summary: List telemetry messages for a sonde flight
-      tags: *ref_28
+      tags: *ref_30
   /v1/sonde/flights/bbox/{xmin},{ymin},{xmax},{ymax}:
     get:
       description: >-
@@ -2623,12 +2732,12 @@ paths:
         '401': *ref_11
         '429': *ref_1
       security:
-        - *ref_29
-        - *ref_30
+        - *ref_31
+        - *ref_32
         - api-key: []
         - bearer: []
       summary: List sonde flights within a bounding box
-      tags: *ref_28
+      tags: *ref_30
   /v1/sonde/sites:
     get:
       description: >-
@@ -2653,12 +2762,12 @@ paths:
                 items:
                   $ref: '#/components/schemas/SondeSite'
         '429': *ref_1
-      security: &ref_31
+      security: &ref_33
         - {}
         - api-key: []
         - bearer: []
       summary: List sonde launch sites
-      tags: &ref_32
+      tags: &ref_34
         - Sonde
   /v1/sonde/sites/{id}:
     get:
@@ -2682,9 +2791,9 @@ paths:
         '404':
           description: No sonde launch site exists with the given ID.
         '429': *ref_1
-      security: *ref_31
+      security: *ref_33
       summary: Get a sonde launch site by ID
-      tags: *ref_32
+      tags: *ref_34
   /v1/sonde/sondes/{serial}:
     get:
       description: Returns a single radiosonde (weather balloon transmitter) by its serial number.
@@ -2725,12 +2834,12 @@ paths:
         '200':
           description: Summary.
         '429': *ref_1
-      security: &ref_33
+      security: &ref_35
         - {}
         - api-key: []
         - bearer: []
       summary: Space data summary
-      tags: &ref_34
+      tags: &ref_36
         - Space
   /v1/space/sources:
     get:
@@ -2741,9 +2850,9 @@ paths:
         '200':
           description: Sources.
         '429': *ref_1
-      security: *ref_33
+      security: *ref_35
       summary: Space data sources
-      tags: *ref_34
+      tags: *ref_36
   /v1/space/organizations:
     get:
       description: >-
@@ -2791,9 +2900,9 @@ paths:
         '200':
           description: '{ total, organizations }'
         '429': *ref_1
-      security: *ref_33
+      security: *ref_35
       summary: Space organizations
-      tags: *ref_34
+      tags: *ref_36
   /v1/space/organizations/{code}:
     get:
       description: With the sites it operates, its latest launches and object counts.
@@ -2811,9 +2920,9 @@ paths:
         '404':
           description: Unknown code.
         '429': *ref_1
-      security: *ref_33
+      security: *ref_35
       summary: One space organization
-      tags: *ref_34
+      tags: *ref_36
   /v1/space/sites:
     get:
       description: >-
@@ -2855,9 +2964,9 @@ paths:
         '200':
           description: '{ total, sites }'
         '429': *ref_1
-      security: *ref_33
+      security: *ref_35
       summary: Spaceports and launch pads
-      tags: *ref_34
+      tags: *ref_36
   /v1/space/sites/{code}:
     get:
       description: With its pads, upcoming and recent launches.
@@ -2875,9 +2984,9 @@ paths:
         '404':
           description: Unknown code.
         '429': *ref_1
-      security: *ref_33
+      security: *ref_35
       summary: One spaceport or pad
-      tags: *ref_34
+      tags: *ref_36
   /v1/space/vehicles:
     get:
       description: Launch vehicle variants with size, mass, capacity and thrust (GCAT).
@@ -2905,9 +3014,9 @@ paths:
         '200':
           description: '{ total, vehicles }'
         '429': *ref_1
-      security: *ref_33
+      security: *ref_35
       summary: Launch vehicles
-      tags: *ref_34
+      tags: *ref_36
   /v1/space/launches:
     get:
       description: >-
@@ -2996,9 +3105,9 @@ paths:
         '200':
           description: '{ total, launches }'
         '429': *ref_1
-      security: *ref_33
+      security: *ref_35
       summary: Launches
-      tags: *ref_34
+      tags: *ref_36
   /v1/space/launches/{id}:
     get:
       description: >-
@@ -3018,9 +3127,9 @@ paths:
         '404':
           description: Unknown launch.
         '429': *ref_1
-      security: *ref_33
+      security: *ref_35
       summary: One launch
-      tags: *ref_34
+      tags: *ref_36
   /v1/space/objects:
     get:
       description: >-
@@ -3104,9 +3213,9 @@ paths:
         '200':
           description: '{ total, objects }'
         '429': *ref_1
-      security: *ref_33
+      security: *ref_35
       summary: Space objects
-      tags: *ref_34
+      tags: *ref_36
   /v1/space/positions:
     get:
       description: >-
@@ -3169,9 +3278,9 @@ paths:
         '200':
           description: '{ at, model, approximate, count, positions }'
         '429': *ref_1
-      security: *ref_33
+      security: *ref_35
       summary: Positions of tracked objects
-      tags: *ref_34
+      tags: *ref_36
   /v1/space/objects/{id}:
     get:
       description: >-
@@ -3191,9 +3300,9 @@ paths:
         '404':
           description: Unknown object.
         '429': *ref_1
-      security: *ref_33
+      security: *ref_35
       summary: One space object
-      tags: *ref_34
+      tags: *ref_36
   /v1/space/objects/{norad}/orbits:
     get:
       description: Every element set stored for an object (CCSDS OMM fields), newest first.
@@ -3225,9 +3334,9 @@ paths:
         '200':
           description: Element sets.
         '429': *ref_1
-      security: *ref_33
+      security: *ref_35
       summary: Element set history
-      tags: *ref_34
+      tags: *ref_36
   /v1/space/objects/{norad}/track:
     get:
       description: >-
@@ -3264,9 +3373,9 @@ paths:
         '404':
           description: No element set for this object.
         '429': *ref_1
-      security: *ref_33
+      security: *ref_35
       summary: Ground track
-      tags: *ref_34
+      tags: *ref_36
   /v1/stations:
     get:
       description: >-
@@ -3286,12 +3395,12 @@ paths:
                 items:
                   $ref: '#/components/schemas/Station'
         '429': *ref_1
-      security: &ref_35
+      security: &ref_37
         - {}
         - api-key: []
         - bearer: []
       summary: List all stations
-      tags: &ref_36
+      tags: &ref_38
         - Stations
   /v1/stations/merges:
     get:
@@ -3313,9 +3422,9 @@ paths:
                 items:
                   $ref: '#/components/schemas/StationMergeEntry'
         '429': *ref_1
-      security: *ref_35
+      security: *ref_37
       summary: List station merges
-      tags: *ref_36
+      tags: *ref_38
   /v1/stations/{id}:
     get:
       description: >-
@@ -3341,9 +3450,9 @@ paths:
         '400':
           description: The station ID is malformed (must be a positive integer).
         '429': *ref_1
-      security: *ref_35
+      security: *ref_37
       summary: Get a station by numeric ID
-      tags: *ref_36
+      tags: *ref_38
   /v1/stations/{id}/feeds:
     get:
       description: >-
@@ -3373,9 +3482,9 @@ paths:
         '404':
           description: Station not found.
         '429': *ref_1
-      security: *ref_35
+      security: *ref_37
       summary: Get live feed status for a station
-      tags: *ref_36
+      tags: *ref_38
   /v1/stations/{id}/activity:
     get:
       description: >-
@@ -3406,9 +3515,9 @@ paths:
         '404':
           description: Station not found.
         '429': *ref_1
-      security: *ref_35
+      security: *ref_37
       summary: Get long-term activity for a station
-      tags: *ref_36
+      tags: *ref_38
   /v1/stations/counts_24_hours:
     get:
       description: >-
@@ -3423,9 +3532,9 @@ paths:
             Array of computed objects with station_id, ident, fuzzed_latitude, fuzzed_longitude, and
             messages_count (count as a string).
         '429': *ref_1
-      security: *ref_35
+      security: *ref_37
       summary: List stations with 24-hour message counts
-      tags: *ref_36
+      tags: *ref_38
   /v1/stations/ident/{ident}:
     get:
       description: >-
@@ -3448,9 +3557,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Station'
         '429': *ref_1
-      security: *ref_35
+      security: *ref_37
       summary: Get a station by ident
-      tags: *ref_36
+      tags: *ref_38
   /v1/stations/{id}/coverage:
     get:
       description: >-
@@ -3482,9 +3591,9 @@ paths:
         '404':
           description: Station not found.
         '429': *ref_1
-      security: *ref_35
+      security: *ref_37
       summary: Get station coverage polygon
-      tags: *ref_36
+      tags: *ref_38
   /v1/devices/self/backups:
     get:
       description: >-
@@ -3499,10 +3608,10 @@ paths:
           description: ''
         '401': *ref_11
         '429': *ref_1
-      security: &ref_37
+      security: &ref_39
         - bearer: []
       summary: The account's backups, usage, plan limits and backup recipient
-      tags: &ref_38
+      tags: &ref_40
         - Device Backups
     post:
       description: >-
@@ -3517,9 +3626,9 @@ paths:
           description: ''
         '401': *ref_11
         '429': *ref_1
-      security: *ref_37
+      security: *ref_39
       summary: Start a backup upload
-      tags: *ref_38
+      tags: *ref_40
   /v1/devices/self/backups/{id}/complete:
     post:
       description: >-
@@ -3537,9 +3646,9 @@ paths:
           description: ''
         '401': *ref_11
         '429': *ref_1
-      security: *ref_37
+      security: *ref_39
       summary: Finish a backup upload
-      tags: *ref_38
+      tags: *ref_40
   /v1/devices/self/backups/{id}/download:
     get:
       operationId: download
@@ -3554,9 +3663,9 @@ paths:
           description: ''
         '401': *ref_11
         '429': *ref_1
-      security: *ref_37
+      security: *ref_39
       summary: A signed download URL for any backup in the account
-      tags: *ref_38
+      tags: *ref_40
   /v1/devices/self/backups/{id}/identity:
     post:
       description: Only for account-encrypted backups, only to a linked device of the same account. Logged.
@@ -3572,9 +3681,9 @@ paths:
           description: ''
         '401': *ref_11
         '429': *ref_1
-      security: *ref_37
+      security: *ref_39
       summary: The account identity to decrypt a backup during a restore
-      tags: *ref_38
+      tags: *ref_40
   /v1/devices/self/backups/{id}:
     delete:
       operationId: remove_delete_devices_self_backups_id
@@ -3589,8 +3698,8 @@ paths:
           description: ''
         '401': *ref_11
         '429': *ref_1
-      security: *ref_37
-      tags: *ref_38
+      security: *ref_39
+      tags: *ref_40
   /v1/hangars:
     get:
       operationId: list_get_hangars
@@ -3637,7 +3746,7 @@ paths:
                 $ref: '#/components/schemas/HangarList'
         '429': *ref_1
       summary: 'Public hangars: owner, title, counts and a few of their aircraft (unlisted hangars stay out)'
-      tags: &ref_39
+      tags: &ref_41
         - Virtual Hangar
       security:
         - {}
@@ -3667,7 +3776,7 @@ paths:
                 $ref: '#/components/schemas/ApiError'
         '429': *ref_1
       summary: A user's hangar when it is public or unlisted (or your own). Counts a view.
-      tags: *ref_39
+      tags: *ref_41
       security:
         - {}
         - bearer: []
@@ -3686,11 +3795,11 @@ paths:
           description: ''
           content:
             application/json:
-              schema: &ref_40
+              schema: &ref_42
                 type: object
                 properties:
-                  likes: *ref_23
-                  liked: &ref_41
+                  likes: *ref_25
+                  liked: &ref_43
                     type: boolean
                 required:
                   - likes
@@ -3710,7 +3819,7 @@ paths:
                 $ref: '#/components/schemas/ApiError'
         '429': *ref_1
       summary: Like someone's hangar
-      tags: *ref_39
+      tags: *ref_41
       security:
         - bearer: []
         - api-key: []
@@ -3727,7 +3836,7 @@ paths:
           description: ''
           content:
             application/json:
-              schema: *ref_40
+              schema: *ref_42
         '400':
           description: Cannot like your own hangar.
           content:
@@ -3743,7 +3852,7 @@ paths:
                 $ref: '#/components/schemas/ApiError'
         '429': *ref_1
       summary: Take back a like on someone's hangar
-      tags: *ref_39
+      tags: *ref_41
       security:
         - bearer: []
         - api-key: []
@@ -3768,7 +3877,7 @@ paths:
         - name: before
           required: false
           in: query
-          schema: *ref_22
+          schema: *ref_24
         - name: limit
           required: false
           in: query
@@ -3782,19 +3891,19 @@ paths:
           required: false
           in: query
           description: Username of the maker
-          schema: *ref_27
+          schema: *ref_29
         - name: airframe_id
           required: false
           in: query
-          schema: *ref_23
+          schema: *ref_25
         - name: flight_id
           required: false
           in: query
-          schema: *ref_23
+          schema: *ref_25
         - name: tag
           required: false
           in: query
-          schema: *ref_27
+          schema: *ref_29
         - name: kind
           required: false
           in: query
@@ -3829,8 +3938,8 @@ paths:
                   next:
                     type: object
                     properties:
-                      before: *ref_22
-                      page: *ref_23
+                      before: *ref_24
+                      page: *ref_25
                     nullable: true
                 required:
                   - moments
@@ -3841,7 +3950,7 @@ paths:
         - bearer: []
         - api-key: []
       summary: 'Moments people surfaced: trending, newest or most liked'
-      tags: &ref_42
+      tags: &ref_44
         - Moments
     post:
       description: >-
@@ -3902,7 +4011,7 @@ paths:
               schema:
                 type: object
                 properties:
-                  created: *ref_41
+                  created: *ref_43
                   moment:
                     $ref: '#/components/schemas/MomentDetail'
                 required:
@@ -3910,11 +4019,11 @@ paths:
                   - moment
         '401': *ref_11
         '429': *ref_1
-      security: &ref_43
+      security: &ref_45
         - api-key: []
         - bearer: []
       summary: Surface something as a moment
-      tags: *ref_42
+      tags: *ref_44
   /v1/moments/tags:
     get:
       operationId: tags
@@ -3945,8 +4054,8 @@ paths:
                     items:
                       type: object
                       properties:
-                        tag: *ref_27
-                        moments: *ref_23
+                        tag: *ref_29
+                        moments: *ref_25
                       required:
                         - tag
                         - moments
@@ -3958,7 +4067,7 @@ paths:
         - bearer: []
         - api-key: []
       summary: Popular moment tags (for suggestions)
-      tags: *ref_42
+      tags: *ref_44
   /v1/moments/lookup:
     get:
       description: >-
@@ -3984,10 +4093,10 @@ paths:
                     additionalProperties:
                       type: object
                       properties:
-                        id: *ref_27
-                        likes: *ref_23
-                        title: *ref_27
-                        count: *ref_23
+                        id: *ref_29
+                        likes: *ref_25
+                        title: *ref_29
+                        count: *ref_25
                       required:
                         - id
                         - likes
@@ -4000,7 +4109,7 @@ paths:
         - bearer: []
         - api-key: []
       summary: Which of these are already moments
-      tags: *ref_42
+      tags: *ref_44
   /v1/moments/{id}:
     get:
       description: >-
@@ -4038,7 +4147,7 @@ paths:
         - bearer: []
         - api-key: []
       summary: One moment with everything around it
-      tags: *ref_42
+      tags: *ref_44
     patch:
       operationId: update
       parameters:
@@ -4068,9 +4177,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiError'
         '429': *ref_1
-      security: *ref_43
+      security: *ref_45
       summary: Change the title or note of a moment you made
-      tags: *ref_42
+      tags: *ref_44
       requestBody:
         required: true
         content:
@@ -4101,7 +4210,7 @@ paths:
               schema:
                 type: object
                 properties:
-                  removed: *ref_41
+                  removed: *ref_43
                 required:
                   - removed
         '401': *ref_11
@@ -4112,9 +4221,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiError'
         '429': *ref_1
-      security: *ref_43
+      security: *ref_45
       summary: Take down a moment you made
-      tags: *ref_42
+      tags: *ref_44
   /v1/moments/{id}/preview:
     get:
       description: >-
@@ -4153,7 +4262,7 @@ paths:
         - bearer: []
         - api-key: []
       summary: Link preview for a moment
-      tags: *ref_42
+      tags: *ref_44
   /v1/moments/{id}/card.png:
     get:
       description: Used as og:image / twitter:image on shared links.
@@ -4190,7 +4299,7 @@ paths:
         - bearer: []
         - api-key: []
       summary: Share picture for a moment (1200x630 PNG)
-      tags: *ref_42
+      tags: *ref_44
   /v1/moments/{id}/like:
     put:
       description: Liking an ATC call moment likes the call too, which keeps its audio.
@@ -4206,12 +4315,12 @@ paths:
           description: '`{ likes, liked: true }`'
           content:
             application/json:
-              schema: *ref_40
+              schema: *ref_42
         '401': *ref_11
         '429': *ref_1
-      security: *ref_43
+      security: *ref_45
       summary: Like a moment
-      tags: *ref_42
+      tags: *ref_44
       requestBody:
         required: false
         content:
@@ -4241,12 +4350,12 @@ paths:
           description: ''
           content:
             application/json:
-              schema: *ref_40
+              schema: *ref_42
         '401': *ref_11
         '429': *ref_1
-      security: *ref_43
+      security: *ref_45
       summary: Take back your like
-      tags: *ref_42
+      tags: *ref_44
   /v1/moments/{id}/tags/{tag}:
     put:
       description: >-
@@ -4276,12 +4385,12 @@ paths:
                 properties:
                   tags:
                     type: array
-                    items: &ref_44
+                    items: &ref_46
                       type: object
                       properties:
-                        tag: *ref_27
-                        count: *ref_23
-                        mine: *ref_41
+                        tag: *ref_29
+                        count: *ref_25
+                        mine: *ref_43
                       required:
                         - tag
                         - count
@@ -4290,9 +4399,9 @@ paths:
                   - tags
         '401': *ref_11
         '429': *ref_1
-      security: *ref_43
+      security: *ref_45
       summary: Tag a moment
-      tags: *ref_42
+      tags: *ref_44
     delete:
       operationId: untag
       parameters:
@@ -4318,14 +4427,14 @@ paths:
                 properties:
                   tags:
                     type: array
-                    items: *ref_44
+                    items: *ref_46
                 required:
                   - tags
         '401': *ref_11
         '429': *ref_1
-      security: *ref_43
+      security: *ref_45
       summary: Take your tag off a moment
-      tags: *ref_42
+      tags: *ref_44
   /v1/moments/{id}/flag:
     post:
       description: >-
@@ -4346,7 +4455,7 @@ paths:
               schema:
                 type: object
                 properties:
-                  flagged: *ref_41
+                  flagged: *ref_43
                 required:
                   - flagged
         '400':
@@ -4363,9 +4472,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiError'
         '429': *ref_1
-      security: *ref_43
+      security: *ref_45
       summary: Report a moment to the moderators
-      tags: *ref_42
+      tags: *ref_44
       requestBody:
         required: true
         content:
@@ -4421,7 +4530,7 @@ paths:
                 $ref: '#/components/schemas/ApiError'
         '429': *ref_1
       summary: Link preview for a web app page
-      tags: &ref_45
+      tags: &ref_47
         - Link previews
   /v1/og/card.png:
     get:
@@ -4456,7 +4565,47 @@ paths:
                 $ref: '#/components/schemas/ApiError'
         '429': *ref_1
       summary: Share picture for a web app page (1200x630 PNG)
-      tags: *ref_45
+      tags: *ref_47
+  /v1/og/atc-card.png:
+    get:
+      operationId: card_get_og_atc_card_png
+      parameters:
+        - name: id
+          required: true
+          in: query
+          schema:
+            example: airport:KSFO:TWR:120500
+            type: string
+      responses:
+        '200':
+          description: 1200 × 630 share image
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
+        '400':
+          description: Invalid ATC catalog id.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Unknown ATC catalog entry.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '429': *ref_1
+        '503':
+          description: Social card capacity temporarily reached.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+      summary: Social preview PNG for a public ATC catalog entry (1200x630)
+      tags:
+        - Link previews
   /v1/acars/stats:
     get:
       description: >-
@@ -4502,7 +4651,7 @@ paths:
         - api-key: []
         - bearer: []
       summary: List active flights
-      tags: &ref_46
+      tags: &ref_48
         - Flights
   /v1/airframes/flights/{id}:
     get:
@@ -4529,7 +4678,7 @@ paths:
         - api-key: []
         - bearer: []
       summary: Get a flight by id
-      tags: *ref_46
+      tags: *ref_48
   /v1/airframes/flights/bbox/{xmin},{ymin},{xmax},{ymax}:
     get:
       description: >-
@@ -4580,7 +4729,7 @@ paths:
         - api-key: []
         - bearer: []
       summary: List flights within a bounding box
-      tags: *ref_46
+      tags: *ref_48
   /v1/airframes/flights/active/arrdep:
     get:
       description: >-
@@ -4599,7 +4748,7 @@ paths:
                   $ref: '#/components/schemas/Flight'
         '429': *ref_1
       summary: List active flights with arrival/departure data
-      tags: *ref_46
+      tags: *ref_48
   /v1/stats:
     get:
       description: >-
@@ -4677,12 +4826,12 @@ paths:
         '200':
           description: All VDL ground stations as a serialized JSON object.
         '429': *ref_1
-      security: &ref_47
+      security: &ref_49
         - {}
         - api-key: []
         - bearer: []
       summary: List all VDL ground stations
-      tags: &ref_48
+      tags: &ref_50
         - VDL
   /v1/vdl/stations/geojson:
     get:
@@ -4695,9 +4844,9 @@ paths:
         '200':
           description: A GeoJSON FeatureCollection of VDL ground stations (Point features).
         '429': *ref_1
-      security: *ref_47
+      security: *ref_49
       summary: List all VDL ground stations as GeoJSON
-      tags: *ref_48
+      tags: *ref_50
   /v1/vdl/coverage:
     get:
       description: >-
@@ -4718,9 +4867,9 @@ paths:
         '200':
           description: Ground stations with coverage.
         '429': *ref_1
-      security: *ref_47
+      security: *ref_49
       summary: VDL ground station coverage
-      tags: *ref_48
+      tags: *ref_50
   /v1/vdl/coverage/geojson:
     get:
       description: >-
@@ -4739,9 +4888,9 @@ paths:
         '200':
           description: A GeoJSON FeatureCollection.
         '429': *ref_1
-      security: *ref_47
+      security: *ref_49
       summary: VDL ground station coverage as GeoJSON
-      tags: *ref_48
+      tags: *ref_50
   /v1/vdl/stations/{id}:
     get:
       description: >-
@@ -4760,9 +4909,9 @@ paths:
         '200':
           description: The VDL ground station with the given ID.
         '429': *ref_1
-      security: *ref_47
+      security: *ref_49
       summary: Get a VDL ground station by ID
-      tags: *ref_48
+      tags: *ref_50
   /v1/ads/placement:
     get:
       description: >-
@@ -4803,7 +4952,7 @@ paths:
                   $ref: '#/components/schemas/AdPlacementDto'
         '429': *ref_1
       summary: Sponsored cards for the Airframes apps
-      tags: &ref_49
+      tags: &ref_51
         - Ads
   /v1/ads/events:
     post:
@@ -4827,7 +4976,7 @@ paths:
                 $ref: '#/components/schemas/AdEventsResultDto'
         '429': *ref_1
       summary: Count views and clicks of sponsored cards
-      tags: *ref_49
+      tags: *ref_51
   /v1/ads/pricing:
     get:
       description: >-
@@ -4844,7 +4993,7 @@ paths:
                 $ref: '#/components/schemas/AdPricingDto'
         '429': *ref_1
       summary: Advertising prices
-      tags: *ref_49
+      tags: *ref_51
   /v1/ads/assets/{id}:
     get:
       operationId: getAdAsset
@@ -4860,7 +5009,7 @@ paths:
           description: ''
         '429': *ref_1
       summary: A sponsored card image
-      tags: *ref_49
+      tags: *ref_51
   /v1/decode/coverage:
     get:
       operationId: getCoverage
@@ -4873,12 +5022,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/DecodeCoverageResponseDto'
         '429': *ref_1
-      security: &ref_50
+      security: &ref_52
         - {}
         - api-key: []
         - bearer: []
       summary: Overall decode coverage statistics
-      tags: &ref_51
+      tags: &ref_53
         - Decode
   /v1/decode/coverage/labels:
     get:
@@ -4892,9 +5041,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/DecodeLabelCoverageResponseDto'
         '429': *ref_1
-      security: *ref_50
+      security: *ref_52
       summary: Per-label decode coverage
-      tags: *ref_51
+      tags: *ref_53
   /v1/decode/positions/recent:
     get:
       operationId: getRecentPositions
@@ -4935,9 +5084,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/DecodePositionsResponseDto'
         '429': *ref_1
-      security: *ref_50
+      security: *ref_52
       summary: Recent decoded positions for map display
-      tags: *ref_51
+      tags: *ref_53
   /v1/leaderboard/v2/meta:
     get:
       description: >-
@@ -4959,7 +5108,7 @@ paths:
         - bearer: []
         - api-key: []
       summary: Get leaderboard metadata
-      tags: &ref_52
+      tags: &ref_54
         - Leaderboard
   /v1/leaderboard/v2/performance/{view}:
     get:
@@ -4987,7 +5136,7 @@ paths:
         - bearer: []
         - api-key: []
       summary: Get performance leaderboard
-      tags: *ref_52
+      tags: *ref_54
   /v1/leaderboard/v2/hall-of-fame/months:
     get:
       description: >-
@@ -5004,7 +5153,7 @@ paths:
         - bearer: []
         - api-key: []
       summary: List hall-of-fame months
-      tags: *ref_52
+      tags: *ref_54
   /v1/leaderboard/v2/hall-of-fame:
     get:
       description: >-
@@ -5031,7 +5180,7 @@ paths:
         - bearer: []
         - api-key: []
       summary: Get hall of fame
-      tags: *ref_52
+      tags: *ref_54
   /v1/leaderboard/v2/flounders:
     get:
       description: >-
@@ -5049,7 +5198,7 @@ paths:
         - bearer: []
         - api-key: []
       summary: Get current flounders
-      tags: *ref_52
+      tags: *ref_54
   /v1/leaderboard/v2/achievements/{userId}:
     get:
       description: >-
@@ -5074,7 +5223,7 @@ paths:
         - bearer: []
         - api-key: []
       summary: Get a user's achievements
-      tags: *ref_52
+      tags: *ref_54
   /v1/leaderboard/v2/{domain}/{view}/{category}/{timeframe}/me:
     get:
       description: >-
@@ -5114,11 +5263,11 @@ paths:
         '401':
           description: Not signed in.
         '429': *ref_1
-      security: &ref_53
+      security: &ref_55
         - api-key: []
         - bearer: []
       summary: Get the signed-in user's places on a leaderboard
-      tags: *ref_52
+      tags: *ref_54
   /v1/leaderboard/v2/{domain}/{view}/{category}/{timeframe}:
     get:
       description: >-
@@ -5176,7 +5325,7 @@ paths:
         - bearer: []
         - api-key: []
       summary: Get a leaderboard ranking
-      tags: *ref_52
+      tags: *ref_54
   /v1/leaderboard/v2/awards/trigger:
     post:
       description: >-
@@ -5205,9 +5354,9 @@ paths:
           description: month is missing or not in YYYY-MM format.
         '401': *ref_11
         '429': *ref_1
-      security: *ref_53
+      security: *ref_55
       summary: Trigger award processing for a month
-      tags: *ref_52
+      tags: *ref_54
   /v1/leaderboard/v2/awards/diagnose-flounders:
     get:
       description: >-
@@ -5227,9 +5376,9 @@ paths:
           description: Diagnostic object describing flounder award computation.
         '401': *ref_11
         '429': *ref_1
-      security: *ref_53
+      security: *ref_55
       summary: Diagnose flounder award computation
-      tags: *ref_52
+      tags: *ref_54
   /v1/leaderboard/v2/awards/materialize-daily-counts:
     post:
       description: >-
@@ -5249,9 +5398,9 @@ paths:
           description: Result of the materialization run.
         '401': *ref_11
         '429': *ref_1
-      security: *ref_53
+      security: *ref_55
       summary: Materialize daily counts for awards
-      tags: *ref_52
+      tags: *ref_54
   /v1/leaderboard/current:
     get:
       description: >-
@@ -5269,7 +5418,7 @@ paths:
         - bearer: []
         - api-key: []
       summary: Get current leaderboard (legacy)
-      tags: *ref_52
+      tags: *ref_54
   /v1/leaderboard/{date}:
     get:
       description: >-
@@ -5294,7 +5443,7 @@ paths:
         - bearer: []
         - api-key: []
       summary: Get leaderboard by date (legacy)
-      tags: *ref_52
+      tags: *ref_54
   /v1/stats/frequency-usage:
     get:
       description: >-
@@ -5366,12 +5515,12 @@ paths:
         '200':
           description: Summary of military activity.
         '429': *ref_1
-      security: &ref_54
+      security: &ref_56
         - {}
         - api-key: []
         - bearer: []
       summary: Military activity summary
-      tags: &ref_55
+      tags: &ref_57
         - Military
   /v1/military/missions:
     get:
@@ -5462,9 +5611,9 @@ paths:
         '400':
           description: Invalid filter value.
         '429': *ref_1
-      security: *ref_54
+      security: *ref_56
       summary: Search military mission messages
-      tags: *ref_55
+      tags: *ref_57
   /v1/military/active:
     get:
       description: >-
@@ -5483,9 +5632,9 @@ paths:
         '200':
           description: ''
         '429': *ref_1
-      security: *ref_54
+      security: *ref_56
       summary: Military aircraft in flight
-      tags: *ref_55
+      tags: *ref_57
   /v1/military/orbits:
     get:
       description: >-
@@ -5509,9 +5658,9 @@ paths:
         '200':
           description: '{ hours, generatedAt, orbits }'
         '429': *ref_1
-      security: *ref_54
+      security: *ref_56
       summary: Military aircraft flying orbits
-      tags: *ref_55
+      tags: *ref_57
   /v1/military/flows:
     get:
       description: >-
@@ -5533,9 +5682,9 @@ paths:
         '200':
           description: '{ days, baselineDays, generatedAt, airports, routes, surges }'
         '429': *ref_1
-      security: *ref_54
+      security: *ref_56
       summary: Military airlift flows and surges
-      tags: *ref_55
+      tags: *ref_57
   /v1/military/airports/{icao}:
     get:
       description: >-
@@ -5562,9 +5711,9 @@ paths:
         '200':
           description: Base activity.
         '429': *ref_1
-      security: *ref_54
+      security: *ref_56
       summary: Military activity at one airfield
-      tags: *ref_55
+      tags: *ref_57
   /v1/military/forces:
     get:
       description: >-
@@ -5584,9 +5733,9 @@ paths:
         '200':
           description: '{ generatedAt, days, inFlight, missions, fleet }'
         '429': *ref_1
-      security: *ref_54
+      security: *ref_56
       summary: Military activity by country and operator
-      tags: *ref_55
+      tags: *ref_57
   /v1/military/naval:
     get:
       description: >-
@@ -5607,9 +5756,9 @@ paths:
         '200':
           description: '{ generatedAt, hours, vessels, byFlag }'
         '429': *ref_1
-      security: *ref_54
+      security: *ref_56
       summary: Naval vessels heard on AIS
-      tags: *ref_55
+      tags: *ref_57
   /v1/military/space:
     get:
       description: >-
@@ -5624,9 +5773,9 @@ paths:
         '200':
           description: '{ generatedAt, satellites, launches }'
         '429': *ref_1
-      security: *ref_54
+      security: *ref_56
       summary: Military space activity
-      tags: *ref_55
+      tags: *ref_57
   /v1/military/aircraft/{icao}:
     get:
       description: >-
@@ -5650,9 +5799,259 @@ paths:
         '200':
           description: ''
         '429': *ref_1
-      security: *ref_54
+      security: *ref_56
       summary: Military aircraft details
-      tags: *ref_55
+      tags: *ref_57
+  /v1/military/history:
+    get:
+      description: >-
+        Metered API key with flights:read and Feeder Pro or higher. Top 60 airfields in a rolling
+        90-day UTC calendar, clipped to your plan. No personal watchlist data. Each daily count
+        represents first reports grouped by code, mission date and route. Compare only available
+        days. Restricted and unavailable days use zero placeholders. Network reporting does not
+        imply local reception or actual flights.
+      operationId: readMilitaryHistory
+      parameters:
+        - name: through
+          required: false
+          in: query
+          schema:
+            type: string
+            format: date
+          description: Last included UTC day. Defaults to yesterday.
+      responses:
+        '200':
+          description: Historical counts and archive availability.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  generatedAt:
+                    type: string
+                    format: date-time
+                  startDay: &ref_58
+                    type: string
+                    format: date
+                  through: *ref_58
+                  earliestDay: *ref_58
+                  latestDay: *ref_58
+                  coverage:
+                    type: array
+                    items:
+                      type: string
+                      enum:
+                        - available
+                        - partial
+                        - unavailable
+                        - restricted
+                  airports:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        icao:
+                          type: string
+                        name: &ref_59
+                          type: string
+                          nullable: true
+                        countryCode: *ref_59
+                        daily:
+                          type: array
+                          items:
+                            type: integer
+                            minimum: 0
+                      required:
+                        - icao
+                        - name
+                        - countryCode
+                        - daily
+                required:
+                  - generatedAt
+                  - startDay
+                  - through
+                  - earliestDay
+                  - latestDay
+                  - coverage
+                  - airports
+        '400': &ref_65
+          description: Invalid UTC date, duration or airfield.
+        '401': &ref_66
+          description: Provide an Airframes API key.
+        '403': &ref_67
+          description: Requires flights:read and Feeder Pro, Pro or higher, within the plan history window.
+        '429': &ref_68
+          description: API key allowance exceeded.
+      security: &ref_69
+        - bearer: []
+        - api-key: []
+      summary: Daily military report history by airfield
+      tags: &ref_70
+        - Military
+  /v1/military/evidence:
+    get:
+      description: >-
+        Metered API key with flights:read and Feeder Pro or higher. Uses the current archive,
+        grouped by first receipt of each code, mission date and route across the window and up to
+        four prior periods. Historical results can change with backfills. Returns up to 60 groups
+        with eight message references each. Expected counts require at least two complete earlier
+        periods. The tests remove the busiest day, retain common station and datalink pairs, or omit
+        the largest contributing station. These are sensitivity tests, not flight confirmation.
+      operationId: readMilitaryEvidence
+      parameters:
+        - name: days
+          required: false
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 30
+            default: 7
+        - name: end
+          required: false
+          in: query
+          schema:
+            type: string
+            format: date-time
+          description: Exclusive UTC receipt cutoff in ISO format ending in Z. Defaults to now.
+        - name: icao
+          required: true
+          in: query
+          description: Four-character airfield code.
+          schema:
+            example: X001
+      responses:
+        '200':
+          description: Report groups, sensitivity tests and message citations.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  icao: &ref_63
+                    type: string
+                  generatedAt: &ref_60
+                    type: string
+                    format: date-time
+                  start: *ref_60
+                  end: *ref_60
+                  days: &ref_61
+                    type: integer
+                    minimum: 0
+                  premium: &ref_62
+                    type: boolean
+                  coverage:
+                    type: object
+                    properties:
+                      observedDays: *ref_61
+                      baselineDays: *ref_61
+                      expectedBaselineDays: *ref_61
+                      complete: *ref_62
+                    required:
+                      - observedDays
+                      - baselineDays
+                      - expectedBaselineDays
+                      - complete
+                  reports: *ref_61
+                  stations: *ref_61
+                  sources:
+                    type: array
+                    items: *ref_63
+                  truncated: *ref_62
+                  tests:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        key:
+                          type: string
+                          enum:
+                            - all
+                            - withoutPeak
+                            - consistent
+                            - withoutTop
+                        legs: *ref_61
+                        expected:
+                          type: number
+                          nullable: true
+                        removed: *ref_61
+                        reason: &ref_64
+                          type: string
+                          nullable: true
+                        peakStart:
+                          type: string
+                          format: date-time
+                          nullable: true
+                      required:
+                        - key
+                        - legs
+                        - expected
+                        - removed
+                        - reason
+                        - peakStart
+                  timeline:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        missionCode: *ref_63
+                        missionDate:
+                          type: string
+                          format: date
+                          nullable: true
+                        departure: *ref_64
+                        arrival: *ref_64
+                        firstAt: *ref_60
+                        lastAt: *ref_60
+                        reports: *ref_61
+                        airframes: *ref_61
+                        flights: *ref_61
+                        messages:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              id: *ref_63
+                              at: *ref_60
+                              kind: *ref_63
+                            required:
+                              - id
+                              - at
+                              - kind
+                      required:
+                        - missionCode
+                        - missionDate
+                        - departure
+                        - arrival
+                        - firstAt
+                        - lastAt
+                        - reports
+                        - airframes
+                        - flights
+                        - messages
+                required:
+                  - icao
+                  - generatedAt
+                  - start
+                  - end
+                  - days
+                  - premium
+                  - coverage
+                  - reports
+                  - stations
+                  - sources
+                  - truncated
+                  - tests
+                  - timeline
+        '400': *ref_65
+        '401': *ref_66
+        '403': *ref_67
+        '422':
+          description: More than 25,000 reports. Choose a shorter interval.
+        '429': *ref_68
+      security: *ref_69
+      summary: Reconstruct the evidence behind military report counts
+      tags: *ref_70
   /v1/loadsheets:
     get:
       description: >-
@@ -5751,12 +6150,12 @@ paths:
         '400':
           description: Invalid filter value.
         '429': *ref_1
-      security: &ref_56
+      security: &ref_71
         - {}
         - api-key: []
         - bearer: []
       summary: Search loadsheets
-      tags: &ref_57
+      tags: &ref_72
         - Loadsheets
   /v1/loadsheets/{id}:
     get:
@@ -5779,9 +6178,9 @@ paths:
         '404':
           description: No such loadsheet.
         '429': *ref_1
-      security: *ref_56
+      security: *ref_71
       summary: Get a loadsheet
-      tags: *ref_57
+      tags: *ref_72
   /v1/atis/latest:
     get:
       description: >-
@@ -5818,12 +6217,12 @@ paths:
         '400':
           description: Invalid filter value.
         '429': *ref_1
-      security: &ref_58
+      security: &ref_73
         - {}
         - api-key: []
         - bearer: []
       summary: Latest D-ATIS by airport
-      tags: &ref_59
+      tags: &ref_74
         - D-ATIS
   /v1/atis:
     get:
@@ -5877,9 +6276,9 @@ paths:
         '400':
           description: Invalid filter value.
         '429': *ref_1
-      security: *ref_58
+      security: *ref_73
       summary: D-ATIS history
-      tags: *ref_59
+      tags: *ref_74
   /v1/atis/{id}:
     get:
       operationId: getOne
@@ -5900,9 +6299,9 @@ paths:
         '404':
           description: No such report.
         '429': *ref_1
-      security: *ref_58
+      security: *ref_73
       summary: Get a D-ATIS report
-      tags: *ref_59
+      tags: *ref_74
   /v1/clearances:
     get:
       description: >-
@@ -5993,12 +6392,12 @@ paths:
         '400':
           description: Invalid filter value.
         '429': *ref_1
-      security: &ref_60
+      security: &ref_75
         - {}
         - api-key: []
         - bearer: []
       summary: Search ATC clearances
-      tags: &ref_61
+      tags: &ref_76
         - Clearances
   /v1/clearances/{id}:
     get:
@@ -6020,9 +6419,9 @@ paths:
         '404':
           description: No such clearance.
         '429': *ref_1
-      security: *ref_60
+      security: *ref_75
       summary: Get an ATC clearance
-      tags: *ref_61
+      tags: *ref_76
   /v1/weather-observations:
     get:
       description: >-
@@ -6249,12 +6648,12 @@ paths:
         '400':
           description: Invalid filter value.
         '429': *ref_1
-      security: &ref_62
+      security: &ref_77
         - {}
         - api-key: []
         - bearer: []
       summary: Browse route plans
-      tags: &ref_63
+      tags: &ref_78
         - Route plans
   /v1/route-plans/{id}:
     get:
@@ -6277,9 +6676,9 @@ paths:
         '404':
           description: No such route plan.
         '429': *ref_1
-      security: *ref_62
+      security: *ref_77
       summary: Get a route plan
-      tags: *ref_63
+      tags: *ref_78
   /v1/flights/{id}/route-plans:
     get:
       description: >-
@@ -6428,12 +6827,12 @@ paths:
         '400':
           description: Invalid filter value.
         '429': *ref_1
-      security: &ref_64
+      security: &ref_79
         - {}
         - api-key: []
         - bearer: []
       summary: Search aircraft faults
-      tags: &ref_65
+      tags: &ref_80
         - Faults
   /v1/faults/summary:
     get:
@@ -6531,9 +6930,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/FaultSummaryDto'
         '429': *ref_1
-      security: *ref_64
+      security: *ref_79
       summary: Count aircraft faults
-      tags: *ref_65
+      tags: *ref_80
   /v1/faults/{id}:
     get:
       description: >-
@@ -6557,9 +6956,9 @@ paths:
         '404':
           description: No such fault.
         '429': *ref_1
-      security: *ref_64
+      security: *ref_79
       summary: Get a fault
-      tags: *ref_65
+      tags: *ref_80
   /v1/flights/{id}/faults:
     get:
       description: >-
@@ -6819,7 +7218,7 @@ paths:
         - bearer: []
         - api-key: []
       summary: Search ATC facilities
-      tags: &ref_66
+      tags: &ref_81
         - ATC
   /v1/atc/channel-metadata:
     get:
@@ -6848,7 +7247,7 @@ paths:
         - bearer: []
         - api-key: []
       summary: Get active ATC frequencies and their facilities in one batch
-      tags: *ref_66
+      tags: *ref_81
   /v1/atc/facilities/{id}:
     get:
       description: >-
@@ -6886,7 +7285,7 @@ paths:
         - bearer: []
         - api-key: []
       summary: Get an ATC facility with its frequencies
-      tags: *ref_66
+      tags: *ref_81
   /v1/atc/frequencies:
     get:
       description: >-
@@ -6999,7 +7398,7 @@ paths:
         - bearer: []
         - api-key: []
       summary: Search ATC frequencies
-      tags: *ref_66
+      tags: *ref_81
   /v1/atc/frequencies/match:
     get:
       description: >-
@@ -7064,7 +7463,7 @@ paths:
         - bearer: []
         - api-key: []
       summary: Match a tuned frequency and location to ATC frequencies
-      tags: *ref_66
+      tags: *ref_81
   /v1/atc/frequency-reports:
     post:
       description: >-
@@ -7145,13 +7544,13 @@ paths:
         '429':
           description: Too many reports.
       security:
-        - &ref_67
+        - &ref_82
           api-key: []
-        - &ref_68
+        - &ref_83
           bearer: []
         - {}
       summary: Report a frequency missing from the directory
-      tags: *ref_66
+      tags: *ref_81
   /v1/atc/interest:
     post:
       description: >-
@@ -7192,11 +7591,11 @@ paths:
         '429':
           description: Too many requests.
       security:
-        - *ref_67
-        - *ref_68
+        - *ref_82
+        - *ref_83
         - {}
       summary: Count interest in an ATC facility
-      tags: *ref_66
+      tags: *ref_81
   /v1/atc/frequencies/{id}:
     get:
       description: One frequency by key, including retired ones. Cached for 10 minutes.
@@ -7224,7 +7623,7 @@ paths:
         - bearer: []
         - api-key: []
       summary: Get an ATC frequency
-      tags: *ref_66
+      tags: *ref_81
   /v1/atc/meta:
     get:
       description: >-
@@ -7245,7 +7644,7 @@ paths:
         - bearer: []
         - api-key: []
       summary: ATC dataset version and counts
-      tags: *ref_66
+      tags: *ref_81
   /v1/atc/transcripts:
     post:
       description: >-
@@ -7317,11 +7716,11 @@ paths:
         '401':
           description: Not signed in.
         '429': *ref_1
-      security: &ref_69
-        - *ref_67
-        - *ref_68
+      security: &ref_84
+        - *ref_82
+        - *ref_83
       summary: Send transcripts of ATC calls
-      tags: *ref_66
+      tags: *ref_81
     get:
       description: >-
         Calls heard on ATC frequencies that named any of the callsigns and/or were heard on any of
@@ -7369,9 +7768,9 @@ paths:
         '403':
           description: The plan does not include flight follow.
         '429': *ref_1
-      security: *ref_69
+      security: *ref_84
       summary: ATC transcripts of a flight or of frequencies
-      tags: *ref_66
+      tags: *ref_81
   /v1/atc/transmissions:
     get:
       description: >-
@@ -7410,7 +7809,7 @@ paths:
         - bearer: []
         - api-key: []
       summary: Stored ATC calls of frequencies
-      tags: &ref_70
+      tags: &ref_85
         - ATC
   /v1/atc/transmissions/liked:
     get:
@@ -7438,11 +7837,11 @@ paths:
         '401':
           description: Not signed in.
         '429': *ref_1
-      security: &ref_71
+      security: &ref_86
         - api-key: []
         - bearer: []
       summary: ATC calls you liked
-      tags: *ref_70
+      tags: *ref_85
   /v1/atc/transmissions/highlights:
     get:
       description: >-
@@ -7528,7 +7927,7 @@ paths:
         - bearer: []
         - api-key: []
       summary: 'Highlights: the most interesting recent ATC calls'
-      tags: *ref_70
+      tags: *ref_85
   /v1/atc/transmissions/{id}:
     get:
       description: >-
@@ -7556,7 +7955,7 @@ paths:
         - bearer: []
         - api-key: []
       summary: One stored ATC call
-      tags: *ref_70
+      tags: *ref_85
   /v1/atc/transmissions/{id}/like:
     post:
       description: >-
@@ -7595,9 +7994,9 @@ paths:
         '404':
           description: No such stored call.
         '429': *ref_1
-      security: *ref_71
+      security: *ref_86
       summary: Like an ATC call
-      tags: *ref_70
+      tags: *ref_85
     delete:
       description: Signed in. Audio already kept stays kept.
       operationId: unlike_delete_atc_transmissions_id_like
@@ -7614,9 +8013,9 @@ paths:
         '401':
           description: Not signed in.
         '429': *ref_1
-      security: *ref_71
+      security: *ref_86
       summary: Remove your like from an ATC call
-      tags: *ref_70
+      tags: *ref_85
   /v1/atc/listen-token:
     post:
       description: >-
@@ -7647,7 +8046,7 @@ paths:
         - {}
         - bearer: []
       summary: Get a token for live ATC audio
-      tags: &ref_72
+      tags: &ref_87
         - ATC
   /v1/atc/feeds:
     get:
@@ -7670,7 +8069,7 @@ paths:
           description: '{ data: Feed[] }'
         '429': *ref_1
       summary: Audio feeds of a frequency
-      tags: *ref_72
+      tags: *ref_87
   /v1/patches/catalog:
     get:
       operationId: catalog
@@ -7680,7 +8079,7 @@ paths:
           description: '{ generatedAt, patches: PatchDef[] }'
         '429': *ref_1
       summary: Every patch a station or user can earn, with tiers and rarity
-      tags: &ref_73
+      tags: &ref_88
         - Patches
   /v1/patches/art/{file}:
     get:
@@ -7737,7 +8136,7 @@ paths:
           description: ''
         '429': *ref_1
       summary: Patch art as SVG, or as PNG (text-free art, for email)
-      tags: *ref_73
+      tags: *ref_88
   /v1/patches/stations:
     get:
       operationId: stations
@@ -7757,7 +8156,7 @@ paths:
           description: '{ generatedAt, stations: [{ stationId, ident, families, top, pioneer }] }'
         '429': *ref_1
       summary: Stations with patches, for maps (best patch and Pioneer per station)
-      tags: *ref_73
+      tags: *ref_88
   /v1/stations/ident/{ident}/patches:
     get:
       operationId: station
@@ -7772,7 +8171,7 @@ paths:
           description: '{ station, pinned, patches, count, progress? }'
         '429': *ref_1
       summary: A station's patches (owner also gets progress)
-      tags: *ref_73
+      tags: *ref_88
   /v1/stations/ident/{ident}/patches.svg:
     get:
       operationId: strip
@@ -7787,7 +8186,7 @@ paths:
           description: ''
         '429': *ref_1
       summary: Embeddable strip of up to 5 of a station's patches (pinned first)
-      tags: *ref_73
+      tags: *ref_88
 info:
   title: Airframes API
   description: >-
@@ -8667,7 +9066,7 @@ components:
           $ref: '#/components/schemas/PaintAssignment'
         paintRuns:
           type: array
-          items: &ref_74
+          items: &ref_89
             type: object
             properties:
               index:
@@ -9246,7 +9645,7 @@ components:
           description: Reviewed paint label at the current position only. Never apply to earlier points.
         paintRuns:
           type: array
-          items: *ref_74
+          items: *ref_89
           description: >-
             Changes by zero-based trail index. Start without paint and clear on null. Missing runs
             mean unknown history. Omitted beyond 2048 samples or 64 changes.
@@ -9760,7 +10159,7 @@ components:
           example: SFO
         kind:
           type: string
-          enum: &ref_75
+          enum: &ref_90
             - fix
             - navaid
             - ils
@@ -9796,7 +10195,7 @@ components:
           example: CA
           nullable: true
         sources:
-          example: &ref_76
+          example: &ref_91
             - faa-nasr
           description: faa-nasr, ourairports or airframes (learned).
           type: array
@@ -9818,7 +10217,7 @@ components:
           example: 17
           description: Magnetic variation, east positive.
         charts:
-          example: &ref_77
+          example: &ref_92
             - ENROUTE HIGH
             - IAP
           description: Charts that show a fix (NASR).
@@ -9923,7 +10322,7 @@ components:
           example: SFO
         kind:
           type: string
-          enum: *ref_75
+          enum: *ref_90
         type:
           type: string
           example: vordme
@@ -9956,7 +10355,7 @@ components:
           example: CA
           nullable: true
         sources:
-          example: *ref_76
+          example: *ref_91
           description: faa-nasr, ourairports or airframes (learned).
           type: array
           items:
@@ -9977,7 +10376,7 @@ components:
           example: 17
           description: Magnetic variation, east positive.
         charts:
-          example: *ref_77
+          example: *ref_92
           description: Charts that show a fix (NASR).
           type: array
           items:
@@ -10505,7 +10904,7 @@ components:
             Query tree: a group `{ group: all|any|none|not_all, children: [...] }` whose leaves are
             `{ field, op, value?, negate? }`. See GET /messages/search/fields for fields and
             operators.
-          example: &ref_78
+          example: &ref_93
             group: all
             children:
               - field: military
@@ -10534,7 +10933,7 @@ components:
           description: Upper bound of archive time (ISO-8601). Default now.
         timeframe:
           type: string
-          enum: &ref_79
+          enum: &ref_94
             - last-hour
             - last-6-hours
             - last-12-hours
@@ -10560,7 +10959,7 @@ components:
             Query tree: a group `{ group: all|any|none|not_all, children: [...] }` whose leaves are
             `{ field, op, value?, negate? }`. See GET /messages/search/fields for fields and
             operators.
-          example: *ref_78
+          example: *ref_93
         q:
           type: string
           description: The query as text, used when `query` is absent.
@@ -10573,7 +10972,7 @@ components:
           description: Upper bound of archive time (ISO-8601). Default now.
         timeframe:
           type: string
-          enum: *ref_79
+          enum: *ref_94
           description: Window when `since` is absent. Default last-day.
     SondeSite:
       type: object
@@ -11766,7 +12165,7 @@ components:
       properties:
         slot:
           type: string
-          enum: &ref_80
+          enum: &ref_95
             - flights-list
             - flight-page
             - messages
@@ -11819,7 +12218,7 @@ components:
       properties:
         id:
           type: string
-          enum: *ref_80
+          enum: *ref_95
         name:
           type: string
         description:
@@ -12502,14 +12901,14 @@ components:
           description: >-
             loadsheet (the weight and balance sheet), acceptance (the crew accepting one) or request
             (the crew asking for one).
-          enum: &ref_81
+          enum: &ref_96
             - loadsheet
             - acceptance
             - request
           example: loadsheet
         status:
           type: string
-          enum: &ref_82
+          enum: &ref_97
             - final
             - prelim
           example: final
@@ -12558,7 +12957,7 @@ components:
           nullable: true
         weightUnit:
           type: string
-          enum: &ref_83
+          enum: &ref_98
             - KG
             - LB
           nullable: true
@@ -12602,7 +13001,7 @@ components:
         limiting:
           type: string
           description: The maximum that limits the load.
-          enum: &ref_84
+          enum: &ref_99
             - ZFW
             - TOW
             - LAW
@@ -12734,11 +13133,11 @@ components:
           description: >-
             loadsheet (the weight and balance sheet), acceptance (the crew accepting one) or request
             (the crew asking for one).
-          enum: *ref_81
+          enum: *ref_96
           example: loadsheet
         status:
           type: string
-          enum: *ref_82
+          enum: *ref_97
           example: final
           nullable: true
         edition:
@@ -12785,7 +13184,7 @@ components:
           nullable: true
         weightUnit:
           type: string
-          enum: *ref_83
+          enum: *ref_98
           nullable: true
         zfw:
           type: number
@@ -12827,7 +13226,7 @@ components:
         limiting:
           type: string
           description: The maximum that limits the load.
-          enum: *ref_84
+          enum: *ref_99
           nullable: true
         underload:
           type: number
@@ -13522,7 +13921,7 @@ components:
             fms (H1 FMS flight plans), pdc (departure clearances), oceanic (oceanic clearances and
             requests), cpdlc (CPDLC route clearances and requests), adsc (ADS-C predicted route),
             cm_logon (CM/AFN logons), dispatch.
-          enum: &ref_85
+          enum: &ref_100
             - fms
             - pdc
             - oceanic
@@ -13533,7 +13932,7 @@ components:
           example: fms
         kind:
           type: string
-          enum: &ref_86
+          enum: &ref_101
             - filed
             - active
             - requested
@@ -13543,14 +13942,14 @@ components:
           example: active
         transport:
           type: string
-          enum: &ref_87
+          enum: &ref_102
             - acars
             - fans
             - atn
           nullable: true
         direction:
           type: string
-          enum: &ref_88
+          enum: &ref_103
             - uplink
             - downlink
           nullable: true
@@ -13609,19 +14008,19 @@ components:
         cruise_level:
           type: object
           description: 'Cruise level: {fl}, {ft} or {m}.'
-          example: &ref_89
+          example: &ref_104
             fl: 370
           nullable: true
         speed:
           type: object
           description: 'Speed: {mach} or {kt}.'
-          example: &ref_90
+          example: &ref_105
             mach: 0.84
           nullable: true
         entry:
           type: object
           description: Oceanic entry point and time.
-          example: &ref_91
+          example: &ref_106
             fix: DOGAL
             time: '2026-11-30T17:03:00Z'
           nullable: true
@@ -13741,19 +14140,19 @@ components:
             fms (H1 FMS flight plans), pdc (departure clearances), oceanic (oceanic clearances and
             requests), cpdlc (CPDLC route clearances and requests), adsc (ADS-C predicted route),
             cm_logon (CM/AFN logons), dispatch.
-          enum: *ref_85
+          enum: *ref_100
           example: fms
         kind:
           type: string
-          enum: *ref_86
+          enum: *ref_101
           example: active
         transport:
           type: string
-          enum: *ref_87
+          enum: *ref_102
           nullable: true
         direction:
           type: string
-          enum: *ref_88
+          enum: *ref_103
           nullable: true
         facility:
           type: string
@@ -13810,17 +14209,17 @@ components:
         cruise_level:
           type: object
           description: 'Cruise level: {fl}, {ft} or {m}.'
-          example: *ref_89
+          example: *ref_104
           nullable: true
         speed:
           type: object
           description: 'Speed: {mach} or {kt}.'
-          example: *ref_90
+          example: *ref_105
           nullable: true
         entry:
           type: object
           description: Oceanic entry point and time.
-          example: *ref_91
+          example: *ref_106
           nullable: true
         route_text:
           type: string
@@ -13918,7 +14317,7 @@ components:
           nullable: true
           description: First message that carried the fault.
         message_ids:
-          example: &ref_92
+          example: &ref_107
             - 5551234567
             - 5551299999
           description: >-
@@ -13954,7 +14353,7 @@ components:
           nullable: true
         source:
           type: string
-          enum: &ref_93
+          enum: &ref_108
             - airbus_cfds
             - airbus_pfr
             - boeing_plf
@@ -13964,7 +14363,7 @@ components:
           example: airbus_cfds
         report:
           type: string
-          enum: &ref_94
+          enum: &ref_109
             - live
             - post_flight
           example: live
@@ -13973,7 +14372,7 @@ components:
             the only copy of faults that happened out of radio coverage).
         kind:
           type: string
-          enum: &ref_95
+          enum: &ref_110
             - warning
             - failure
             - fault
@@ -14004,7 +14403,7 @@ components:
           type: string
           example: NAV ADR 2 FAULT
         reported_by:
-          example: &ref_96
+          example: &ref_111
             - ADIRU2
           type: array
           items:
@@ -14199,7 +14598,7 @@ components:
           nullable: true
           description: First message that carried the fault.
         message_ids:
-          example: *ref_92
+          example: *ref_107
           description: >-
             Every message that carried the fault, oldest first (at most 50): the live warning,
             copies from other ground stations and the post-flight report. Open them at
@@ -14233,18 +14632,18 @@ components:
           nullable: true
         source:
           type: string
-          enum: *ref_93
+          enum: *ref_108
           example: airbus_cfds
         report:
           type: string
-          enum: *ref_94
+          enum: *ref_109
           example: live
           description: >-
             live: sent when it happened. post_flight: listed in the report sent after landing (often
             the only copy of faults that happened out of radio coverage).
         kind:
           type: string
-          enum: *ref_95
+          enum: *ref_110
           example: warning
         code:
           type: string
@@ -14270,7 +14669,7 @@ components:
           type: string
           example: NAV ADR 2 FAULT
         reported_by:
-          example: *ref_96
+          example: *ref_111
           type: array
           items:
             type: string
@@ -14401,7 +14800,7 @@ components:
           example: airport:KSFO
         type:
           type: string
-          enum: &ref_97
+          enum: &ref_112
             - airport
             - artcc
             - tracon
@@ -14480,14 +14879,14 @@ components:
           allOf:
             - $ref: '#/components/schemas/AtcFacilityActivityDto'
         sources:
-          example: &ref_99
+          example: &ref_114
             - faa_nasr
           type: array
           items:
             type: string
         status:
           type: string
-          enum: &ref_100
+          enum: &ref_115
             - active
             - retired
           example: active
@@ -14548,7 +14947,7 @@ components:
           example: airport:KSFO
         type:
           type: string
-          enum: *ref_97
+          enum: *ref_112
           example: airport
         ident:
           type: string
@@ -14699,7 +15098,7 @@ components:
           example: AM
         service:
           type: string
-          enum: &ref_98
+          enum: &ref_113
             - TWR
             - APP
             - DEP
@@ -14726,7 +15125,7 @@ components:
             - CTAF
           items:
             type: string
-            enum: *ref_98
+            enum: *ref_113
         serviceRaw:
           description: Uses as published by the source (FAA FREQ_USE, OurAirports type).
           example:
@@ -14900,7 +15299,7 @@ components:
           example: airport:KSFO
         type:
           type: string
-          enum: *ref_97
+          enum: *ref_112
           example: airport
         ident:
           type: string
@@ -14971,13 +15370,13 @@ components:
           allOf:
             - $ref: '#/components/schemas/AtcFacilityActivityDto'
         sources:
-          example: *ref_99
+          example: *ref_114
           type: array
           items:
             type: string
         status:
           type: string
-          enum: *ref_100
+          enum: *ref_115
           example: active
         firstSeen:
           type: string
@@ -15184,39 +15583,39 @@ components:
           enum:
             - unknown
             - partial
-        ident: *ref_27
-        as_of: &ref_101
+        ident: *ref_29
+        as_of: &ref_116
           type: string
           format: date
-        revision: *ref_23
-        ourairports_id: *ref_23
+        revision: *ref_25
+        ourairports_id: *ref_25
         sites:
           type: array
           items:
             type: object
             properties:
-              id: *ref_27
-              ident: *ref_27
-              airport_id: *ref_23
-              operator_id: *ref_27
-              name: *ref_27
-              terminal: *ref_27
+              id: *ref_29
+              ident: *ref_29
+              airport_id: *ref_25
+              operator_id: *ref_29
+              name: *ref_29
+              terminal: *ref_29
               services:
                 type: array
-                items: *ref_27
+                items: *ref_29
               unavailable:
                 type: array
-                items: *ref_27
+                items: *ref_29
               source:
                 type: object
                 properties:
-                  publisher: *ref_27
-                  url: *ref_27
-                  section: *ref_27
-                  rights: *ref_27
-                  rights_url: *ref_27
-                  checked_on: *ref_101
-                  review_by: *ref_101
+                  publisher: *ref_29
+                  url: *ref_29
+                  section: *ref_29
+                  rights: *ref_29
+                  rights_url: *ref_29
+                  checked_on: *ref_116
+                  review_by: *ref_116
                 required:
                   - publisher
                   - url
@@ -15244,39 +15643,39 @@ components:
     HangarList:
       type: object
       properties:
-        total: *ref_23
+        total: *ref_25
         hangars:
           type: array
           items:
             type: object
             properties:
-              owner: &ref_102
+              owner: &ref_117
                 type: object
-                properties: &ref_104
-                  username: *ref_27
+                properties: &ref_119
+                  username: *ref_29
                   name:
                     type: string
                     nullable: true
-                required: &ref_105
+                required: &ref_120
                   - username
                   - name
-              title: *ref_27
-              tagline: *ref_27
-              scene: *ref_27
-              views: *ref_23
-              likes: *ref_23
-              updated_at: &ref_103
+              title: *ref_29
+              tagline: *ref_29
+              scene: *ref_29
+              views: *ref_25
+              likes: *ref_25
+              updated_at: &ref_118
                 type: string
                 format: date-time
                 nullable: true
-              item_count: *ref_23
-              custom_count: *ref_23
+              item_count: *ref_25
+              custom_count: *ref_25
               preview:
                 type: array
                 items:
                   type: object
                   properties:
-                    fictional: *ref_41
+                    fictional: *ref_43
                     name:
                       type: string
                       nullable: true
@@ -15314,13 +15713,13 @@ components:
     HangarDetail:
       type: object
       properties:
-        owner: *ref_102
-        title: *ref_27
-        tagline: *ref_27
-        scene: *ref_27
-        views: *ref_23
-        likes: *ref_23
-        updated_at: *ref_103
+        owner: *ref_117
+        title: *ref_29
+        tagline: *ref_29
+        scene: *ref_29
+        views: *ref_25
+        likes: *ref_25
+        updated_at: *ref_118
         visibility:
           type: string
           enum:
@@ -15330,14 +15729,14 @@ components:
         featured_item_id:
           type: integer
           nullable: true
-        liked: *ref_41
-        is_owner: *ref_41
+        liked: *ref_43
+        is_owner: *ref_43
         items:
           type: array
           items:
             type: object
             properties:
-              id: *ref_23
+              id: *ref_25
               kind:
                 type: string
                 enum:
@@ -15347,12 +15746,12 @@ components:
               note:
                 type: string
                 nullable: true
-              position: *ref_23
+              position: *ref_25
               livery:
                 type: object
                 additionalProperties: true
                 nullable: true
-              fictional: *ref_41
+              fictional: *ref_43
               airframe:
                 type: object
                 additionalProperties: true
@@ -15369,7 +15768,7 @@ components:
                 type: string
                 format: date-time
                 nullable: true
-              paint_blocked: *ref_41
+              paint_blocked: *ref_43
               appearance:
                 $ref: '#/components/schemas/PaintAssignment'
             required:
@@ -15395,34 +15794,34 @@ components:
         id:
           type: string
           pattern: ^[a-z2-9]{10}$
-        kind: &ref_106
+        kind: &ref_121
           type: string
           enum:
             - flight
             - message
             - event
             - atc_call
-        title: *ref_27
+        title: *ref_29
         note:
           type: string
           nullable: true
-        at: *ref_22
-        created_at: *ref_22
-        url: *ref_27
-        image_url: *ref_27
+        at: *ref_24
+        created_at: *ref_24
+        url: *ref_29
+        image_url: *ref_29
         created_by:
           type: object
-          properties: *ref_104
-          required: *ref_105
+          properties: *ref_119
+          required: *ref_120
           nullable: true
-        likes: *ref_23
+        likes: *ref_25
         liked:
           type: boolean
           nullable: true
-        views: *ref_23
+        views: *ref_25
         tags:
           type: array
-          items: *ref_44
+          items: *ref_46
         flight_link:
           type: string
           enum:
@@ -15471,8 +15870,8 @@ components:
             - message_id
             - event_id
             - transmission_id
-        status: *ref_27
-        under_review: *ref_41
+        status: *ref_29
+        under_review: *ref_43
       required:
         - id
         - kind
@@ -15501,33 +15900,33 @@ components:
         - $ref: '#/components/schemas/Moment'
         - type: object
           properties:
-            mine: *ref_41
-            flagged: *ref_41
+            mine: *ref_43
+            flagged: *ref_43
             status_reason:
               type: string
               nullable: true
             window:
               type: object
               properties:
-                from: *ref_22
-                to: *ref_22
+                from: *ref_24
+                to: *ref_24
               required:
                 - from
                 - to
             track:
               type: array
-              items: *ref_26
-            subject: *ref_26
+              items: *ref_28
+            subject: *ref_28
             messages:
               type: array
-              items: *ref_26
+              items: *ref_28
             events:
               type: array
-              items: *ref_26
+              items: *ref_28
             atc_calls:
               type: array
-              items: *ref_26
-            transcripts_available: *ref_41
+              items: *ref_28
+            transcripts_available: *ref_43
           required:
             - mine
             - flagged
@@ -15542,19 +15941,19 @@ components:
     MomentPreview:
       type: object
       properties:
-        id: *ref_27
-        kind: *ref_106
-        title: *ref_27
-        description: *ref_27
-        at: *ref_22
-        url: *ref_27
-        image_url: *ref_27
-        image_width: *ref_23
-        image_height: *ref_23
+        id: *ref_29
+        kind: *ref_121
+        title: *ref_29
+        description: *ref_29
+        at: *ref_24
+        url: *ref_29
+        image_url: *ref_29
+        image_width: *ref_25
+        image_height: *ref_25
         created_by:
           type: object
-          properties: *ref_104
-          required: *ref_105
+          properties: *ref_119
+          required: *ref_120
           nullable: true
       required:
         - id
@@ -15570,20 +15969,20 @@ components:
     PagePreview:
       type: object
       properties:
-        path: *ref_27
-        url: *ref_27
-        title: *ref_27
-        description: *ref_27
+        path: *ref_29
+        url: *ref_29
+        title: *ref_29
+        description: *ref_29
         type:
           type: string
           enum:
             - website
             - article
             - profile
-        image_url: *ref_27
-        image_width: *ref_23
-        image_height: *ref_23
-        image_alt: *ref_27
+        image_url: *ref_29
+        image_width: *ref_25
+        image_height: *ref_25
+        image_alt: *ref_29
       required:
         - path
         - url
@@ -15604,17 +16003,17 @@ components:
         next_before_id:
           type: integer
           nullable: true
-        took_ms: *ref_23
-        window: &ref_107
+        took_ms: *ref_25
+        window: &ref_122
           type: object
           properties:
-            since: *ref_22
-            until: *ref_22
+            since: *ref_24
+            until: *ref_24
           required:
             - since
             - until
-        query: *ref_26
-        q: *ref_27
+        query: *ref_28
+        q: *ref_29
       required:
         - messages
         - next_before_id
@@ -15625,26 +16024,26 @@ components:
     MessageSearchStats:
       type: object
       properties:
-        count: *ref_23
-        estimated: *ref_41
-        bucket_seconds: *ref_23
+        count: *ref_25
+        estimated: *ref_43
+        bucket_seconds: *ref_25
         buckets:
           type: array
           items:
             type: object
             properties:
-              t: *ref_22
-              total: *ref_23
+              t: *ref_24
+              total: *ref_25
               by_source:
                 type: object
-                additionalProperties: *ref_23
+                additionalProperties: *ref_25
             required:
               - t
               - total
               - by_source
-        window: *ref_107
-        took_ms: *ref_23
-        cached: *ref_41
+        window: *ref_122
+        took_ms: *ref_25
+        cached: *ref_43
       required:
         - count
         - estimated
@@ -15659,15 +16058,15 @@ components:
           type: string
           enum:
             - assigned
-        scheme: *ref_27
-        label: *ref_27
-        day: *ref_101
+        scheme: *ref_29
+        label: *ref_29
+        day: *ref_116
         artwork:
           type: string
           enum:
             - procedural
             - unavailable
-        design: *ref_26
+        design: *ref_28
       required:
         - state
         - scheme
