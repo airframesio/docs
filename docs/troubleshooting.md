@@ -48,7 +48,7 @@ Another program holds it (an old decoder, or the TV tuner driver). Stop the old 
 
 ### xng stops at startup after an update
 
-From xng 0.44.0, a station file whose Airframes feed targets could never deliver is refused when it loads. Run `xng station /etc/xng/station.toml` by hand: the message names the block. The usual causes are `targets` beside `host` or `port`, an empty `targets` list, or a `gateway://` target with `transport = "ports"`. See [what is checked](/docs/xng/feeding#several-destinations-per-mode).
+From xng 0.44.0, a station file whose Airframes feed targets could never deliver is refused when it loads. Run `xng station /etc/xng/station.toml` by hand (with Docker, read `docker logs xng`): the message names the block. The usual causes are `targets` beside `host` or `port`, an empty `targets` list, or a `gateway://` target with `transport = "ports"`. See [what is checked](/docs/xng/feeding#several-destinations-per-mode).
 
 ### Signals read slightly off frequency
 

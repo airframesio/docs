@@ -52,7 +52,7 @@ mode = "ais"
 
 `[outputs] feed-airframes = true` on its own (the older form) feeds **ACARS only**, with the station id as written. Use the `[outputs.airframes]` block to feed every mode.
 
-From xng 0.44.0, a station file whose Airframes feed could never deliver is refused at startup with a message that names the block: see [what is checked](/docs/xng/feeding#several-destinations-per-mode). If the service stops right after an update, run `xng station /etc/xng/station.toml` by hand and read the first error.
+From xng 0.44.0, a station file whose Airframes feed could never deliver is refused at startup with a message that names the block: see [what is checked](/docs/xng/feeding#several-destinations-per-mode). If the service stops right after an update, run `xng station /etc/xng/station.toml` by hand (with Docker, read `docker logs xng`) and read the first error.
 
 A failed session now causes a nonzero station exit status. If your service restarts repeatedly, check the first radio error. During a normal stop, xng drains queued samples from shared radios before exiting.
 
