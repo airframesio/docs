@@ -13,7 +13,7 @@ export default function ApiReference() {
     <Layout
       title="API Reference"
       description="Complete API documentation for the Airframes REST API">
-      <PageMetadata image={images.reference} />
+      <PageMetadata title="API Reference" image={images.reference} />
       <Head><script type="application/ld+json">{"{\"@context\": \"https://schema.org\", \"@type\": \"WebPage\", \"@id\": \"https://docs.airframes.io/api-reference#webpage\", \"name\": \"Airframes API Reference\", \"url\": \"https://docs.airframes.io/api-reference\", \"isPartOf\": {\"@type\": \"WebSite\", \"@id\": \"https://docs.airframes.io/#website\", \"name\": \"Airframes Docs\", \"url\": \"https://docs.airframes.io/\"}, \"publisher\": {\"@type\": \"Organization\", \"@id\": \"https://airframes.io/#organization\", \"name\": \"Airframes\", \"url\": \"https://airframes.io/\"}}"}</script></Head>
       <div style={{ padding: '20px' }}>
         <h1>Airframes API Reference</h1>

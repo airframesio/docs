@@ -37,7 +37,8 @@ function card(title, label, section) {
 function generate() {
   rmSync(output,{recursive:true,force:true});mkdirSync(output,{recursive:true});mkdirSync(dirname(manifestFile),{recursive:true});
   const images={home:card('Airframes documentation','Documentation','Explore the platform and start feeding'),reference:card('Airframes API Reference','API reference','REST API · operations and examples')};
-  for(const file of [...walk('docs',/\.mdx?$/),...walk('api',/\.mdx?$/)]) {
+  for(const sourcePath of [...walk('docs',/\.mdx?$/),...walk('api',/\.mdx?$/)]) {
+    const file=sourcePath.replaceAll('\\','/');
     const source=readFileSync(file,'utf8');
     const fm=source.match(/^---\r?\n([\s\S]*?)\r?\n---/);
     const data=fm?yaml.load(fm[1])||{}:{};
@@ -77,4 +78,5 @@ function verify() {
   }
   console.log('Verified '+used.size+' distinct documentation social cards');
 }
-process.argv.includes('--verify')?verify():generate();
+module.exports = {generate,verify};
+if (require.main === module) process.argv.includes('--verify')?verify():generate();

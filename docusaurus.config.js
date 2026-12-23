@@ -1,6 +1,10 @@
 // @ts-check
 // Note: type annotations allow type checking and IDEs autocompletion
 
+// A clean checkout also supports Docusaurus's direct CLI/deploy path.
+if (!require('node:fs').existsSync(require('node:path').join(__dirname,'src/discovery/generated.json'))) {
+  require('./scripts/discovery.cjs').generate();
+}
 const lightCodeTheme = require('prism-react-renderer').themes.github;
 const darkCodeTheme = require('prism-react-renderer').themes.dracula;
 
