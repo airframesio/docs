@@ -46,6 +46,14 @@ Check the station name, UUID and latest timestamp on [your station](/docs/feedin
 
 Another program holds it (an old decoder, or the TV tuner driver). Stop the old decoder, then blacklist the driver: `echo blacklist dvb_usb_rtl28xxu | sudo tee /etc/modprobe.d/blacklist-rtl.conf` and replug the dongle. If two dongles share a serial, give one a new serial with `rtl_eeprom -s 00000002`.
 
+### xng stops at startup after an update
+
+From xng 0.44.0, a station file whose Airframes feed targets could never deliver is refused when it loads. Run `xng station /etc/xng/station.toml` by hand (with Docker, read `docker logs xng`): the message names the block. The usual causes are `targets` beside `host` or `port`, an empty `targets` list, or a `gateway://` target with `transport = "ports"`. See [what is checked](/docs/xng/feeding#several-destinations-per-mode).
+
+### Signals read slightly off frequency
+
+A radio without a TCXO can be a few ppm off, which matters most at L-band. Add `ppm=` to the radio's `--sdr` string: on the native Airspy R2, Mini and HackRF, carriers that read 2 ppm high need `ppm=-2`. The native Airspy backend takes it from xng 0.44.0.
+
 ### Sessions don't fit the radio
 
 Sessions that share an SDR must fit in one capture. xng says so and stops. Move a mode to another radio, list fewer channels, or use a wider radio (an Airspy R2 holds ACARS and VDL2 together).

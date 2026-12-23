@@ -22,10 +22,11 @@ It is open source (MIT or Apache-2.0), written in Rust, and runs on Linux (x86-6
   <a className="af-card" href="/docs/xng/sonde-station"><strong>Radiosonde station</strong><span>Balloon history, landing prediction, Skew-T, SondeHub and APRS uploads.</span></a>
 </div>
 
-## Upgrading to 0.43.2
+## Upgrading to 0.44.0
 
-Run `xng --version` on the receiver, then check the [release files](https://github.com/airframesio/xng/releases/tag/v0.43.2). [Airwaves OS 1.0.79](https://github.com/airframesio/airwaves-os/releases/tag/v1.0.79) includes xng 0.43.2. Check **My apps** for the version running on your device.
+Run `xng --version` on the receiver, then check the [release files](https://github.com/airframesio/xng/releases/tag/v0.44.0). On [Airwaves OS](/docs/aros/setup#feed-airframes), update the xng app from **My apps**, which also shows the version running on your device.
 
+- **0.44.0** shows [another receiver's aircraft](/docs/xng/dashboard#aircraft-from-another-receiver) on the dashboard with `--beast-in`. It puts [airband voice on the shared capture](/docs/xng/station-file#several-modes-on-one-radio) beside ACARS and VDL2 and keeps sharing at 40 to 80 MS/s. The native Airspy R2 and Mini now take `ppm=`. The Docker images open the Airspy HF+ natively. `xng wifi`, `xng extern` and `xng ble-sniff` drive [every output](/docs/xng/dashboard#outputs), drone detections from captures [reach Airframes when you allow it](/docs/feeding/other-modes#drones), and an unreachable MQTT broker no longer holds up a stop. Station files with a [feed target that could never deliver](/docs/xng/feeding#several-destinations-per-mode) are now refused at startup, so run `xng station` by hand once after updating.
 - **0.43.2** preserves RS41 GPS or UTC time for [SondeHub](/docs/xng/sonde-station), improves DFM-17 identification, processes queued samples on a graceful stop and corrects Aero resynchronization.
 - **0.43.1** shares a front end across multiple Aero P-channels or multiple STD-C carriers. It also corrects Iridium broadcast and expiry times.
 - **0.43.0** adds [Iridium channel metadata](/docs/feeding/iridium#streams), improves ACARS and VDL2 recovery and reduces duplicate work on shared radios. Failed station sessions now return a nonzero exit status.
@@ -92,7 +93,7 @@ Some of the newer modes are validated only on synthetic signals so far. The [xng
 | Device | `--sdr` | Notes |
 |---|---|---|
 | RTL-SDR | `driver=rtlsdr` | The budget workhorse for VHF; with an L-band antenna and LNA, also Aero, STD-C and Iridium. Use `serial=` to pick one of several |
-| Airspy R2 / Mini | `driver=airspy` | Native backend. 10 MS/s (R2) holds ACARS and VDL2 together, or most of the Iridium band; the Mini runs 6 or 3 MS/s. `bias=1` powers an LNA |
+| Airspy R2 / Mini | `driver=airspy` | Native backend. 10 MS/s (R2) holds ACARS and VDL2 together, or most of the Iridium band; the Mini runs 6 or 3 MS/s. `bias=1` powers an LNA, `ppm=` corrects the tuning |
 | Airspy HF+ / Discovery | `driver=airspyhf` | Native backend, the classic HFDL receiver |
 | SDRplay RSP1, RSP1A, RSP1B, RSP2, RSPduo, RSPdx, RSPdx-R2 | `driver=sdrplay` | Through SoapySDR and SDRplay's API (see [Install](/docs/xng/install#sdrplay-radios)). Automatic gain, or `gain.IFGR=` and `gain.RFGR=`; `antenna=Antenna B` on the RSP2 and RSPdx, `set.rfnotch_ctrl=true` for the FM notch |
 | HackRF One, HackRF Pro | `driver=hackrf` | Through SoapySDR or a source build with `--features hackrf`. No automatic gain: xng sets the amplifier, LNA and VGA per mode (L-band 14/40/20 dB) unless you give `gain.AMP=`, `gain.LNA=`, `gain.VGA=`. Runs at 8 MS/s or more (10 for Iridium) |
@@ -102,9 +103,11 @@ Use `--gain` in dB where supported. Native Airspy Mini and R2 also accept `drive
 
 **External converters.** With a 125 MHz Ham It Up, use `driver=rtlsdr,offset=125M` and enter actual HF frequencies. Omit the offset when connecting directly to a V4’s built-in HF input.
 
+**Clock correction.** `ppm=` corrects a radio's clock error on SoapySDR radios, the HackRF and, from xng 0.44.0, the native Airspy R2 and Mini (between -200 and 200). On the native Airspy and HackRF backends it is the radio's error: when carriers read 2 ppm high, use `ppm=-2`. On the Airspy it corrects the tuning only, so a channel far from the center of a wide capture keeps a small error. The Airspy HF+ has no `ppm`; use `offset=` only for a converter.
+
 **Antenna power.** `bias=1` powers an LNA or active antenna over the coax on the Airspy, HackRF, SDRplay and RTL-SDR Blog radios, and `bandwidth=8M` sets a SoapySDR radio's analog filter.
 
-**Wide captures.** Airband voice takes captures of any width since xng 0.39.1: a 20, 40 or 80 MS/s radio watches dozens of channels at once (12 channels cost about a fifth of a core at 20 MS/s and two thirds at 80 MS/s on a modern x86 core).
+**Wide captures.** Airband voice takes captures of any width since xng 0.39.1: a 20, 40 or 80 MS/s radio watches dozens of channels at once (12 channels cost about a fifth of a core at 20 MS/s and two thirds at 80 MS/s on a modern x86 core). From xng 0.44.0, ACARS, VDL2 and airband sessions on one radio share the wideband work at these rates too: in a bench test of 14 ACARS, 6 VDL2 and 25 airband channels at 64 MS/s, that took about three quarters of a core where it took two and a half before.
 
 ## Easier ways to run it
 
