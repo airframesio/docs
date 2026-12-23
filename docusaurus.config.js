@@ -67,6 +67,8 @@ const config = {
   themeConfig:
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
+      image: require('./src/discovery/generated.json').home,
+      metadata: [{name: 'twitter:card', content: 'summary_large_image'}],
       colorMode: {
         defaultMode: 'dark',
         respectPrefersColorScheme: true,
