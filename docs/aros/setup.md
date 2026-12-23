@@ -49,6 +49,17 @@ Keep the xng app up to date from **My apps**: newer versions bring new modes and
 
 Already feeding another aggregator? Its app keeps running; xng only takes the radios you give it.
 
+## ADS-B networks
+
+Airframes does not take ADS-B, so your ADS-B goes to the flight tracking networks you choose. From 1.0.81 the **ADS-B networks** tab in **Feeds** lists 38 networks, with who runs each one, what it does with the data and whether it needs an account. Nothing is shared until you pick a network. [ADSB.world](https://adsb.world/) compares them.
+
+- **Most networks** (27, among them adsb.lol, adsb.fi, ADS-B Exchange, TheAirTraffic, FlightDeck, Skydex and ADSB Italia): pick them on the tab and choose your ADS-B source (xng, readsb, Ultrafeeder or a receiver elsewhere on your network). One app, the **ADS-B Networks Feeder**, sends to all of them. Where a network runs MLAT you can turn it on for that network; it uses the antenna position under **Settings → Location**, so set the height carefully.
+- **Feeder IDs.** Airwaves OS makes a feeder ID for each of those networks and keeps it, also while the network is off, so the network keeps seeing the same station. Some networks let you claim your station on their site with the ID the tab shows. Skydex hands out its own: add your station on the Skydex site first, then paste the ID it gives you.
+- **Networks with their own feeder** (Flightradar24, FlightAware, Plane Finder, AirNav Radar, OpenSky Network, ADSBHub, RadarVirtuel, 1090MHz UK, sdrmap, Plane.Watch and Airplanes.live): install the feeder from **Apps**, choose your ADS-B source and enter the key or account the network gave you. The key is checked before the app is installed. ADSBHub reads SBS, which xng serves only while ADS-B is its only mode.
+- **Is it working?** The tab shows each network's connection, MLAT state and uptime over the last 24 hours, the feeder IDs, and links to check your station on the network's own site. Keys are never shown whole.
+
+ADSB Italia also takes ACARS, VDL2 and HFDL from xng; turn that on in the Feeds overview.
+
 ## Radios and their settings
 
 **Radios** lists every SDR with its model, serial number and job. Open a radio's **Settings** to change what that model offers:
@@ -76,7 +87,7 @@ The **App catalog** holds:
 | Kind | Apps |
 |---|---|
 | Decoders | xng, acarsdec, dumpvdl2, dumphfdl, AIS-catcher, readsb, ADS-B Ultrafeeder, dump978, rtl_airband, rtl_433, SatDump, radiosonde_auto_rx |
-| Feeders and routing | Plane.Watch feeder, Ship Feeder, ACARS Router |
+| Feeders and routing | ADS-B Networks Feeder, the feeders for Airplanes.live, Plane.Watch and the other networks under [ADS-B networks](#ads-b-networks), Ship Feeder, ACARS Router |
 | Viewers | ACARS Hub, tar1090 |
 
 Each installs as a container with its own settings and, where it has one, its own screen in the control app. Only one app can use a given radio at a time.

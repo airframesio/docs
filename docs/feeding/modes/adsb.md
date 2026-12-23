@@ -24,6 +24,10 @@ curl -sSL https://install.airframes.sh/installer | bash -s -- -y adsb --lat 38.6
 - No ADS-B decoder yet? It installs readsb (or ADS-B Ultrafeeder with `--method docker`) on an SDR of its own.
 - Airplanes.Live is set up with their feed client, including MLAT. For Plane Watch, create a feeder at [atc.plane.watch](https://atc.plane.watch) and pass `--planewatch-key <key>`.
 
+## With Airwaves OS
+
+On Airwaves OS 1.0.81 and later, open **Feeds → ADS-B networks** and pick the networks to share with: Airplanes.Live, Plane Watch and 36 more. Your ADS-B goes straight from the device to each network you pick, never through Airframes. See [ADS-B networks](/docs/aros/setup#ads-b-networks).
+
 ## With xng
 
 xng decodes ADS-B (`--mode adsb`) and UAT (`--mode uat`) for your own use. It serves Beast and SBS for partner feed clients and a readsb-compatible `aircraft.json` for tar1090, but never sends either to Airframes:
