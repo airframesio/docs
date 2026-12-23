@@ -51,7 +51,7 @@ curl -fsS 'https://api.airframes.io/v1/airports/KSFO/fbo-directory'
 **`GET /atc/channel-metadata`** resolves 1–50 comma-separated frequency keys in a single request. Take the keys from `GET /atc/frequencies` in `data[].id`. A frequency in MHz alone is insufficient.
 
 ```bash
-curl -fsSG 'https://api.airframes.io/v1/atc/channel-metadata' \
+curl -fsSG 'https://api.airframes.io/v1/atc/channel-metadata' -H "X-API-Key: $AIRFRAMES_API_KEY" \
   --data-urlencode 'ids=airport:KSFO:TWR:120500'
 ```
 
@@ -60,7 +60,7 @@ Join each entry in `frequencies` to the entry in `facilities` whose `id` equals 
 ## Browse hangars
 
 ```bash
-curl -fsS 'https://api.airframes.io/v1/hangars?sort=popular&limit=3'
+curl -fsS -H "X-API-Key: $AIRFRAMES_API_KEY" 'https://api.airframes.io/v1/hangars?sort=popular&limit=3'
 ```
 
 | Operation | Use |
@@ -77,7 +77,7 @@ Both like operations require authentication. Your own hangar returns `400` for t
 A moment links a flight, message, event or ATC call to context around a specific time. Browse first. Empty results are valid.
 
 ```bash
-curl -fsS 'https://api.airframes.io/v1/moments?sort=new&limit=5'
+curl -fsS -H "X-API-Key: $AIRFRAMES_API_KEY" 'https://api.airframes.io/v1/moments?sort=new&limit=5'
 ```
 
 | Read operation | Use |

@@ -4,7 +4,7 @@ sidebar_position: 9
 
 # API support
 
-You can [create your own key](./authentication.md) or [try a public request](./index.md) right away.
+[Create your own key](./authentication.md) and [try a request](./index.md) right away.
 
 ## Report an issue
 

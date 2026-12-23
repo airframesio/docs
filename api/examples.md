@@ -5,12 +5,13 @@ sidebar_label: Common API tasks
 
 # Common API tasks
 
-These examples use a shell and `curl`. The commands with `jq` use it to extract fields from JSON. They read public data and need no credentials unless marked otherwise.
+These examples use a shell and `curl`. The commands with `jq` use it to extract fields from JSON. Each sends your [API key](./authentication.md) from the `AIRFRAMES_API_KEY` environment variable; a **Read-only** key is enough.
 
 ## Get recent messages
 
 ```bash
-curl -fsS 'https://api.airframes.io/v1/messages?labels=H1&limit=5'
+curl -fsS -H "X-API-Key: $AIRFRAMES_API_KEY" \
+  'https://api.airframes.io/v1/messages?labels=H1&limit=5'
 ```
 
 Expect an array with the newest ingestion ID first. For a different filter, try `icao=a1b2c3` for a hex address, `station_ids=11,22` for station IDs or `flight_id=123456` for one flight. Substitute IDs from your own results. A flight number such as `UAL123` belongs in [search](#search-the-archive) as `callsign:UAL123`.
@@ -25,7 +26,7 @@ until_utc=$(jq -nr 'now | todateiso8601')
 since_utc=$(jq -nr 'now - 3600 | todateiso8601')
 paging=()
 for page in 1 2; do
-  rows=$(curl -fsSG "$api/messages" \
+  rows=$(curl -fsSG "$api/messages" -H "X-API-Key: $AIRFRAMES_API_KEY" \
     --data-urlencode "since=$since_utc" --data-urlencode "until=$until_utc" \
     --data-urlencode "limit=10" \
     "${paging[@]}") || break
@@ -42,10 +43,11 @@ To keep paging, use the last row's `id` as `before_id`. Stop at an empty page. `
 
 ## Search the archive
 
-Use `POST /v1/messages/search` for a callsign or a combination of filters. This is a read operation. The sample uses visitor access. Check [key scope](./authentication.md#choosing-a-scope) before adding an API key to a POST.
+Use `POST /v1/messages/search` for a callsign or a combination of filters. This is a read operation, so a Read-only key can use it.
 
 ```bash
 curl -fsS 'https://api.airframes.io/v1/messages/search' \
+  -H "X-API-Key: $AIRFRAMES_API_KEY" \
   -H 'Content-Type: application/json' \
   -d '{"q":"label:H1","timeframe":"last-hour","limit":10}'
 ```
@@ -62,6 +64,7 @@ curl -fsS 'https://api.airframes.io/v1/messages/search' \
 
 ```bash
 curl -fsS 'https://api.airframes.io/v1/messages/search/stats' \
+  -H "X-API-Key: $AIRFRAMES_API_KEY" \
   -H 'Content-Type: application/json' \
   -d '{"q":"label:H1","timeframe":"last-hour"}'
 ```
@@ -78,10 +81,11 @@ Choose a recent flight and use its numeric `id`. The following block needs `jq`.
 
 ```bash
 api=https://api.airframes.io/v1
-flight_id=$(curl -fsS "$api/flights?limit=1" | jq -r '.[0].id // empty')
+key="X-API-Key: $AIRFRAMES_API_KEY"
+flight_id=$(curl -fsS -H "$key" "$api/flights?limit=1" | jq -r '.[0].id // empty')
 if [ -n "$flight_id" ]; then
-  curl -fsS "$api/flights/$flight_id/positions"
-  curl -fsS "$api/flights/$flight_id?include=positions,paint"
+  curl -fsS -H "$key" "$api/flights/$flight_id/positions"
+  curl -fsS -H "$key" "$api/flights/$flight_id?include=positions,paint"
 fi
 ```
 
@@ -96,7 +100,8 @@ The second request returns flight details with inline `positions`. Use that **sa
 To find calls where a controller or pilot discussed holding short, filter [ATC Highlights](/docs/platform/atc#highlights) by `hold_short`. This request covers the last seven days.
 
 ```bash
-curl -fsS 'https://api.airframes.io/v1/atc/transmissions/highlights?hours=168&tag=hold_short&limit=10' | \
+curl -fsS -H "X-API-Key: $AIRFRAMES_API_KEY" \
+  'https://api.airframes.io/v1/atc/transmissions/highlights?hours=168&tag=hold_short&limit=10' | \
   jq '.data[] | {id, startedAt, frequencyId, tags: .highlight.tags, reasons: .highlight.reasons}'
 ```
 
@@ -104,7 +109,7 @@ Use `highlight.tags` for staff-reviewed content. A call can have a tag with no o
 
 Combine one tag with `region` or `reason` to narrow the results. The API applies the filters before limiting each frequency to three calls. An empty `data` array is valid. Remove a filter or widen `hours` up to 168. Check the [API reference](/api-reference) for the accepted tag values.
 
-## Get live flights with a key
+## Get live flights
 
 ```bash
 curl -fsS -H "X-API-Key: $AIRFRAMES_API_KEY" \
