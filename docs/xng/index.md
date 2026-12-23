@@ -24,7 +24,7 @@ It is open source (MIT or Apache-2.0), written in Rust, and runs on Linux (x86-6
 
 ## Upgrading to 0.44.0
 
-Run `xng --version` on the receiver, then check the [release files](https://github.com/airframesio/xng/releases/tag/v0.44.0). On [Airwaves OS](/docs/aros/setup#feed-airframes), update the xng app from **My apps**, which also shows the version running on your device.
+Run `xng --version` on the receiver, then check the [release files](https://github.com/airframesio/xng/releases/tag/v0.44.0). [Airwaves OS 1.0.81](https://github.com/airframesio/airwaves-os/releases/tag/v1.0.81) includes xng 0.44.0. Check **My apps** for the version running on your device.
 
 - **0.44.0** shows [another receiver's aircraft](/docs/xng/dashboard#aircraft-from-another-receiver) on the dashboard with `--beast-in`. It puts [airband voice on the shared capture](/docs/xng/station-file#several-modes-on-one-radio) beside ACARS and VDL2 and keeps sharing at 40 to 80 MS/s. The native Airspy R2 and Mini now take `ppm=`. The Docker images open the Airspy HF+ natively. `xng wifi`, `xng extern` and `xng ble-sniff` drive [every output](/docs/xng/dashboard#outputs), drone detections from captures [reach Airframes when you allow it](/docs/feeding/other-modes#drones), and an unreachable MQTT broker no longer holds up a stop. Station files with a [feed target that could never deliver](/docs/xng/feeding#several-destinations-per-mode) are now refused at startup, so run `xng station` by hand once after updating.
 - **0.43.2** preserves RS41 GPS or UTC time for [SondeHub](/docs/xng/sonde-station), improves DFM-17 identification, processes queued samples on a graceful stop and corrects Aero resynchronization.
