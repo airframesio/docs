@@ -8,7 +8,7 @@ description: Airwaves OS is an operating system for radio receivers - flash it, 
 
 **Airwaves OS** is an operating system for radio receivers. Flash it to a Raspberry Pi, a mini PC or a virtual machine, open its web page, and it finds your radios, works out what you can receive where you live, and runs the decoders for you. Tagline: radio software that just works.
 
-It is built on Armbian, keeps the host minimal, and runs every decoder as a container from an app catalog. [xng](/docs/xng) is its default decoder and the easiest way to feed Airframes, and the familiar decoders and feeders (acarsdec, dumpvdl2, dumphfdl, AIS-catcher, readsb, ADS-B Ultrafeeder, tar1090, dump978, ACARS Hub, ACARS Router, rtl_airband, rtl_433, SatDump, radiosonde_auto_rx, Ship Feeder and the Plane.Watch feeder) are in the catalog too. It isn't tied to Airframes: feed any aggregator, or none.
+It is built on Armbian, keeps the host minimal, and runs every decoder as a container from an app catalog. [xng](/docs/xng) is its default decoder and the easiest way to feed Airframes, and the familiar decoders and feeders (acarsdec, dumpvdl2, dumphfdl, AIS-catcher, readsb, ADS-B Ultrafeeder, tar1090, dump978, ACARS Hub, ACARS Router, rtl_airband, rtl_433, SatDump, radiosonde_auto_rx, Ship Feeder, the ADS-B Networks Feeder and feeders for Plane.Watch, Airplanes.live and nine more ADS-B networks) are in the catalog too. It isn't tied to Airframes: feed any aggregator, or none.
 
 Start with [Airwaves Flasher](https://flasher.airwavesos.com/) or follow the [manual installation guide](/docs/aros/download). If you already run Airwaves OS, use **Updates** in the device dashboard to read release notes and update in place. You don’t need to flash the card again.
 
