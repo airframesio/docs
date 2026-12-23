@@ -85,7 +85,7 @@ function verify() {
   const images=JSON.parse(readFileSync(manifestFile,'utf8'));
   const used=new Set();
   function check(permalink,path) {
-    const file='build'+permalink.replace(/\/$/,'')+'/index.html';
+    const file='build'+(permalink.endsWith('.html')?permalink:permalink.replace(/\/$/,'')+'/index.html');
     const html=readFileSync(file,'utf8');
     const match=html.match(/<meta[^>]*property=(?:"og:image"|og:image)[^>]*content=(?:"([^"]+)"|([^\s>]+))[^>]*>/);
     assert.equal(match?.[1]||match?.[2],origin+path,'Incorrect social card for '+permalink);
