@@ -32,7 +32,7 @@ Everything feeders send ends up in one place and is shown in several. This secti
 | Radiosondes | Feeders ([feed sondes](/docs/feeding/radiosondes)) and [SondeHub](https://sondehub.org) | Desktop, Mobile, Globe, API |
 | Airports, fixes, airways, airlines, aircraft | Public reference data (FAA NASR, OurAirports and others) | Everywhere |
 
-Airframes does not ingest ADS-B. Aircraft positions come from what aircraft report over datalink (position reports, ADS-C, weather observations), which is why Airframes can follow flights over oceans and poles where ADS-B receivers can't. If you run an ADS-B receiver, see [ADS-B and UAT](/docs/feeding/adsb) for the partner networks it can feed.
+Airframes does not ingest ADS-B. Aircraft positions come from what aircraft report over datalink (position reports, ADS-C, weather observations), which is why Airframes can follow flights over oceans and poles where ADS-B receivers can't. If you run an ADS-B receiver, see [ADS-B and UAT](/docs/feeding/adsb) for the partner networks it can feed, and [ADSB.world](https://adsb.world/) to compare every ADS-B network.
 
 ## Accounts and plans
 

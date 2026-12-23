@@ -123,6 +123,7 @@ const config = {
               {label: 'xng', to: '/docs/xng'},
               {label: 'Airwaves OS', to: '/docs/aros/introduction'},
               {label: 'Airwaves Flasher', href: 'https://flasher.airwavesos.com/'},
+              {label: 'ADSB.world', href: 'https://adsb.world/'},
             ],
           },
           {
