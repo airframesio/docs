@@ -79,6 +79,56 @@ Raw NMEA carries no station name, so these feeds are credited to a station named
 Send AIS only to 5599 or 5597. AIS sentences sent to an ACARS port are counted as rejected and not stored.
 :::
 
+## Share with other networks too
+
+Feeding Airframes doesn't stop you sharing the same ships with other tracking networks. Most of them take raw NMEA over UDP to a port they give you when you add your station on their site (MarineTraffic, VesselFinder, AISHub, MyShipTracking, ShipXplorer and others); a few take it from anyone (ShipFinder `ais.shipfinder.co.uk:4001`, BoatBeacon `boatbeaconapp.com:5322`). Read what each network does with your data before you add it: some are community projects, others sell the data.
+
+<Tabs groupId="decoder" queryString>
+<TabItem value="xng" label="xng (recommended)" default>
+
+Keep `--feed-airframes` and add every network's UDP target to `--nmea-udp`, separated by commas (or repeat the flag). Each target gets every sentence:
+
+```bash
+xng listen --sdr driver=rtlsdr --mode ais -r 2400000 -c 162.000M \
+  --channels 161.975,162.025 \
+  --feed-airframes --station-id XX-KSEA-AIS \
+  --nmea-udp 5.9.207.224:10412,data.aishub.net:2345
+```
+
+In a station file the same list goes under `[outputs]`:
+
+```toml
+[outputs]
+nmea-udp = ["5.9.207.224:10412", "data.aishub.net:2345"]
+```
+
+The ports above are examples: use the ones each network gives you. xng 0.43 and older take one `--nmea-udp` target; run a newer xng for several. For [aiscatcher.org](https://www.aiscatcher.org), add the UDP address it gives you when you add a station.
+
+</TabItem>
+<TabItem value="aiscatcher" label="AIS-catcher">
+
+AIS-catcher takes as many outputs as you like on one command line. `-X` shares with the aiscatcher.org community map (add your sharing key from aiscatcher.org to get a station page), and each `-u host port` sends NMEA over UDP to one network:
+
+```bash
+AIS-catcher -d 0 \
+  -H http://feed.airframes.io:5599 ID XX-KSEA-AIS INTERVAL 10 RESPONSE off \
+  -X 12345678-abcd-4ef0-9876-0123456789ab \
+  -u 5.9.207.224 10412 \
+  -u data.aishub.net 2345
+```
+
+Networks that take HTTP uploads get another `-H` output with their own address and key, as their setup page shows.
+
+</TabItem>
+<TabItem value="airwaves" label="Airwaves OS">
+
+Open **Feeds**, then **AIS networks**, and pick the networks. The AIS Networks Feeder reads the ships xng (or the AIS-catcher app) decodes and sends each network its own copy, with the port, station or key you enter for it. The tab shows, for every network, whether data is getting through, how much is sent and 24 hours of history. aiscatcher.org, ShipFinder, BoatBeacon, MLAT UK and OpenWaters need no sign-up.
+
+With xng as the source, xng keeps feeding Airframes itself (Feed Airframes), so the feeder leaves Airframes out.
+
+</TabItem>
+</Tabs>
+
 ## Check it works
 
 Your station's page shows AIS counts. Ships you hear appear on the Desktop and Mobile maps and on the [Globe](/docs/platform/globe), each with its voyage and track. See [Ships](/docs/platform/marine).
