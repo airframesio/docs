@@ -44,15 +44,21 @@ function card(title, label, section) {
   const path=`discovery-og/${id}.png`;writeFileSync('static/'+path,png);return '/'+path;
 }
 function generate() {
-  const files=[...walk('docs',/\.mdx?$/),...walk('api',/\.mdx?$/)].sort();
+  const files=[...walk('docs',/\.mdx?$/),...walk('api',/\.mdx?$/)]
+    .filter(file=>!file.replaceAll('\\','/').split('/').some(part=>part.startsWith('_'))).sort();
   const hash=createHash('sha256');
   for(const file of ['scripts/discovery.cjs','static/img/logo.svg',...files]){
     hash.update(file.replaceAll('\\','/'));hash.update(readFileSync(file));
   }
   const stamp=hash.digest('hex');
   if(existsSync(stampFile)&&existsSync(manifestFile)&&readFileSync(stampFile,'utf8')===stamp&&existsSync('static/robots.txt')&&existsSync('static/llms.txt')){
-    const old=JSON.parse(readFileSync(manifestFile,'utf8'));
-    if(Object.values(old).every(path=>existsSync('static'+path))){console.log('Documentation discovery assets are up to date');return;}
+    try {
+      const old=JSON.parse(readFileSync(manifestFile,'utf8'));
+      if(old && typeof old==='object' && !Array.isArray(old) && old.home && old.reference &&
+        Object.values(old).every(path=>typeof path==='string' && /^\/discovery-og\/[a-f0-9]{16}\.png$/.test(path) && existsSync('static'+path))){
+        console.log('Documentation discovery assets are up to date');return;
+      }
+    } catch { /* Recover from incomplete generated assets. */ }
   }
   rmSync(output,{recursive:true,force:true});mkdirSync(output,{recursive:true});mkdirSync(dirname(manifestFile),{recursive:true});
   const images={home:card('Airframes documentation','Documentation','Explore the platform and start feeding'),reference:card('Airframes API Reference','API reference','REST API · operations and examples')};
@@ -78,25 +84,31 @@ function generate() {
 function verify() {
   const images=JSON.parse(readFileSync(manifestFile,'utf8'));
   const used=new Set();
-  for(const file of walk('build',/\.html$/)) {
+  function check(permalink,path) {
+    const file='build'+permalink.replace(/\/$/,'')+'/index.html';
     const html=readFileSync(file,'utf8');
     const match=html.match(/<meta[^>]*property=(?:"og:image"|og:image)[^>]*content=(?:"([^"]+)"|([^\s>]+))[^>]*>/);
-    const image=match?.[1]||match?.[2];
-    if(image && image.startsWith(origin+'/discovery-og/')) {
-      const path=image.slice(origin.length);
-      const png=readFileSync('build'+path);assert.equal(png.readUInt32BE(16),1200);assert.equal(png.readUInt32BE(20),630);
-      used.add(path);
-      assert.match(html,/<link[^>]*rel=(?:"canonical"|canonical)/);
-    }
+    assert.equal(match?.[1]||match?.[2],origin+path,'Incorrect social card for '+permalink);
+    const png=readFileSync('build'+path);
+    assert.equal(png.readUInt32BE(16),1200);assert.equal(png.readUInt32BE(20),630);
+    assert.match(html,/<link[^>]*rel=(?:"canonical"|canonical)/);
+    used.add(path);
   }
-  assert.ok(used.has(images.home)&&used.has(images.reference),'Missing home/reference cards');
-  // Every source doc is expected to use its generated card unless it has an explicit frontmatter image.
-  for(const [source,path] of Object.entries(images)) {
-    if(!source.startsWith('@site/'))continue;
-    const md=readFileSync(source.slice(6),'utf8');
-    if(!/^image:/m.test(md))assert.ok(used.has(path),'Missing card for '+source);
+  check('/',images.home);
+  check('/api-reference',images.reference);
+  const builtSources=new Set();
+  for(const file of walk('.docusaurus/docusaurus-plugin-content-docs',/\.json$/)) {
+    const doc=JSON.parse(readFileSync(file,'utf8'));
+    if(!doc.source || !doc.permalink || doc.draft || doc.unlisted)continue;
+    assert.ok(images[doc.source],'Missing generated image for '+doc.source);
+    builtSources.add(doc.source);
+    // Docusaurus parses YAML and resolves explicit image assets before applying our fallback.
+    if(!doc.frontMatter?.image)check(doc.permalink,images[doc.source]);
   }
-  console.log('Verified '+used.size+' distinct documentation social cards');
+  for(const source of Object.keys(images)) {
+    if(source.startsWith('@site/'))assert.ok(builtSources.has(source),'Missing built doc for '+source);
+  }
+  console.log('Verified '+used.size+' page-specific documentation social cards');
 }
 module.exports = {generate,verify};
 if (require.main === module) process.argv.includes('--verify')?verify():generate();
