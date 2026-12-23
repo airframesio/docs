@@ -1,5 +1,13 @@
-const { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync } = require('node:fs');
-const { join, dirname } = require('node:path');
+const fs = require('node:fs');
+const { join, dirname, resolve } = require('node:path');
+const root = resolve(__dirname,'..');
+const at = p => resolve(root,p);
+const readFileSync=(p,...args)=>fs.readFileSync(at(p),...args);
+const writeFileSync=(p,...args)=>fs.writeFileSync(at(p),...args);
+const mkdirSync=(p,...args)=>fs.mkdirSync(at(p),...args);
+const readdirSync=(p,...args)=>fs.readdirSync(at(p),...args);
+const rmSync=(p,...args)=>fs.rmSync(at(p),...args);
+const existsSync=p=>fs.existsSync(at(p));
 const { createHash } = require('node:crypto');
 const yaml = require('js-yaml');
 const { Resvg } = require('@resvg/resvg-js');
@@ -7,6 +15,7 @@ const assert = require('node:assert/strict');
 const origin = 'https://docs.airframes.io';
 const output = 'static/discovery-og';
 const manifestFile = 'src/discovery/generated.json';
+const stampFile = 'src/discovery/generated.sha256';
 const esc = text => String(text).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function walk(dir, regex) {return readdirSync(dir,{withFileTypes:true}).flatMap(d=>d.isDirectory()?walk(join(dir,d.name),regex):regex.test(d.name)?[join(dir,d.name)]:[]);}
 function wrap(value, max) {
@@ -35,9 +44,19 @@ function card(title, label, section) {
   const path=`discovery-og/${id}.png`;writeFileSync('static/'+path,png);return '/'+path;
 }
 function generate() {
+  const files=[...walk('docs',/\.mdx?$/),...walk('api',/\.mdx?$/)].sort();
+  const hash=createHash('sha256');
+  for(const file of ['scripts/discovery.cjs','static/img/logo.svg',...files]){
+    hash.update(file.replaceAll('\\','/'));hash.update(readFileSync(file));
+  }
+  const stamp=hash.digest('hex');
+  if(existsSync(stampFile)&&existsSync(manifestFile)&&readFileSync(stampFile,'utf8')===stamp&&existsSync('static/robots.txt')&&existsSync('static/llms.txt')){
+    const old=JSON.parse(readFileSync(manifestFile,'utf8'));
+    if(Object.values(old).every(path=>existsSync('static'+path))){console.log('Documentation discovery assets are up to date');return;}
+  }
   rmSync(output,{recursive:true,force:true});mkdirSync(output,{recursive:true});mkdirSync(dirname(manifestFile),{recursive:true});
   const images={home:card('Airframes documentation','Documentation','Explore the platform and start feeding'),reference:card('Airframes API Reference','API reference','REST API · operations and examples')};
-  for(const sourcePath of [...walk('docs',/\.mdx?$/),...walk('api',/\.mdx?$/)]) {
+  for(const sourcePath of files) {
     const file=sourcePath.replaceAll('\\','/');
     const source=readFileSync(file,'utf8');
     const fm=source.match(/^---\r?\n([\s\S]*?)\r?\n---/);
@@ -53,6 +72,7 @@ function generate() {
   writeFileSync(manifestFile,JSON.stringify(images,null,2)+'\n');
   writeFileSync('static/robots.txt',`User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`);
   writeFileSync('static/llms.txt',`# Airframes documentation\n\n> Official guidance for the Airframes platform, radio feeders, software and API.\n\n- [Getting started](${origin}/docs/getting_started)\n- [Feeding the network](${origin}/docs/feeding/how)\n- [xng](${origin}/docs/xng)\n- [Airwaves OS](${origin}/docs/aros/introduction)\n- [Platform products](${origin}/docs/platform)\n- [API documentation](${origin}/api)\n- [API reference](${origin}/api-reference)\n- [Sitemap](${origin}/sitemap.xml)\n`);
+  writeFileSync(stampFile,stamp);
   console.log('Generated '+Object.keys(images).length+' docs social cards');
 }
 function verify() {

@@ -24,3 +24,4 @@ firebase-debug.log
 /static/discovery-og/
 /static/robots.txt
 /static/llms.txt
+/src/discovery/generated.sha256
