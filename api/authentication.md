@@ -4,7 +4,7 @@ sidebar_position: 4
 
 # Authentication
 
-Try [a public message request](./index.md) without signing in. For account-specific limits, longer archive access or protected endpoints such as `GET /v1/flights/live`, use an Airframes API key.
+Every request to the API needs an Airframes API key. Requests without a valid key get `401` (see [requests without a key](#requests-without-a-key)). Browsing Airframes and feeding receiver data need no key.
 
 ## Obtaining an API Key
 
@@ -15,7 +15,7 @@ Try [a public message request](./index.md) without signing in. For account-speci
 
 ### Example request
 
-Send one of the following headers over HTTPS. The two commands are alternatives. Both request one live flight, which also gives you a way to test whether the key is accepted. A successful public request alone cannot confirm this.
+Send one of the following headers over HTTPS with every request. The two commands are alternatives. Both request one live flight, which also tests whether the key is accepted.
 
 ```bash
 curl -i -H "Authorization: Bearer $AIRFRAMES_API_KEY" \
@@ -29,13 +29,13 @@ curl -i -H "X-API-Key: $AIRFRAMES_API_KEY" \
 
 ### Choosing a scope
 
-**Full access** permits changes on your account. Keep a separate key for clients that need it. A scoped key generally needs full access for `POST`, `PUT`, `PATCH` and `DELETE` unless the operation declares another scope. This includes `POST /messages/search` and `POST /messages/search/stats`, even though they only read data. For a public search within visitor limits, omit credentials.
+**Full access** permits changes on your account. Keep a separate key for clients that need it. A scoped key generally needs full access for `POST`, `PUT`, `PATCH` and `DELETE` unless the operation declares another scope. `POST /messages/search` and `POST /messages/search/stats` only read data, so a **Read-only** key can use them.
 
 If a key is exposed, revoke it in [API Keys](https://app.airframes.io/user/settings/api-keys), create a replacement and update the client.
 
 ## Rate limits
 
-[See the plan table](./pricing.md) for account limits and how far back you can search. Each key on the same account draws from the same minute, hour and day allowances. Anonymous requests generally use a separate per-IP, per-endpoint limit. Some routes have their own limits.
+[See the plan table](./pricing.md) for account limits and how far back you can search. Each key on the same account draws from the same minute, hour and day allowances. The few routes that need no key (below) use a per-IP, per-endpoint limit. Some routes have their own limits.
 
 ### Rate limit headers
 
@@ -50,7 +50,7 @@ In this example, 187 requests remain in the current minute and it resets in 42 s
 | --- | --- |
 | `RateLimit-Policy` | `q` is the quota and `w` is the full window in seconds. |
 | `RateLimit` | `a` is the available count and `w` is seconds left until reset. |
-| `X-RateLimit-Limit` and `X-RateLimit-Remaining` | Daily quota and balance for a metered API key. Anonymous requests generally show a minute limit. |
+| `X-RateLimit-Limit` and `X-RateLimit-Remaining` | Daily quota and balance for a metered API key. Routes called without a key show a minute limit. |
 | `X-RateLimit-Reset` | For the API key's daily allowance, a Unix timestamp in seconds. |
 | `Retry-After` | On `429`, wait this many seconds before retrying. |
 
@@ -71,12 +71,30 @@ function nextDelaySeconds(response) {
 }
 ```
 
+## Requests without a key
+
+A request without a valid key gets this response:
+
+```http
+HTTP/1.1 401 Unauthorized
+WWW-Authenticate: ApiKey realm="api.airframes.io", header="X-API-Key"
+
+{"statusCode":401,"error":"api_key_required","message":"An API key is required. ..."}
+```
+
+`error` is `invalid_api_key` when a key was sent but is not valid. These need no key:
+
+- Airframes sites and apps for people browsing them, and receivers, feeders and Airwaves OS devices sending data
+- Sign-in, health checks and the API reference
+- Link previews and share pictures (`/og/*`, moment cards, patch art)
+- The ATC frequency directory (`GET /atc/frequencies`, `GET /atc/facilities`) and fixes and airways
+
 ## When a request fails
 
 | HTTP status | What to check |
 | --- | --- |
 | `400` | Check the parameter name, ID format, window and search expression. |
-| `401` | Check the key, header and whether the endpoint requires sign-in. |
+| `401` | `api_key_required`: send your key in `X-API-Key`. `invalid_api_key`: the key was revoked or mistyped. Other `401`s: the endpoint needs you signed in. |
 | `403` | Check the key scope, ownership, plan and requested history. Read the error message before changing credentials. |
 | `404` | Confirm the resource is public and the feature is available. |
 | `422` on search | Narrow the time range or add a specific filter. |

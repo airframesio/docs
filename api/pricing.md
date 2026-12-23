@@ -14,7 +14,7 @@ The REST API applies all three request limits to the account. The history column
 | Pro | 200 | 5,000 | 50,000 | 90 days |
 | Business | 500 | 25,000 | 250,000 | 365 days |
 
-**Visitors** can read up to 7 days of message history on public routes. The usual anonymous limit is 60 requests per minute per client IP and endpoint. Individual endpoints can differ. Check the [response headers](./authentication.md#rate-limit-headers) for the request you made.
+**Every request needs an API key.** A [Free key](./authentication.md) is enough to start. The few routes that need no key (sign-in, link previews, the ATC frequency directory) allow 60 requests per minute per client IP and endpoint. Check the [response headers](./authentication.md#rate-limit-headers) for the request you made.
 
 **Custom and Enterprise** accounts follow their agreements. The standard message history cutoff does not apply to those plans. Each individual [search](./examples.md#search-the-archive) still spans at most 93 days. For longer periods, split the work into smaller windows and page through each one.
 

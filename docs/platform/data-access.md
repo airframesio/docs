@@ -12,7 +12,7 @@ Use the [public REST API](/api) for lookups and history, or subscribe to a strea
 
 The API covers flights (with events, positions, route plans and [aircraft faults](/docs/platform/decoded-data#aircraft-faults)), messages (with their decoded fields and joined multi-block text), aircraft, airlines, airports and their charts, fixes and airways, stations and their stats, leaderboards and patches, ships, radiosondes (including [weather profiles](/docs/platform/sondes#weather-profile-sounding)), weather observations, loadsheets, D-ATIS and clearances, military missions, space, and ATC (frequencies, transcripts, [recorded calls and highlights](/docs/platform/atc#highlights)). Endpoints are documented under `/v1` in the [API reference](/api-reference).
 
-[Try a public request](/api) without a key or [create a key](https://app.airframes.io/user/settings/api-keys) for account access. See [authentication](/api/authentication) and [plan limits](/api/pricing). The [examples](/api/examples) show how to page through results and draw flight tracks. For the FBO directory, ATC channel metadata, moments, hangars and link previews, see [API changes](/api/changes).
+Every API request needs a key: [create one](https://app.airframes.io/user/settings/api-keys) and [try a request](/api). See [authentication](/api/authentication) and [plan limits](/api/pricing). The [examples](/api/examples) show how to page through results and draw flight tracks. For the FBO directory, ATC channel metadata, moments, hangars and link previews, see [API changes](/api/changes).
 
 ## Live streaming
 
