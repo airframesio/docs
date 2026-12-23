@@ -53,7 +53,9 @@ Add the applicable flags to `xng listen`. Check `xng listen --help` for details.
 
 ACARS can be filtered by label before any output: `--filter-labels H1,Q0` keeps only those, `--exclude-labels SQ` drops them.
 
-The local MQTT output is for your own broker (Home Assistant, Node-RED). To receive Airframes data over MQTT, see [Streaming](/api/streaming).
+The local MQTT output is for your own broker (Home Assistant, Node-RED). To receive Airframes data over MQTT, see [Streaming](/api/streaming). When xng stops it first sends what is queued for the broker. From xng 0.44.0 an unreachable broker no longer keeps xng from exiting: it gives up once the broker has taken nothing for 10 seconds, and logs what it dropped.
+
+**Captures and wrapped decoders.** From xng 0.44.0, `xng wifi`, `xng ble-sniff` and `xng extern` start every output above. Before, they accepted `--mqtt`, `--zmq`, `--sbs`, `--beast` and the NMEA flags but ignored them. `--metrics` is still not served by these commands. The first Ctrl-C or service stop drains the outputs, for up to 20 seconds, and a second one quits at once.
 
 **Upgrading from 0.40 or earlier?** Version 0.41 removed the asf-2.0 collector and its gRPC and QUIC outputs. Remove those flags from old commands. Use MQTT or JSONL for your own collection. The [Airframes feed gateway](/docs/xng/feeding) is separate and remains available.
 

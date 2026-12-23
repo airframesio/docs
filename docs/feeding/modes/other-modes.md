@@ -50,6 +50,8 @@ xng finds drones several ways, each on a HackRF (or another radio that captures 
 
 Drones show up in the Drones list of xng's dashboard. xng shares drone detections with Airframes only when you allow it (`drones = true` under `[outputs.airframes]`, off by default in the station file, or the drones switch on the Airwaves OS **Feed Airframes** page), and only once the feed gateway lists them, so they start flowing by themselves when Airframes takes them.
 
+Remote ID read from a Wi-Fi adapter or a capture file (`xng wifi`, or `xng decode --mode rid-bt` on a Bluetooth capture) is shared the same way from xng 0.44.0: add `--feed-airframes --airframes-drones`. Earlier versions sent nothing from these commands. Each detection goes in full, and `rid-wifi` includes access points that look drone-made by their name or maker even without Remote ID. `xng ble-sniff` never feeds Airframes.
+
 ## Feed them
 
 With xng 0.35.2 or newer the QUIC feed is on by default, so a session with the mode is all it takes:

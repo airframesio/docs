@@ -52,6 +52,8 @@ mode = "ais"
 
 `[outputs] feed-airframes = true` on its own (the older form) feeds **ACARS only**, with the station id as written. Use the `[outputs.airframes]` block to feed every mode.
 
+From xng 0.44.0, a station file whose Airframes feed could never deliver is refused at startup with a message that names the block: see [what is checked](/docs/xng/feeding#several-destinations-per-mode). If the service stops right after an update, run `xng station /etc/xng/station.toml` by hand and read the first error.
+
 A failed session now causes a nonzero station exit status. If your service restarts repeatedly, check the first radio error. During a normal stop, xng drains queued samples from shared radios before exiting.
 
 ## Several modes on one radio
@@ -70,6 +72,7 @@ mode = "vdl2"           # plan channels that fit beside ACARS
 ```
 
 - **ACARS and VDL2** fit one Airspy R2 (10 MS/s holds 131.5 to 137 MHz).
+- **Airband voice** fits beside them. From xng 0.44.0 it reads the same shared capture as ACARS and VDL2 where it filtered the capture for itself before, so adding voice channels costs much less. One Airspy R2 at 10 MS/s on a 2018 six-core desktop CPU ran 122 ACARS, 40 VDL2 and 164 airband channels at 27% load, most of them quiet at any moment. Lists of 16 airband channels or more spread over up to four threads.
 - **AIS and VDES**, or **ADS-L and Meshtastic** in Europe, fit one RTL-SDR.
 - **Radiosondes** scan whatever part of 400–406 MHz the capture holds, so they can share too.
 - ADS-B and UAT use the whole capture and can't share.

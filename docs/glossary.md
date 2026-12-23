@@ -96,7 +96,7 @@ A reference of terms used throughout the Airframes documentation and the ACARS c
 
 **POA** — Plain Old ACARS. The original VHF ACARS system using AM MSK modulation. See [Introduction to ACARS](/docs/technology/acars/intro).
 
-**PPM** — Parts Per Million. A measure of frequency offset/error in an SDR's oscillator. Corrected with the `--correction` or `-p` flag in decoders.
+**PPM** — Parts Per Million. A measure of frequency offset/error in an SDR's oscillator. Corrected with the `--correction` or `-p` flag in decoders, or `ppm=` in xng's `--sdr`.
 
 ## Q
 

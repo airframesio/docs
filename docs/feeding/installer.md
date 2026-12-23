@@ -155,7 +155,7 @@ Everything after `bash -s --` is passed to the installer. Useful options:
 | `--plain` | Ask plain questions instead of the full-screen interface (`--no-tui` works too) |
 | `--app-method native` | Community apps: `native`, `docker` or `auto` |
 | `--set APP.KEY=VALUE` | One setting of a community app |
-| `--xng-version 0.43.2` | xng: a particular release (default: the latest) |
+| `--xng-version 0.44.0` | xng: a particular release (default: the latest) |
 | `--report` / `--no-report` | Send the anonymous install report without asking (also with `-y`), or don't ask |
 | `--help` | All options |
 
