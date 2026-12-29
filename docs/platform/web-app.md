@@ -147,6 +147,20 @@ Your [dashboard](https://app.airframes.io/user/dashboard) shows your stations an
 
 The current percentages are shown on the page. Referrals that share a payment card or sign-up address with yours are checked by hand before credit is added. The full rules are in the [Terms & Conditions](https://app.airframes.io/terms) under "Referral program". In the desktop and mobile apps, **Account > Plan and billing > Refer a friend** opens the same page.
 
+### Perks
+
+Once your credit pays for your plan, you keep earning perks as more friends pay. A friend **counts** once credit from one of their payments has been added (30 days after they paid). Perks you reach are yours to keep, like patches.
+
+| Friends who count | Level | Perks |
+|---|---|---|
+| 1 | Bronze | Ambassador patch |
+| 5 | Silver | Silver patch |
+| 10 | Gold | 1.5x your plan's API limits, 180 days of message history, a personalized [Airframes Shop](https://shop.airframes.io) item |
+| 25 | Aurora | Twice your plan's API limits, 365 days of history, a second Shop item |
+| 50 | Legend | Business API limits (or twice your plan's, if higher), an engraved trophy |
+
+API limits and history apply to your account automatically. When you reach a level with an item, we email you, then get in touch to help you choose it and to ask where to send it. Refer a friend shows your level, how many more friends the next one needs, and the items you earned. You can also choose to appear on the **Top sharers** list, which shows only your username, level and number of friends who count.
+
 ## Tips
 
 - **Times are UTC** throughout the app.
