@@ -159,7 +159,7 @@ Once your credit pays for your plan, you keep earning perks as more friends pay.
 | 25 | Aurora | Twice your plan's API limits, 365 days of history, a second Shop item |
 | 50 | Legend | Business API limits (or twice your plan's, if higher), an engraved trophy |
 
-API limits and history apply to your account automatically. When you reach a level with an item, we email you, then get in touch to help you choose it and to ask where to send it. Refer a friend shows your level, how many more friends the next one needs, and the items you earned. You can also choose to appear on the **Top sharers** list, which shows only your username and level.
+API limits and history apply to your account automatically. When you reach a level with an item, we email you, then get in touch to help you choose it and to ask where to send it. Refer a friend shows your level, how many more friends the next one needs, and the items you earned. You can also choose to appear on the **Top sharers** list, which shows only your username, level and number of friends who count.
 
 ## Tips
 
