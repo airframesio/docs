@@ -2,7 +2,7 @@
 sidebar_position: 2
 slug: /using-airframes
 title: "Web app"
-description: "A tour of app.airframes.io: searching and watching messages, flights, aircraft, airports, route plans, military activity, space, stations, leaderboards and your account."
+description: "A tour of app.airframes.io: searching and watching messages, flights, aircraft, airports, route plans, military activity, space, stations, leaderboards, your account and referrals."
 ---
 
 # The web app
@@ -135,6 +135,17 @@ Your [dashboard](https://app.airframes.io/user/dashboard) shows your stations an
 - link **connected accounts** (Google, GitHub, Discord) to sign in with them
 - manage your **plan and billing**, see [Feeder Pro](https://app.airframes.io/feeder-pro) eligibility, and set **email preferences** and **privacy**
 - connect a device such as an ATC feeder at [app.airframes.io/device](https://app.airframes.io/device)
+
+## Refer a friend
+
+[Refer a friend](https://app.airframes.io/refer) (in the user menu) gives you a personal link, a QR code and a short code to share. **Show QR full screen** turns the page into a card someone can scan from your phone, and the share cards on the home page and your dashboard use your link while you are signed in.
+
+- **Your friend** gets a discount on their first Pro or Business payment when they subscribe within 90 days of joining. The link only works for new accounts. A friend who signed up without it can type your code under Refer a friend within 14 days.
+- **You** earn a share of every plan payment they make, before tax, for as long as they keep paying. The share goes up once five or more friends are paying, so five friends on Pro cover a Pro plan.
+- **Credit** is added to your Airframes billing account 30 days after each payment and comes off your next invoices: a plan, an upgrade or a sponsorship. It has no cash value. Refunded or disputed payments earn nothing.
+- **Stats**: the page counts link opens and QR scans each day, sign-ups, paying friends, credit added and credit still waiting, with a 30-day chart. A monthly summary email can be turned off under [Email preferences](https://app.airframes.io/user/settings/email-preferences).
+
+The current percentages are shown on the page. Referrals that share a payment card or sign-up address with yours are checked by hand before credit is added. The full rules are in the [Terms & Conditions](https://app.airframes.io/terms) under "Referral program". In the desktop and mobile apps, **Account > Plan and billing > Refer a friend** opens the same page.
 
 ## Tips
 
