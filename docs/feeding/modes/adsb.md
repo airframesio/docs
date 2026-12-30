@@ -9,9 +9,9 @@ description: Airframes does not ingest ADS-B or UAT. Send it to the ADS-B partne
 
 If you receive ADS-B, send it to a partner network:
 
-- [Airplanes.Live](https://airplanes.live)
-- [Plane Watch](https://plane.watch)
-- [ADSB.co](https://www.adsb.co/): an independent ADS-B network focused on expanding coverage, not simply accumulating feeders. Join a growing community helping close coverage gaps, extend aircraft surveillance into underserved regions and build a more complete picture of the skies.
+- [Airplanes.Live](https://airplanes.live): community-driven ADS-B flight tracking network.
+- [Plane Watch](https://plane.watch): open-source ADS-B aggregation and visualization.
+- [ADSB.co](https://www.adsb.co/): independent ADS-B network focused on expanding coverage.
 
 To compare every ADS-B network, what each one does with your data and how to feed it, see [ADSB.world](https://adsb.world/).
 
