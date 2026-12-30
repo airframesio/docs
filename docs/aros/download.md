@@ -10,11 +10,11 @@ description: Download, verify and flash Airwaves OS for Raspberry Pi, Rock 5B, O
 
 ## Guided installation
 
-[Airwaves Flasher](https://flasher.airwavesos.com/) is the desktop app for preparing a card or USB drive. Check the site for installers for your computer. If yours isn’t available, use the manual steps below.
+[Airwaves Flasher](https://flasher.airwavesos.com/) is the desktop app for preparing a card or USB drive. Check the site for installers for your computer. If yours isn’t available, use the manual steps below. The Windows installer isn’t code-signed yet: if Windows says **Windows protected your PC**, choose **More info**, then **Run anyway**.
 
-1. Choose **Airwaves OS releases**, then **stable** and your exact receiver board. The version selector starts on the newest flashable release for that board. To use a file you already have, follow [Custom and offline images](#custom-and-offline-images).
+1. Choose **Airwaves OS releases**, then **stable** and your exact receiver board. The version selector starts on the newest flashable release for that board. Every release reaches dev and beta before stable, so the **beta** and **dev** tabs also list stable releases, marked with their channel. To use a file you already have, follow [Custom and offline images](#custom-and-offline-images).
 2. Select the removable drive. Check its name and capacity before continuing.
-3. Optionally set the hostname, Wi-Fi, time zone, update channel and SSH public keys for first boot.
+3. Optionally set the hostname, Wi-Fi, time zone, update channel and SSH public keys for first boot. The update channel starts on the tab you chose in step 1.
 4. Keep verification enabled. Wait for the write and read-back to finish before removing the drive. Continue to [First boot](#first-boot).
 
 Flasher 0.2 checks the official release’s signed checksum list and the exact image filename before writing. An older image without a signed manifest may be available only as a manual download. If verification fails, stop and check the version and source. With caching enabled, retrying an interrupted download can resume it when the server supports partial transfers.
