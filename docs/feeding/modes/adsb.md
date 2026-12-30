@@ -29,7 +29,7 @@ curl -sSL https://install.airframes.sh/installer | bash -s -- -y adsb --lat 38.6
 
 ## With Airwaves OS
 
-On Airwaves OS 1.0.81 and later, open **Feeds → ADS-B networks** and pick the networks to share with: Airplanes.Live, Plane Watch and 36 more. Your ADS-B goes straight from the device to each network you pick, never through Airframes. See [ADS-B networks](/docs/aros/setup#ads-b-networks).
+On Airwaves OS 1.0.81 and later, open **Feeds → ADS-B networks** and pick the networks to share with: Airplanes.Live, Plane Watch, ADSB.co and many more. Your ADS-B goes straight from the device to each network you pick, never through Airframes. For ADSB.co, turn on MLAT too if your antenna position is set. See [ADS-B networks](/docs/aros/setup#ads-b-networks).
 
 ## With xng
 
@@ -41,6 +41,29 @@ xng listen --sdr driver=rtlsdr,serial=00001090 --mode adsb -r 2400000 -c 1090M -
 ```
 
 Point a partner's feed client at `localhost:30005`.
+
+### Feed ADSB.co from xng
+
+xng serves Beast for other programs to read, but it doesn't send Beast to a network itself, and it has no MLAT client. Run [readsb](https://github.com/wiedehopf/readsb) for the Beast feed and [mlat-client](https://github.com/wiedehopf/mlat-client) for MLAT next to it, both reading xng's Beast output on port 30005.
+
+Beast, to `feed.adsb.co:30004`:
+
+```bash
+readsb --net-only --quiet --net-heartbeat 60 \
+  --net-ri-port 0 --net-ro-port 0 --net-sbs-port 0 --net-bi-port 0 --net-bo-port 0 \
+  --net-connector 127.0.0.1,30005,beast_in \
+  --net-connector feed.adsb.co,30004,beast_reduce_plus_out
+```
+
+MLAT, to `feed.adsb.co:30100`. It needs your antenna's exact position and height:
+
+```bash
+mlat-client --input-type dump1090 --input-connect 127.0.0.1:30005 \
+  --server feed.adsb.co:30100 --user YOUR-STATION-NAME \
+  --lat 38.68001 --lon -120.99436 --alt 120m
+```
+
+No account is needed. Run both as services so they start with xng. The same two commands feed any network that takes Beast and MLAT; change the addresses. On Airwaves OS the ADS-B Networks Feeder does all of this for you.
 
 ## Keep ADS-B on its own SDR
 
