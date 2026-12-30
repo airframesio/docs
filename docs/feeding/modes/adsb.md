@@ -23,7 +23,7 @@ The [installer](/docs/feeding/installer) sets up the Airplanes.Live and Plane Wa
 curl -sSL https://install.airframes.sh/installer | bash -s -- -y adsb --lat 38.68001 --lon -120.99436 --alt 120m
 ```
 
-- Already running PiAware, readsb, ultrafeeder or another ADS-B decoder? It feeds the partners from that (Beast on port 30005) and leaves it as it is.
+- Already running PiAware, readsb, ultrafeeder or another ADS-B decoder? It feeds Airplanes.Live and Plane Watch from that (Beast on port 30005) and leaves it as it is.
 - No ADS-B decoder yet? It installs readsb (or ADS-B Ultrafeeder with `--method docker`) on an SDR of its own.
 - Airplanes.Live is set up with their feed client, including MLAT. For Plane Watch, create a feeder at [atc.plane.watch](https://atc.plane.watch) and pass `--planewatch-key <key>`.
 
