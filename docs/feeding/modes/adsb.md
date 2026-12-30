@@ -11,18 +11,19 @@ If you receive ADS-B, send it to a partner network:
 
 - [Airplanes.Live](https://airplanes.live)
 - [Plane Watch](https://plane.watch)
+- [ADSB.co](https://www.adsb.co/): an independent ADS-B network focused on expanding coverage, not simply accumulating feeders. Join a growing community helping close coverage gaps, extend aircraft surveillance into underserved regions and build a more complete picture of the skies.
 
 To compare every ADS-B network, what each one does with your data and how to feed it, see [ADSB.world](https://adsb.world/).
 
 ## With the installer
 
-The [installer](/docs/feeding/installer) sets up partner feeds for you. Pick **ADS-B** in the menu, or:
+The [installer](/docs/feeding/installer) sets up the Airplanes.Live and Plane Watch feeds for you. Pick **ADS-B** in the menu, or:
 
 ```bash
 curl -sSL https://install.airframes.sh/installer | bash -s -- -y adsb --lat 38.68001 --lon -120.99436 --alt 120m
 ```
 
-- Already running PiAware, readsb, ultrafeeder or another ADS-B decoder? It feeds the partners from that (Beast on port 30005) and leaves it as it is.
+- Already running PiAware, readsb, ultrafeeder or another ADS-B decoder? It feeds Airplanes.Live and Plane Watch from that (Beast on port 30005) and leaves it as it is.
 - No ADS-B decoder yet? It installs readsb (or ADS-B Ultrafeeder with `--method docker`) on an SDR of its own.
 - Airplanes.Live is set up with their feed client, including MLAT. For Plane Watch, create a feeder at [atc.plane.watch](https://atc.plane.watch) and pass `--planewatch-key <key>`.
 
