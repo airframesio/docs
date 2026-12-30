@@ -173,7 +173,7 @@ It never contains your station ID, account, hostname, SDR serial numbers, positi
 
 ## ADS-B
 
-Airframes doesn't ingest ADS-B itself; ADS-B goes to Airframes' partner networks, [Airplanes.Live](https://airplanes.live) and [Plane Watch](https://plane.watch). The installer sets that up too: pick **ADS-B** in the menu, or name `adsb`:
+Airframes doesn't ingest ADS-B itself; ADS-B goes to Airframes' partner networks, [Airplanes.Live](https://airplanes.live), [Plane Watch](https://plane.watch) and [ADSB.co](https://www.adsb.co/). The installer sets up Airplanes.Live and Plane Watch too: pick **ADS-B** in the menu, or name `adsb`:
 
 ```bash
 curl -sSL https://install.airframes.sh/installer | bash -s -- -y adsb --lat 38.68001 --lon -120.99436 --alt 120m
